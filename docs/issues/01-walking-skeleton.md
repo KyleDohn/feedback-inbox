@@ -115,7 +115,7 @@ Agreed 2026-11-17.
 - The form's error messages are plain language, and the Customer page is gated by role in the UI as well as the API. Both came from dogfooding (D-029, D-031).
 
 **Follow-ups**
-- `.env.example` still says `localhost:5432` and should say `5433`. It couldn't be edited this session because the repo's permission settings block `.env*` files.
+- `.env.example` now uses port 5433. The user updated it, because the repo's permission settings block `.env*` files for the agent.
 - `pnpm worker` and the scripts don't load `.env`, so `DATABASE_URL` has to be exported. Filed in issue 09.
 - If `runExtract` is re-run on a message that's already `done`, it resets the message to `extracting`. Issue 03's sweep has to re-enqueue only non-terminal messages (filed in issue 03).
 - A message with zero requests going to `no_request` is already in issue 02's scope.
