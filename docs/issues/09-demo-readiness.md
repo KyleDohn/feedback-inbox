@@ -9,6 +9,7 @@ A rehearsed, reliable live demo.
 - `docs/demo.md`: the step-by-step script from the PRD, with the exact messages and `.eml` templates to send, what to click, and what should appear. Plus a recovery plan if the API is slow or down (fault injection is part of the script, not an accident).
 - A full rehearsal on a freshly seeded `inbox` via `docker compose up`. Everything it turns up gets fixed.
 - A README check: a fresh clone gets to the demo with the documented commands.
+- Load `.env` for the non-Next scripts (`pnpm worker`, `db:*`, `seed`, `eval`), for example with `tsx --env-file-if-exists=.env`, so the dev loop doesn't need `DATABASE_URL` exported by hand (issue 01 follow-up).
 
 ## Acceptance criteria
 - A clean run-through of `docs/demo.md` from `docker compose down -v`, then up, then seed.

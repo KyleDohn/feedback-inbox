@@ -26,7 +26,7 @@ Product requests reach the company scattered across customer email and a feedbac
 ### Ingest
 
 - **Email:** `POST /api/inbound/email` receives raw RFC822 (`.eml`) text, the way an email provider's inbound webhook would deliver it. It's intended for all customer email, not a dedicated feedback address. It deduplicates on the `Message-ID` header.
-- **Form:** `POST /api/inbound/form` receives `{name, email, company?, body, idempotency_key}`. The client generates the key.
+- **Form:** `POST /api/inbound/form` receives `{name, email, company?, body, idempotency_key}`. The client generates the key. It answers `201 {message_id, status}` for a new message, `200` with the original id for a repeated key, and `400 {error: "validation", fields}` for bad input. The limits are name 1–200, company ≤200 and body 1–10,000 characters (D-031).
 - Both endpoints write a row to `messages`, plus its first job, in one transaction. People are upserted by email. Organizations come from the email domain (free-mail domains map to the person alone), and the form's company field overrides it.
 
 ### Pipeline (worker, pg-boss)
@@ -56,7 +56,7 @@ Product requests reach the company scattered across customer email and a feedbac
 |---|---|
 | Email webhook | Unique `(source, external_id)`, where `external_id` is the `Message-ID` |
 | Form | Unique `(source, external_id)`, where `external_id` is the client UUID |
-| Job enqueue | pg-boss `singletonKey = <stage>:<message_id>` |
+| Job enqueue | pg-boss `singletonKey = <stage>:<message_id>` on `exclusive`-policy queues, which is the only way pg-boss enforces it (D-027) |
 | Extraction write | Replaces that message's requests in one transaction |
 | Match | Skipped if `requests.suggestion_id` is already set |
 | PM actions | Set-to-target operations ("move to B", "merge A into B"). Repeating one is a no-op |
@@ -90,7 +90,7 @@ Rank is computed by query, never stored. For each suggestion it counts **people*
 
 ## Access
 
-The role switcher sends an `x-role` header. **The API enforces scope**, so a role only ever receives the data it's allowed. In production a bearer token's claims would replace the header at the same middleware.
+The role switcher sends an `x-role` header, and the Customer role also sends `x-person-email` (its acting-as email, D-025). **The API enforces scope**, so a role only ever receives the data it's allowed. In production a bearer token's claims would replace the header at the same middleware.
 
 ## Privacy
 
