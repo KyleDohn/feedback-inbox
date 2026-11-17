@@ -4,7 +4,7 @@ Read this first every session, and update it at the end. `/finish-issue` does th
 
 ## Next up
 
-**Issue 01 is waiting for signoff.** After it merges, start **issue 02: Real extraction and embeddings** (`docs/issues/02-real-extraction.md`) with `/next-issue`.
+**Issue 02: Real extraction and embeddings** (`docs/issues/02-real-extraction.md`). Start it with `/next-issue`.
 
 ## Issue status
 
@@ -12,7 +12,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 
 | # | Issue | Status | Branch |
 |---|---|---|---|
-| 01 | Walking skeleton | in-review | `issue/01-walking-skeleton` |
+| 01 | Walking skeleton | done | `issue/01-walking-skeleton` |
 | 02 | Real extraction and embeddings | todo | |
 | 03 | Failures, retries, Needs attention | todo | |
 | 04 | Email ingestion | todo | |
@@ -56,7 +56,7 @@ Environment variables (see `.env.example`): `DATABASE_URL`, `ANTHROPIC_API_KEY` 
 
 ## Last session
 
-**2026-11-17, issue 01: walking skeleton** (branch `issue/01-walking-skeleton`, waiting for signoff).
+**2026-11-17, issue 01: walking skeleton** (merged to `main`).
 - Grilled the open questions: an acting-as email in `x-person-email`, `fromDrizzle` for the ingest transaction, `exclusive` queues, and two pass-through stages (D-025 to D-031).
 - Built the scaffold, compose, schema, atomic and idempotent form ingest, the worker, role-scoped read APIs and bare PM and Customer pages. There are 24 tests.
 - Dogfood: 11 items, with 3 UI fixes (friendly validation errors, the Customer page gated by role, the form resetting per identity) and `FAULT_INJECT` deferred to 03.
