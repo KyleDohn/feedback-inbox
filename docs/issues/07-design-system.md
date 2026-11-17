@@ -10,6 +10,7 @@ A coherent visual language before the heavy PM UI work: tokens, typography, a fe
 - Base components: table/list row, badge, button, drawer/panel, toast, empty, loading and error states.
 - Restyling the existing PM, Customer and Needs attention views with them.
 - Layout: the role switcher bar and page shell.
+- Organizing `src/ui` so it doesn't become a kitchen sink (the user asked for this at issue 01 signoff). Propose a structure during grilling, for example `components/` for base components, `hooks/` for `use-poll` and similar, `identity/` for role and acting-as state, and feature folders such as `pm/` and `customer/` for view-specific pieces. `src/app` keeps only routes and layouts.
 
 ## Acceptance criteria
 - Every existing view uses the shared components and tokens. No one-off styles are left.

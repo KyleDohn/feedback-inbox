@@ -1,0 +1,47 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: inbox
+      POSTGRES_PASSWORD: inbox
+      POSTGRES_DB: inbox
+    ports: ["5433:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U inbox"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    build: .
+    command: ["pnpm", "db:migrate"]
+    environment: &app-env
+      DATABASE_URL: postgres://inbox:inbox@db:5432/inbox
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      FAULT_INJECT: ${FAULT_INJECT:-}
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    build: .
+    command: ["pnpm", "start"]
+    environment: *app-env
+    ports: ["3000:3000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  worker:
+    build: .
+    command: ["pnpm", "worker"]
+    environment: *app-env
+    volumes:
+      - models:/app/.cache/models
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  pgdata:
+  models:

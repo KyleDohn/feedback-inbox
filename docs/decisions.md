@@ -106,3 +106,48 @@ Why: This gives a repeatable loop that moves from issue to issue with as few pro
 
 **D-024 Live status in the UI uses polling every 2s.**
 Why: It's the simplest option that works for the demo, with no SSE or websocket plumbing.
+
+## 2026-11-17: Issue 01, walking skeleton
+
+**D-025 [change: PRD] The Customer identity is an "acting as" email, sent as `x-person-email` alongside `x-role: customer`.** The API returns only that person's messages and refuses Customer calls that don't carry the header.
+Why: A pick-a-person dropdown is empty on a fresh database and would need a "list people" endpoint the Customer role shouldn't have. In production a token claim replaces this header at the same middleware (D-005).
+
+**D-026 The ingest transaction shares its connection with pg-boss through `fromDrizzle(tx, sql)`, passed as `{ db }` to `boss.send`.** Drizzle runs on the `pg` (node-postgres) driver.
+Why: The message, person, org and first job then commit or roll back together, which D-014 depends on. pg-boss v12 ships the Drizzle adapter, so no hand-written bridge is needed.
+
+**D-027 [change: PRD] Stage queues use the pg-boss `exclusive` policy.**
+Why: pg-boss only enforces `singletonKey` through unique indexes on non-`standard` policies. On the default policy, the PRD's `<stage>:<message_id>` key would have been only a label. `exclusive` allows one queued-or-active job per key, and the key frees up once the job finishes, so issue 03's Retry still works.
+
+**D-028 There are two stage queues (`extract`, `match`) from the start, each behind an interface (`Extractor`, `Matcher`) with a pass-through implementation.**
+- The pass-through extractor turns the whole body into one request, titled with the first line up to 80 characters.
+- The pass-through matcher always creates a new suggestion.
+
+Why: The status machine (`received → extracting → matching → done`) is then real from day one, and issues 02 and 05 only swap implementations.
+
+**D-029 The Customer form's email is locked to the acting-as email, and the Customer page shows only a switch-role notice for other roles.** The form resets when the acting-as email changes.
+Why: Typing a different email would file the submission under someone else, so it would never appear in the sender's list. Gating the page by role keeps the UI consistent with the API's 403.
+
+**D-030 Orgs and people at ingest.**
+- A hard-coded free-mail list (gmail, outlook, yahoo, icloud and others) means no org, even when a company is given.
+- Otherwise the org is upserted by email domain, and a non-empty `company` sets its name. A later submission without a company keeps the existing name.
+- A repeat sender's `name` is updated to the latest.
+
+Why: Without the free-mail list, every personal-address sender would collapse into one "gmail.com" org and distort the orgs count (D-011). The list is about ten lines.
+
+**D-031 [change: PRD] Contract for `POST /api/inbound/form`.**
+- Limits: name 1–200, a valid email, company ≤200, body 1–10,000 after trimming, and `idempotency_key` a UUID.
+- Responses: `201 {message_id, status}` when new, and `200` with the original id for a repeated key (the original isn't overwritten). Invalid input gets `400 {error: "validation", fields}` with plain-language messages.
+
+Why: The client can tell a fresh submission from a replay, and the form can show field-level errors directly.
+
+**D-032 The compose `db` is published on host port 5433 (5432 inside compose).**
+Why: A local Homebrew Postgres commonly holds 5432 (it did on the dev machine), and the clash showed up as a confusing "role does not exist" error.
+
+**D-033 ESLint is pinned to 9 and TypeScript to 6.0.**
+Why: The plugins in `eslint-config-next` 16.4 don't support ESLint 10 yet, and `typescript-eslint` 8 supports TypeScript below 6.1. Revisit when those catch up.
+
+**D-034 Compose builds one image for the `migrate`, `web` and `worker` services.** `web` runs a production build (`next build`, then `next start`), and a one-shot `migrate` service runs Drizzle and pg-boss migrations against `inbox` before the others start.
+Why: This is the least Docker machinery that gives a production-like stack, and migrations run exactly once.
+
+**D-035 `next dev` doesn't generate `AGENTS.md` (`agentRules: false`), and the dogfood dev server uses its own build dir (`.next-dogfood`).**
+Why: CLAUDE.md is this repo's agent guide, so an auto-written second guide would drift from it. `pnpm dev` and `pnpm dogfood` can then run side by side without clobbering each other's build output.
