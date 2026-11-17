@@ -10,6 +10,15 @@ export default function CustomerPage() {
   const [role] = useRole();
   const [email, setEmail] = usePersonEmail();
 
+  if (role !== "customer") {
+    return (
+      <section>
+        <h1>Send feedback</h1>
+        <p role="alert">This page is for the Customer role. Switch role above.</p>
+      </section>
+    );
+  }
+
   return (
     <section>
       <h1>Send feedback</h1>
@@ -19,7 +28,7 @@ export default function CustomerPage() {
       </label>
       {email ? (
         <>
-          <FeedbackForm email={email} />
+          <FeedbackForm key={email} email={email} />
           <MySubmissions email={email} role={role} />
         </>
       ) : (

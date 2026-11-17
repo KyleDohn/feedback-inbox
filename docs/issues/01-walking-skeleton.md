@@ -78,5 +78,24 @@ Agreed 2026-11-17.
 - A short hard-coded free-mail list means personal addresses don't collapse into one org and distort the orgs count.
 - Masking (02), the stuck sweep and retries (03), email (04) and real matching (05) are out of scope.
 
+## Dogfood
+
+**Happy path**
+- [ ] D1 With the role switcher on Customer, set the acting-as email and submit the form. The submission appears and changes to `done` within a few seconds, without reloading.
+- [ ] D2 Switching to PM shows the new suggestion with 1 mention.
+- [ ] D3 Switching roles navigates to that role's page, and the choice survives a reload.
+- [ ] D4 The form's email field is read-only and always shows the acting-as email.
+
+**Bad input**
+- [ ] D5 A body of only spaces gets a field error, and no message is stored.
+- [ ] D6 A body over 10,000 characters is blocked.
+- [ ] D7 A double click on Send stores one message.
+- [ ] D8 The wrong role: opening `/pm` as Customer, or `/customer` as PM, shows the "switch role" message, and the API answers 403.
+- [ ] D9 Changing the acting-as email shows only that person's submissions.
+
+**Failure**
+- [ ] D10 With the worker stopped, a submission stays `received`. Once the worker restarts, it reaches `done`.
+- [ ] D11 `FAULT_INJECT`: doesn't exist until issue 03.
+
 ## Outcome
 _Filled in by /finish-issue._
