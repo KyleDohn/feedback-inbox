@@ -81,21 +81,21 @@ Agreed 2026-11-17.
 ## Dogfood
 
 **Happy path**
-- [ ] D1 With the role switcher on Customer, set the acting-as email and submit the form. The submission appears and changes to `done` within a few seconds, without reloading.
-- [ ] D2 Switching to PM shows the new suggestion with 1 mention.
-- [ ] D3 Switching roles navigates to that role's page, and the choice survives a reload.
-- [ ] D4 The form's email field is read-only and always shows the acting-as email.
+- [x] D1 With the role switcher on Customer, set the acting-as email and submit the form. The submission appears and changes to `done` within a few seconds, without reloading. **pass**. Recorded in `issue-01-walking-skeleton.gif`.
+- [x] D2 Switching to PM shows the new suggestion with 1 mention. **pass**
+- [x] D3 Switching roles navigates to that role's page, and the choice survives a reload. **pass**
+- [x] D4 The form's email field is read-only and always shows the acting-as email. **pass**
 
 **Bad input**
-- [ ] D5 A body of only spaces gets a field error, and no message is stored.
-- [ ] D6 A body over 10,000 characters is blocked.
-- [ ] D7 A double click on Send stores one message.
-- [ ] D8 The wrong role: opening `/pm` as Customer, or `/customer` as PM, shows the "switch role" message, and the API answers 403.
-- [ ] D9 Changing the acting-as email shows only that person's submissions.
+- [x] D5 A body of only spaces gets a field error, and no message is stored. **fixed** (81e2732). The error showed zod's raw message, and now reads "Please write your feedback."
+- [x] D6 A body over 10,000 characters is blocked. **pass**. The textarea caps input at 10,000 characters, and the API rejects 10,001 with a friendly message.
+- [x] D7 A double click on Send stores one message. **pass**
+- [x] D8 The wrong role: opening `/pm` as Customer, or `/customer` as PM, shows the "switch role" message, and the API answers 403. **fixed** (81e2732). The API returned 403, but the Customer form still showed for the PM role. The page now shows only the switch-role notice.
+- [x] D9 Changing the acting-as email shows only that person's submissions. **fixed** (81e2732). The list was scoped correctly, but the name and the "thanks" notice carried over to the new identity. The form now resets.
 
 **Failure**
-- [ ] D10 With the worker stopped, a submission stays `received`. Once the worker restarts, it reaches `done`.
-- [ ] D11 `FAULT_INJECT`: doesn't exist until issue 03.
+- [x] D10 With the worker stopped, a submission stays `received`. Once the worker restarts, it reaches `done`. **pass**. The message stayed `received` and reached `done` once the worker started. The worker logs carried only IDs and timings.
+- [x] D11 `FAULT_INJECT`: doesn't exist until issue 03. **deferred** to issue 03, which adds `FAULT_INJECT`.
 
 ## Outcome
 _Filled in by /finish-issue._
