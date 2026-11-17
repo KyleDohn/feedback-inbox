@@ -12,7 +12,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 
 | # | Issue | Status | Branch |
 |---|---|---|---|
-| 01 | Walking skeleton | todo | |
+| 01 | Walking skeleton | in-progress | `issue/01-walking-skeleton` |
 | 02 | Real extraction and embeddings | todo | |
 | 03 | Failures, retries, Needs attention | todo | |
 | 04 | Email ingestion | todo | |

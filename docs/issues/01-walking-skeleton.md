@@ -30,5 +30,53 @@ Real extraction, embeddings, matching, email, styling.
 - How the customer's identity is established in the Customer view (a pick-a-person dropdown, or the email typed on the form?).
 - How pg-boss shares the ingest transaction. Verify pg-boss's API for passing an existing connection before deciding.
 
+## Plan
+
+Agreed 2026-11-17.
+
+### Approach
+- **Ingest.** `POST /api/inbound/form` validates the body with zod: name 1–200 characters, a valid email, company ≤200 characters, body 1–10,000 characters after trimming, and `idempotency_key` a UUID. Then, in one Drizzle transaction, it:
+  1. Upserts the org by email domain. Free-mail domains give no org, and `company` overrides the org name.
+  2. Upserts the person by email, updating the name to the latest one.
+  3. Inserts the message with `ON CONFLICT (source, external_id) DO NOTHING`.
+  4. If the message is new, enqueues `extract`.
+
+  Responses: `201 {message_id, status}` for a new message, `200` with the original id for a repeated key (the original isn't overwritten), and `400 {error: "validation", fields}` for bad input.
+- **Queues.** `extract` and `match` are pg-boss queues with `exclusive` policy and `singletonKey = <stage>:<message_id>`.
+- **Worker** (`src/worker`):
+  - `extract` sets `extracting`, runs the Extractor, replaces the message's requests in one transaction, sets `matching` and enqueues `match`.
+  - `match` runs at concurrency 1, skips requests that already have a `suggestion_id`, runs the Matcher and sets `done`.
+  - Extractor and Matcher are interfaces. This issue ships pass-through versions: the body becomes one request with title = the first ~80 characters, and every request gets a new suggestion with `created_by = model`.
+- **Schema.** The full PRD data model minus `votes`, as Drizzle migrations on the `pg` driver. `embedding vector(384)` is nullable.
+- **Access.**
+  - The role switcher keeps the role in localStorage (default `pm`).
+  - A fetch wrapper sends `x-role`, plus `x-person-email` for the Customer role.
+  - An API guard enforces the role per route: `GET /api/suggestions` is PM only, `GET /api/my/messages` is Customer only and scoped to that email, and ingest is open. A wrong or missing role gets 403.
+- **UI** (unstyled):
+  - PM page: suggestions with their mention counts, sorted by mentions and then newest.
+  - Customer page: an acting-as email field, the form with its email field locked to the acting-as email, and the submissions list polling every 2s.
+  - Sales: a placeholder until issue 10.
+- **Infra.** Compose runs four services: `db` (`pgvector/pgvector`, with an init script that creates the four DBs and `vector`), a one-shot `migrate` against `inbox`, `web` (production build) and `worker`. `.env.example` is added.
+- **Scripts.** `dev`, `worker`, `dogfood`, `db:migrate`, `db:reset <db>`, `test` and `check`. Tests run a global setup that migrates `inbox_test` and truncate the tables between tests.
+
+### Files and modules
+- `src/db/` (schema, client, migrations)
+- `src/ingest/` (form ingest, org and person upsert)
+- `src/pipeline/` (stages, `Extractor` and `Matcher` interfaces, pass-through implementations)
+- `src/queue/` (pg-boss setup and queue names)
+- `src/worker/` (entry point)
+- `src/app/api/...` (routes and the role guard)
+- `src/app/(pm|customer)/` (pages)
+- `docker-compose.yml`, `docker/initdb/`, `Dockerfile`, `scripts/`
+
+### Decisions
+- Customer identity is an acting-as email sent as `x-person-email`. It needs no people list, and a token claim replaces it in production.
+- The job is enqueued through `boss.send(..., { db: fromDrizzle(tx, sql) })`. The message and its job then commit or roll back together (D-014).
+- Queues use `exclusive` policy, because pg-boss ignores `singletonKey` on `standard` queues.
+- There are two queues and two interfaces now, so issues 02 and 05 only swap implementations.
+- The form email is locked to the acting-as email. A submission can't then vanish from the sender's own list.
+- A short hard-coded free-mail list means personal addresses don't collapse into one org and distort the orgs count.
+- Masking (02), the stuck sweep and retries (03), email (04) and real matching (05) are out of scope.
+
 ## Outcome
 _Filled in by /finish-issue._
