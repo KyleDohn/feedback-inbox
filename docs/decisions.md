@@ -1,0 +1,108 @@
+# Decisions
+
+A running log, newest at the bottom, with one entry per decision. Each entry carries a **Why**. Entries marked **[change]** depart from `notes.md` (the original plan), and entries marked **[change: PRD]** depart from `docs/prd.md` once it exists. The `/finish-issue` skill appends to this file every session. A reversed decision gets a new entry that cites the old one, and the old entry stays as it was.
+
+## 2026-11-16: Planning session
+
+**D-001 [change] Ingest all customer email, not a dedicated feedback address.**
+Why: Most product requests arrive inside ordinary customer email, so a dedicated address would miss most of the signal. As a result most messages contain no request, and extraction precision and recall become the main quality risk.
+
+**D-002 [change] Non-requests are stored, not triaged.**
+Messages with zero requests get status `no_request` and a one-line reason. They're kept out of the PM workflow, and the only UI is a 7-day count linking to a read-only list.
+Why: With all customer email coming in, a triage tray would be too large for anyone to work through. The concern about losing suggestions is handled by measuring the missed-request rate in the eval instead (D-018).
+
+**D-003 Email arrives as raw `.eml` on an inbound webhook.** A "Send as email" panel simulates it.
+Why: Everything has to run locally, and a real mailbox adds setup without exercising anything interesting. The webhook has the same shape a provider's inbound hook would deliver.
+
+**D-004 Confidentiality boundary.**
+- Only the cleaned body, with emails and phone numbers masked, goes to the model.
+- Logs carry IDs, statuses, timings, tokens and error codes only.
+- All data in the repo is synthetic.
+- Message text goes to the model as delimited data, with schema-constrained output.
+
+Why: The feedback can be confidential, and session logs and the repo get shared. Redaction is lighter for the demo. Production needs stronger redaction (PRD "Not doing").
+
+**D-005 Roles are simulated with an `x-role` header, and scope is enforced in the API.**
+Why: Auth is out of scope, but a UI that only hides fields isn't access control. In production a bearer token's claims replace the header at the same middleware.
+
+**D-006 Stack layout.** One Next.js app (UI and API) plus a separate worker process with pg-boss, Drizzle, and Postgres on the `pgvector/pgvector` image. Docker Compose runs db, web and worker, and the dev loop uses compose for the db only. There are four databases: `inbox`, `inbox_dogfood`, `inbox_test`, `inbox_eval`.
+Why: This is the least machinery that keeps the slow LLM work off the request path and keeps demo, dogfood, test and eval data apart.
+
+**D-007 Local embeddings use transformers.js with `bge-small-en-v1.5` (384 dims), in-process in the worker.**
+Why: The plan already called for a local model, and this one runs on CPU, is small, and is good at short-text similarity. Ollama would add a container and is slow on CPU in Docker on a Mac.
+
+**D-008 Extraction uses `claude-haiku-5-5`. Matching uses `claude-sonnet-5-5`, with Haiku evaluated as the matcher.**
+Why: Matching is the judgment call that quality depends on, and at this volume the cost difference doesn't matter. If the eval shows Haiku matches as well, matching switches to Haiku and that gets logged here.
+
+**D-009 [change] Matching searches individual request embeddings and groups the hits by bucket, instead of searching bucket embeddings.**
+Why: The PM moves and merges requests. A bucket embedding would go stale or need constant recomputing, while searching member requests reflects those edits immediately and works with seeded data as-is.
+
+**D-010 [change] `processed_messages` is renamed `requests`, and links are a foreign key (`requests.suggestion_id`), not an array on suggestions.**
+Why: There's one row per extracted request, not per message. An array would make move and merge into multi-row array surgery with no referential integrity.
+
+**D-011 [change] Rank is people, orgs and mentions, computed by query, with a default sort by people.**
+Why: Ranking by linked message count lets one persistent sender dominate. A customer here usually means an organization, and several people at one org are real separate signals (the PM's call), so the people and org counts are kept separate and mentions stays visible.
+
+**D-012 [change] There's no roadmap table.** The roadmap is `suggestions.status = roadmap` plus `roadmap_position`.
+Why: That covers everything the plan asked of a roadmap table (priority order) with one column.
+
+**D-013 [change] PM actions are move, merge, rename, create, set status and reorder the roadmap.**
+- Emptied buckets are deleted automatically.
+- `assigned_by = pm` requests are never reassigned by the model.
+- Model-created buckets show "New" until reviewed.
+
+Why: The most common correction will be two buckets for the same thing, and fixing that with move alone means one request at a time. PM corrections have to stick, and they also give us labels for later.
+
+**D-014 `messages.status` is the source of truth, and pg-boss is only the scheduler.** The message and its job are inserted in one transaction, and the worker sweeps stuck messages when it starts.
+Why: This is how we meet "don't accidentally lose a suggestion": a crash at any point leaves a status that can be recovered.
+
+**D-015 Failures.**
+- Retryable errors (429, 5xx, network) get 3 retries with exponential backoff.
+- Non-retryable errors (400, refusal, schema failing twice) fail immediately.
+- Failed messages show up in Needs attention with a Retry button.
+- `FAULT_INJECT` simulates outages.
+
+Why: The PM needs to see failures in plain language, and the demo needs a failure it can trigger on purpose.
+
+**D-016 Idempotency keys are used at every point a hiccup could duplicate data** (the table in the PRD).
+Why: Webhook retries, double submits, worker restarts and job retries are all normal events, and none of them should create duplicate messages, requests or buckets.
+
+**D-017 Match jobs run one at a time (single-concurrency queue). Extraction runs in parallel.**
+Why: Two duplicates matched at the same moment would each create a new bucket. Matching takes about 2s per request, so serial matching keeps up at this volume.
+
+**D-018 Eval design.**
+- Metrics: missed-request rate ≤ 5%, false-request rate ≤ 10%, count accuracy ≥ 90%, pairwise clustering F1 ≥ 0.85, and stability over 3 shuffled runs.
+- Stage isolation: matching is scored on gold extracted requests.
+- Tuning: prompts are versioned, and the model and effort are run options.
+- Tooling: `eval:compare` diffs two runs.
+
+Why: "Good" has to be measurable and repeatable, and scoring the stages separately makes prompt, effort and model tuning possible later. The targets are starting points.
+
+**D-019 Testing.** Tests use Vitest, with the Claude and embedder calls behind interfaces and replaced by fakes. Pipeline, matching and API tests run against real Postgres with pgvector (`inbox_test`). UI tests are kept light because dogfooding covers the UI.
+Why: Tests stay deterministic and free while still exercising the real SQL, which is where matching and idempotency bugs would hide.
+
+**D-020 The seed is a snapshot of a real eval run** (`seed/snapshot.json`, embeddings included), and `pnpm seed` loads it with no API calls.
+Why: The demo needs a populated dashboard, and real embeddings let live messages match seeded buckets.
+
+**D-021 The retention policy is documented, not built.**
+The policy: `no_request` bodies are deleted after 30 days, `raw_body` is dropped after 90 days, and it runs as a nightly job. The demo shows a 7-day windowed count.
+Why: Without a policy, the raw table and the count grow without limit, and the stored raw email is itself a confidentiality risk. It doesn't change what the demo shows.
+
+**D-022 Delivery order.**
+- Issue 01 is a walking skeleton with a pass-through extractor.
+- Real extraction (02), failures (03) and email (04) are separate issues.
+- A design-system issue (07) comes before the heavy PM UI work (08).
+- Voting and the sales view are stretch goals, cut in the order voting, sales view, roadmap ordering.
+
+Why: The original first slice packed infrastructure and LLM risk into one session. Visual design waits until the flows are real.
+
+**D-023 Workflow.**
+- Three skills: `/next-issue` → `/dogfood` → `/finish-issue`, chained automatically.
+- Issue status lives only in the HANDOFF table.
+- Main gets merged and pushed only after the user signs off.
+- Mid-build, the agent asks only about big decisions (the rule in CLAUDE.md).
+
+Why: This gives a repeatable loop that moves from issue to issue with as few prompts as possible, and the human gates stay where judgment matters.
+
+**D-024 Live status in the UI uses polling every 2s.**
+Why: It's the simplest option that works for the demo, with no SSE or websocket plumbing.
