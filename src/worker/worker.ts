@@ -1,8 +1,9 @@
-import { PgBoss } from "pg-boss";
+import { PgBoss, type JobWithMetadata } from "pg-boss";
 import { createDb } from "@/db/client";
 import { errorFields, logError, logInfo, type LogFields } from "@/log";
-import { QUEUES, ensureQueues, type StageJob } from "@/queue/boss";
+import { DEFAULT_RETRY, QUEUES, ensureQueues, type RetryPolicy, type StageJob } from "@/queue/boss";
 import { bossJobQueue } from "@/queue/job-queue";
+import { recordFailure } from "@/pipeline/recovery";
 import { runExtract, runMatch, type StageDeps } from "@/pipeline/stages";
 import type { Embedder, Extractor, Matcher } from "@/pipeline/types";
 
@@ -13,6 +14,8 @@ export type WorkerOptions = {
   matcher: Matcher;
   pollingIntervalSeconds?: number;
   extractConcurrency?: number;
+  /** Tests shorten the delay. Defaults to `DEFAULT_RETRY`. */
+  retry?: Partial<RetryPolicy>;
 };
 
 export type RunningWorker = { stop(): Promise<void> };
@@ -23,7 +26,7 @@ export async function startWorker(opts: WorkerOptions): Promise<RunningWorker> {
   const boss = new PgBoss({ connectionString: opts.databaseUrl });
   boss.on("error", (err) => logError("[worker] boss error", errorFields(err)));
   await boss.start();
-  await ensureQueues(boss);
+  await ensureQueues(boss, { ...DEFAULT_RETRY, ...opts.retry });
 
   const deps: StageDeps = {
     db,
@@ -32,13 +35,33 @@ export async function startWorker(opts: WorkerOptions): Promise<RunningWorker> {
     embedder: opts.embedder,
     matcher: opts.matcher,
   };
-  const polling = { pollingIntervalSeconds: opts.pollingIntervalSeconds ?? 1 };
+  const pollingIntervalSeconds = opts.pollingIntervalSeconds ?? 1;
 
-  await boss.work<StageJob>(
+  /**
+   * Runs one stage attempt. A failure is recorded on the message. A message that has now failed
+   * (non-retryable, or out of attempts) completes the job, and anything else rethrows for a retry.
+   */
+  const attempt = async (stage: string, job: JobWithMetadata<StageJob>, run: () => Promise<LogFields>) => {
+    const { messageId } = job.data;
+    try {
+      await timed(stage, messageId, run);
+    } catch (err) {
+      const outcome = await recordFailure(db, messageId, err, job.retryCount >= job.retryLimit);
+      logError(`[worker] ${stage} ${outcome.failed ? "gave up" : "will retry"}`, {
+        messageId,
+        errorCode: outcome.code,
+        retryable: outcome.retryable,
+        attempt: job.retryCount + 1,
+      });
+      if (!outcome.failed) throw err;
+    }
+  };
+
+  await boss.work(
     QUEUES.extract,
-    { ...polling, localConcurrency: opts.extractConcurrency ?? 4 },
-    async ([job]) =>
-      timed("extract", job.data.messageId, async () => {
+    { pollingIntervalSeconds, includeMetadata: true, localConcurrency: opts.extractConcurrency ?? 4 },
+    async ([job]: JobWithMetadata<StageJob>[]) =>
+      attempt("extract", job, async () => {
         const outcome = await runExtract(deps, job.data.messageId);
         return {
           status: outcome.status,
@@ -49,10 +72,10 @@ export async function startWorker(opts: WorkerOptions): Promise<RunningWorker> {
       }),
   );
   // One match at a time, so two duplicates arriving together can't each create a bucket (D-017).
-  await boss.work<StageJob>(
+  await boss.work(
     QUEUES.match,
-    { ...polling, localConcurrency: 1, batchSize: 1 },
-    async ([job]) => timed("match", job.data.messageId, async () => (await runMatch(deps, job.data.messageId), {})),
+    { pollingIntervalSeconds, includeMetadata: true, localConcurrency: 1, batchSize: 1 },
+    async ([job]: JobWithMetadata<StageJob>[]) => attempt("match", job, async () => (await runMatch(deps, job.data.messageId), {})),
   );
 
   return {

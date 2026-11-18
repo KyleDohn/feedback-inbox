@@ -4,10 +4,12 @@ import { getDb } from "@/db/client";
 import { ingestForm } from "@/ingest/ingest-form";
 import { getProducerBoss, QUEUES } from "@/queue/boss";
 import { bossJobQueue } from "@/queue/job-queue";
-import { listMessagesForPerson } from "@/queries/messages";
+import { getMessageWithSender, listMessagesForPerson } from "@/queries/messages";
 import { listSuggestions } from "@/queries/suggestions";
 import { passThroughMatcher } from "@/pipeline/pass-through";
-import { createHaikuExtractor } from "@/pipeline/haiku-extractor";
+import { createHaikuExtractor, ExtractionError } from "@/pipeline/haiku-extractor";
+import type { Extractor } from "@/pipeline/types";
+import { APIError } from "@anthropic-ai/sdk";
 import { fakeClaude, fakeEmbedder, wholeBodyExtractor } from "../../test/fakes";
 import { startWorker, type RunningWorker } from "./worker";
 
@@ -123,5 +125,67 @@ describe("worker logs", () => {
 
     expect(JSON.stringify(lines)).not.toContain(SECRET);
     expect(lines).toContainEqual(["[worker] extract failed", expect.objectContaining({ error: "Error" })]);
+  });
+});
+
+describe("worker failures", () => {
+  const unavailable = () => APIError.generate(503, { type: "error", error: { type: "api_error", message: "down" } }, "down", new Headers());
+
+  /** An extractor that throws `fail()` while `failing` is true, then extracts the whole body. */
+  function flakyExtractor(fail: () => unknown) {
+    const state = { failing: true, calls: 0 };
+    const extractor: Extractor = {
+      modelId: "test/flaky",
+      async extract(cleanBody) {
+        state.calls++;
+        if (state.failing) throw fail();
+        return wholeBodyExtractor.extract(cleanBody);
+      },
+    };
+    return { extractor, state };
+  }
+
+  async function start(extractor: Extractor) {
+    worker = await startWorker({
+      databaseUrl: process.env.DATABASE_URL!,
+      extractor,
+      embedder: fakeEmbedder,
+      matcher: passThroughMatcher,
+      pollingIntervalSeconds: 0.5,
+      retry: { delaySeconds: 1, backoff: false },
+    });
+  }
+
+  async function submit() {
+    const queue = bossJobQueue(await getProducerBoss());
+    const { messageId } = await ingestForm(
+      { db: getDb(), queue },
+      { name: "Ada", email: "ada@acme.test", body: "Dark mode, please.", idempotencyKey: randomUUID() },
+    );
+    return messageId;
+  }
+
+  const message = (id: string) => getMessageWithSender(getDb(), id);
+
+  it("retries a retryable failure, then fails the message with its code after 3 attempts", async () => {
+    const { extractor, state } = flakyExtractor(unavailable);
+    await start(extractor);
+    const id = await submit();
+
+    const msg = await waitFor(() => message(id), (m) => m?.status === "failed", 15_000);
+
+    expect(msg).toMatchObject({ status: "failed", errorCode: "model_unavailable", attempts: 3 });
+    expect(state.calls).toBe(3);
+  });
+
+  it("fails a non-retryable failure on the first attempt", async () => {
+    const { extractor, state } = flakyExtractor(() => new ExtractionError("model_refusal"));
+    await start(extractor);
+    const id = await submit();
+
+    const msg = await waitFor(() => message(id), (m) => m?.status === "failed");
+
+    expect(msg).toMatchObject({ status: "failed", errorCode: "model_refusal", attempts: 1 });
+    expect(state.calls).toBe(1);
   });
 });
