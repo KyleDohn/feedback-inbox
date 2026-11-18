@@ -33,7 +33,10 @@ export default function NoRequestsPage() {
       <h1>No product request</h1>
       {error && <p role="alert">{error}</p>}
       {!data && !error && <p>Loading…</p>}
-      {data && (
+      {data && data.count === 0 && (
+        <p>No messages without a product request in the last {data.windowDays} days.</p>
+      )}
+      {data && data.count > 0 && (
         <p>
           {data.count} {data.count === 1 ? "message" : "messages"} in the last {data.windowDays} days had nothing to add
           to a suggestion. They&apos;re listed here for reference only.
