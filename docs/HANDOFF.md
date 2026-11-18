@@ -4,7 +4,7 @@ Read this first every session, and update it at the end. `/finish-issue` does th
 
 ## Next up
 
-**Issue 03: Failures, retries, Needs attention** (`docs/issues/03-failures-and-retries.md`), once issue 02 is merged. Start it with `/next-issue`.
+**Issue 03: Failures, retries, Needs attention** (`docs/issues/03-failures-and-retries.md`). Start it with `/next-issue`.
 
 ## Issue status
 
@@ -13,7 +13,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 | # | Issue | Status | Branch |
 |---|---|---|---|
 | 01 | Walking skeleton | done | `issue/01-walking-skeleton` |
-| 02 | Real extraction and embeddings | in-review | `issue/02-real-extraction` |
+| 02 | Real extraction and embeddings | done | `issue/02-real-extraction` |
 | 03 | Failures, retries, Needs attention | todo | |
 | 04 | Email ingestion | todo | |
 | 05 | Matching and ranking | todo | |
@@ -68,7 +68,7 @@ Next.js reads `.env`, but `pnpm worker`, `pnpm dogfood` and the `db:*` scripts d
 
 ## Last session
 
-**2026-11-17, issue 02: real extraction and embeddings** (in review on `issue/02-real-extraction`).
+**2026-11-17, issue 02: real extraction and embeddings** (merged to `main`).
 - Grilled 11 questions:
   - Haiku at effort `low`, with capability-phrase titles.
   - Embedding inside the extract job, and the prompt version in `model_id`.
