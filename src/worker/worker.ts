@@ -23,7 +23,9 @@ export type RunningWorker = { stop(): Promise<void> };
 /** Starts pg-boss and the stage handlers. Logs carry IDs, statuses, timings, token counts and error names only. */
 export async function startWorker(opts: WorkerOptions): Promise<RunningWorker> {
   const { db, pool } = createDb(opts.databaseUrl);
-  const boss = new PgBoss({ connectionString: opts.databaseUrl });
+  // Check for lapsed heartbeats every 10s (both default to 60s), so a dead worker's job retries in
+  // about 10–20s instead of a minute or more.
+  const boss = new PgBoss({ connectionString: opts.databaseUrl, superviseIntervalSeconds: 10, monitorIntervalSeconds: 10 });
   boss.on("error", (err) => logError("[worker] boss error", errorFields(err)));
   await boss.start();
   await ensureQueues(boss, { ...DEFAULT_RETRY, ...opts.retry });
