@@ -8,7 +8,8 @@ import { getMessageWithSender, listMessagesForPerson } from "@/queries/messages"
 import { listSuggestions } from "@/queries/suggestions";
 import { passThroughMatcher } from "@/pipeline/pass-through";
 import { retryMessage } from "@/pipeline/recovery";
-import { createHaikuExtractor, ExtractionError } from "@/pipeline/haiku-extractor";
+import { createHaikuExtractor } from "@/pipeline/haiku-extractor";
+import { ModelAnswerError } from "@/pipeline/errors";
 import type { Extractor } from "@/pipeline/types";
 import { APIError } from "@anthropic-ai/sdk";
 import { fakeClaude, fakeEmbedder, wholeBodyExtractor } from "../../test/fakes";
@@ -180,7 +181,7 @@ describe("worker failures", () => {
   });
 
   it("fails a non-retryable failure on the first attempt", async () => {
-    const { extractor, state } = flakyExtractor(() => new ExtractionError("model_refusal"));
+    const { extractor, state } = flakyExtractor(() => new ModelAnswerError("model_refusal"));
     await start(extractor);
     const id = await submit();
 
@@ -191,7 +192,7 @@ describe("worker failures", () => {
   });
 
   it("takes a failed message to done with Retry once the fault is cleared", async () => {
-    const { extractor, state } = flakyExtractor(() => new ExtractionError("model_refusal"));
+    const { extractor, state } = flakyExtractor(() => new ModelAnswerError("model_refusal"));
     await start(extractor);
     const id = await submit();
     await waitFor(() => message(id), (m) => m?.status === "failed");

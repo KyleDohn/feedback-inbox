@@ -1,5 +1,14 @@
 import { APIConnectionError, APIConnectionTimeoutError, APIError } from "@anthropic-ai/sdk";
-import { ExtractionError } from "./haiku-extractor";
+
+export type ModelAnswerErrorCode = "model_refusal" | "truncated" | "schema_invalid";
+
+/** A model answer that can't be used, from extraction or matching. Fails the message without a retry. */
+export class ModelAnswerError extends Error {
+  override readonly name = "ModelAnswerError";
+  constructor(readonly code: ModelAnswerErrorCode) {
+    super(`model answer unusable: ${code}`);
+  }
+}
 
 /** Stable codes stored in `messages.error_code` (issue 03 plan). */
 export const ERROR_CODES = [
@@ -24,7 +33,7 @@ export type Classified = { code: ErrorCode; retryable: boolean };
  * (429, 5xx, network, timeout, unknown) retry. Answers that would fail the same way again don't.
  */
 export function classifyError(err: unknown): Classified {
-  if (err instanceof ExtractionError) return { code: err.code, retryable: false };
+  if (err instanceof ModelAnswerError) return { code: err.code, retryable: false };
   // Timeout first: it's a subclass of the connection error.
   if (err instanceof APIConnectionTimeoutError) return { code: "timeout", retryable: true };
   if (err instanceof APIConnectionError) return { code: "network", retryable: true };

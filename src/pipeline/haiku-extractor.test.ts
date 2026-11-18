@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fakeClaude } from "../../test/fakes";
-import { createHaikuExtractor, ExtractionError } from "./haiku-extractor";
+import { createHaikuExtractor } from "./haiku-extractor";
+import { ModelAnswerError } from "./errors";
 
 const ONE_ASK = { requests: [{ title: "Add dark mode", summary: "A dark theme.", quote: "dark mode please" }], no_request_reason: null };
 
@@ -15,7 +16,7 @@ describe("HaikuExtractor failures", () => {
 
     const error = await extractor.extract("Dark mode please").catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(ExtractionError);
+    expect(error).toBeInstanceOf(ModelAnswerError);
     expect(error).toMatchObject({ code });
   });
 

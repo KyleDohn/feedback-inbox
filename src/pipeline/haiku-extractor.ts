@@ -2,6 +2,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { EXTRACT_V1 } from "./prompts/extract.v1";
+import { ModelAnswerError } from "./errors";
 import type { Extractor } from "./types";
 
 export const EXTRACT_MODEL = "claude-haiku-5-5";
@@ -32,16 +33,6 @@ export type ExtractClient = {
   };
 };
 
-export type ExtractionErrorCode = "model_refusal" | "truncated" | "schema_invalid";
-
-/** A model answer that can't be used. Issue 03 maps the code to `failed` and Needs attention. */
-export class ExtractionError extends Error {
-  override readonly name = "ExtractionError";
-  constructor(readonly code: ExtractionErrorCode) {
-    super(`extraction failed: ${code}`);
-  }
-}
-
 const OPEN = "<customer_message>";
 const CLOSE = "</customer_message>";
 
@@ -67,12 +58,12 @@ export function createHaikuExtractor(client: ExtractClient): Extractor {
         usage.inputTokens += response.usage.input_tokens;
         usage.outputTokens += response.usage.output_tokens;
 
-        if (response.stop_reason === "refusal") throw new ExtractionError("model_refusal");
-        if (response.stop_reason === "max_tokens") throw new ExtractionError("truncated");
+        if (response.stop_reason === "refusal") throw new ModelAnswerError("model_refusal");
+        if (response.stop_reason === "max_tokens") throw new ModelAnswerError("truncated");
         const parsed = ExtractionOutput.safeParse(response.parsed_output);
         if (!parsed.success) {
           if (call < SCHEMA_ATTEMPTS) continue;
-          throw new ExtractionError("schema_invalid");
+          throw new ModelAnswerError("schema_invalid");
         }
 
         const { requests, no_request_reason } = parsed.data;
