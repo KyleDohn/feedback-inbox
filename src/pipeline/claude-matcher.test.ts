@@ -61,6 +61,16 @@ describe("ClaudeMatcher", () => {
     expect(userText(claude.requests[0]).match(/<\/new_request>/g)).toHaveLength(1);
   });
 
+  it("names suggestions by title, never by label, in the reason the PM reads", async () => {
+    const claude = fakeClaude<MatchParams>(
+      answer({ decision: "existing", suggestion_id: "S1", new_title: null, reason: "Same as S1's requests, while S2 is PDF export." }),
+    );
+
+    const decision = await createClaudeMatcher(claude.client).match(REQUEST, [CSV, PDF]);
+
+    expect(decision.reason).toBe(`Same as "Export reports to CSV"'s requests, while "Export reports to PDF" is PDF export.`);
+  });
+
   it("returns the model's title for a new suggestion", async () => {
     const claude = fakeClaude<MatchParams>(
       answer({ decision: "new", suggestion_id: null, new_title: " Export reports to Excel ", reason: "Excel isn't CSV." }),

@@ -99,10 +99,18 @@ export function createClaudeMatcher(client: MatchClient, { model = MATCH_MODEL, 
   };
 }
 
+/** The PM never sees the labels, so any the model mentions in its reason become the suggestion's title. */
+function withTitles(reason: string, candidates: Candidate[]): string {
+  return reason.replace(/\bS(\d+)\b/g, (labelText, n: string) => {
+    const candidate = candidates[Number(n) - 1];
+    return candidate ? `"${candidate.title}"` : labelText;
+  });
+}
+
 /** The answer as a decision, or null when it can't be used: unknown label, missing label or empty title. */
 function toDecision(output: z.infer<typeof MatchOutput> | undefined, candidates: Candidate[]) {
   if (!output) return null;
-  const reason = output.reason.trim();
+  const reason = withTitles(output.reason.trim(), candidates);
   if (output.decision === "existing") {
     const index = candidates.findIndex((_, i) => label(i) === output.suggestion_id?.trim());
     if (index < 0) return null;

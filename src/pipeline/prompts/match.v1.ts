@@ -14,5 +14,5 @@ Return:
 - decision: "existing" or "new".
 - suggestion_id: the label of the chosen candidate (for example "S2") when decision is existing, otherwise null. Only a label you were given.
 - new_title: when decision is new, a title for the new suggestion: the capability being asked for, verb first, 3 to 8 words, such as "Export reports to CSV" or "Add single sign-on with Okta", without customer names, company names or plan tiers. Make it clearly distinct from the candidates' titles. Otherwise null.
-- reason: one plain sentence for the product manager on why, naming what the requests have or don't have in common. Don't quote the customer.`,
+- reason: one plain sentence for the product manager on why, naming what the requests have or don't have in common. The product manager never sees the labels, so refer to a suggestion by its title, never as S1 or S2. Don't quote the customer.`,
 } as const;
