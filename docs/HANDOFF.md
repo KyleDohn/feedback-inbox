@@ -19,7 +19,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 | 05 | Matching and ranking | done | `issue/05-matching` |
 | 06 | Eval harness and seed data | done | `issue/06-eval-and-seed` |
 | 07 | Design system and theme | done | `issue/07-design-system` |
-| 08 | PM curation | todo | |
+| 08 | PM curation | in-progress | `issue/08-pm-curation` |
 | 09 | Demo readiness | todo | |
 | 10 | *Stretch:* Sales/support view | todo | |
 | 11 | *Stretch:* Voting | todo | |
