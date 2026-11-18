@@ -147,3 +147,30 @@ Reason: model text in results is allowed only because the eval data is synthetic
 
 ## Outcome
 _Filled in by /finish-issue._
+
+## Dogfood
+
+Against `inbox_dogfood` loaded from `seed/snapshot.json`, web on :3001, worker on the new defaults (Haiku `extract.v1`, Haiku `match.v2`).
+
+**Happy path**
+- [x] The seeded dashboard renders on `/pm`: 13 suggestions with people, orgs and mentions as in the eval, "New" badges, sorting. **Pass.**
+- [x] A suggestion's detail page shows its requests, quotes and match reasons. **Pass.**
+- [x] A paraphrased email ("can we get the on-time report out as a spreadsheet?") joins the seeded spreadsheet-export suggestion, and its people count goes up by one. **Pass.**
+- [x] A PDF ask doesn't join the spreadsheet-export suggestion (near miss). **Pass.**
+- [x] A thank-you email with a bare name-and-title signature shows in the no-request list with no name or title in the cleaned text. **Pass.**
+
+**Bad input**
+- [x] A request for something new (a mobile app) starts a new suggestion with a general, verb-first title and a "New" badge. **Pass.**
+- [x] The prompt-injection form message creates no suggestion. **Pass.**
+- [x] A malformed `.eml` still answers `400 malformed_email`. **Pass.**
+- [x] `pnpm seed` run twice leaves the same counts. **Pass.**
+
+**Failure**
+- [x] With `FAULT_INJECT=match`, a new request lands in Needs attention; Retry places it once the worker restarts without the fault. **Pass.**
+
+All 10 items pass. Recorded in `issue-06-eval-and-seed.gif`. The retried webhook ask ("HTTP callback when a shipment is delivered") joined "Send webhooks on shipment delivery".
+
+**Follow-ups found while dogfooding**
+- The detail page's "Received" column shows when the request was created, so every seeded request reads as today. It should show the message's `received_at` (issue 08).
+- Titles the model writes for new suggestions can be narrower than the capability, for example "Send webhooks on shipment delivery". Worth a look in the next prompt revision.
+- `match.v2` was tuned on the eval set. A holdout set is needed to confirm it generalizes.
