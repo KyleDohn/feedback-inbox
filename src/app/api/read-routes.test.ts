@@ -4,10 +4,15 @@ import { getDb } from "@/db/client";
 import { ingestForm } from "@/ingest/ingest-form";
 import { getProducerBoss } from "@/queue/boss";
 import { bossJobQueue } from "@/queue/job-queue";
-import { passThroughExtractor, passThroughMatcher } from "@/pipeline/pass-through";
+import { passThroughMatcher } from "@/pipeline/pass-through";
+import { fakeEmbedder, wholeBodyExtractor } from "../../../test/fakes";
 import { runExtract, runMatch } from "@/pipeline/stages";
 import { GET as getSuggestions } from "./suggestions/route";
 import { GET as getMyMessages } from "./my/messages/route";
+import { GET as getNoRequests } from "./no-requests/route";
+import { eq } from "drizzle-orm";
+import { messages } from "@/db/schema";
+import type { Extractor } from "@/pipeline/types";
 
 function req(path: string, headers: Record<string, string> = {}): Request {
   return new Request(`http://test${path}`, { headers });
@@ -20,7 +25,7 @@ async function submit(email: string, body: string) {
 
 async function processed(email: string, body: string) {
   const { messageId } = await submit(email, body);
-  const deps = { db: getDb(), queue: bossJobQueue(await getProducerBoss()), extractor: passThroughExtractor, matcher: passThroughMatcher };
+  const deps = { db: getDb(), queue: bossJobQueue(await getProducerBoss()), extractor: wholeBodyExtractor, embedder: fakeEmbedder, matcher: passThroughMatcher };
   await runExtract(deps, messageId);
   await runMatch(deps, messageId);
   return messageId;
@@ -62,4 +67,48 @@ describe("GET /api/my/messages", () => {
       expect(res.status).toBe(403);
     },
   );
+});
+
+const nothingFound: Extractor = {
+  modelId: "test/nothing",
+  async extract() {
+    return { requests: [], noRequestReason: "A thank-you note with no request.", usage: { inputTokens: 0, outputTokens: 0 } };
+  },
+};
+
+async function noRequest(email: string, body: string, daysAgo = 0) {
+  const { messageId } = await submit(email, body);
+  const deps = { db: getDb(), queue: bossJobQueue(await getProducerBoss()), extractor: nothingFound, embedder: fakeEmbedder, matcher: passThroughMatcher };
+  await runExtract(deps, messageId);
+  if (daysAgo > 0) {
+    await getDb().update(messages).set({ receivedAt: new Date(Date.now() - daysAgo * 86_400_000) }).where(eq(messages.id, messageId));
+  }
+  return messageId;
+}
+
+describe("GET /api/no-requests", () => {
+  it.each([[{}], [{ "x-role": "sales" }], [{ "x-role": "customer", "x-person-email": "ada@acme.test" }]])(
+    "refuses anyone but the PM (%o)",
+    async (headers) => {
+      const res = await getNoRequests(req("/api/no-requests", headers));
+      expect(res.status).toBe(403);
+    },
+  );
+
+  it("counts and lists only the no-request messages from the last 7 days, newest first", async () => {
+    const older = await noRequest("ada@acme.test", "Thanks!  Call +1 415 555 0132", 2);
+    const newer = await noRequest("bo@gmail.com", "Cheers, team");
+    await noRequest("cy@acme.test", "Thanks again", 8);
+    await processed("di@acme.test", "Dark mode, please.");
+
+    const res = await getNoRequests(req("/api/no-requests", { "x-role": "pm" }));
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.count).toBe(2);
+    expect(body.messages).toMatchObject([
+      { id: newer, source: "form", reason: "A thank-you note with no request.", cleanBody: "Cheers, team", sender: { email: "bo@gmail.com" }, org: null },
+      { id: older, cleanBody: "Thanks! Call [phone]", sender: { email: "ada@acme.test" }, org: { domain: "acme.test" } },
+    ]);
+  });
 });

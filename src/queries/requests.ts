@@ -9,6 +9,8 @@ export async function listRequestsForMessage(db: Executor, messageId: string) {
       title: requests.title,
       summary: requests.summary,
       quote: requests.quote,
+      embedding: requests.embedding,
+      modelId: requests.modelId,
       suggestionId: requests.suggestionId,
       assignedBy: requests.assignedBy,
       matchReason: requests.matchReason,

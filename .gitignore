@@ -9,3 +9,6 @@ dist/
 next-env.d.ts
 *.tsbuildinfo
 .next-dogfood/
+
+# Local embedding model cache (MODEL_CACHE_DIR)
+.cache/

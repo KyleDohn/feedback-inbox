@@ -151,3 +151,53 @@ Why: This is the least Docker machinery that gives a production-like stack, and 
 
 **D-035 `next dev` doesn't generate `AGENTS.md` (`agentRules: false`), and the dogfood dev server uses its own build dir (`.next-dogfood`).**
 Why: CLAUDE.md is this repo's agent guide, so an auto-written second guide would drift from it. `pnpm dev` and `pnpm dogfood` can then run side by side without clobbering each other's build output.
+
+## 2026-11-17: Issue 02, real extraction and embeddings
+
+**D-036 Haiku extraction runs at effort `low` with adaptive thinking.**
+Why: Extraction is a short, well-specified task. The eval in issue 06 decides whether it needs more.
+
+**D-037 Request titles are capability phrases.** They're verb first, 3–8 words, and leave out customer, company and plan-tier names (e.g. "Export reports to CSV").
+Why: Two customers asking for the same thing should get similar titles, so buckets read consistently. Issue 05's `new_title` follows the same rule.
+
+**D-038 Embedding runs inside the extract job, before the write.** There's no `embed` queue or status.
+Why: Requests and their embeddings land in one transaction, so a stored request never has a null embedding, and the status machine stays as it is.
+
+**D-039 [change: PRD] The prompt version is recorded in `requests.model_id` (`claude-haiku-5-5/extract.v1`).** There's no `prompt_version` column.
+Why: The eval needs to know which prompt produced a request, and this avoids a schema change. Issue 06 can split it into its own column if it needs to query on it.
+
+**D-040 The pass-through extractor is deleted.** The worker always uses Haiku, and tests use fakes (`test/fakes.ts`). The pass-through matcher stays until issue 05.
+Why: One real code path is easier to trust than a mode switch.
+
+**D-041 Unusable model answers throw `ExtractionError` with a code: `model_refusal`, `truncated` or `schema_invalid`.** Today they fail the pg-boss job, and issue 03 maps them to `failed` and Needs attention.
+Why: Issue 03 gets stable codes to build on without this issue taking on the retry and failure UX.
+
+**D-042 There's no check that a quote appears in the cleaned text.**
+Why: It would be scope growth here. The eval measures quote drift.
+
+**D-043 Messages with no product request:** a PM-only `GET /api/no-requests` (last 7 days by `received_at`), a quiet count line on `/pm`, and a read-only list at `/pm/no-requests` with date, sender, org, channel, reason and the cleaned body.
+Why: The PRD asks for the count and a read-only list. The cleaned body is enough for a PM to sanity-check the model.
+
+**D-044 Masking is regex-based.** Emails become `[email]`. Runs of 7–15 digits joined by spaces, dots, dashes or parentheses become `[phone]`, except ISO dates. Whitespace is normalized first.
+Why: This is enough for the demo. Production-grade redaction is on the "Not doing" list, so false negatives are accepted.
+
+**D-045 Message text goes to the model inside `<customer_message>` tags.** Any such tag inside the text is defused, and the system prompt says the content is data.
+Why: This is the PRD's prompt-injection rule. A dogfood injection attempt ended as `no_request` and created no bucket.
+
+**D-046 Claude is called through `@anthropic-ai/sdk` only, never the Agent SDK.** Credentials are resolved in this order: `ANTHROPIC_API_KEY`, then an OAuth bearer `ANTHROPIC_AUTH_TOKEN` (sent with the `oauth-2025-04-20` beta header), then the SDK's own `ant auth login` profile. A Claude subscription token (`claude setup-token`) isn't used. The worker logs which source it used, never the value.
+Why: One structured call per message doesn't need an agent harness. Subscription tokens are meant for Claude Code and the Agent SDK, and Anthropic doesn't allow claude.ai login in your own product. API spend for the whole project is estimated at single-digit dollars (dogfood: about 950 input and 35–180 output tokens per message on Haiku).
+
+**D-047 There's no in-app token refresh.** An expired token fails the job (a 401, logged as `AuthenticationError`).
+Why: Refresh logic is scope growth. The `ant auth login` profile refreshes itself, and so does an API key's lack of expiry.
+
+**D-048 Logging goes through `src/log.ts`, whose fields are scalars only.** Errors are logged by class name and `code`, never their message.
+Why: An error message can quote the input. Scalar-only fields make it hard to log a whole object that holds text by accident.
+
+**D-049 The local embedder is transformers.js `Xenova/bge-small-en-v1.5` (fp32, CLS pooling, normalized)**, cached in `MODEL_CACHE_DIR` (default `.cache/models`, which is gitignored). Its real-model test runs only with `EMBED_REAL=1`.
+Why: These are the model card's recommended settings, and `pnpm check` shouldn't download 130 MB.
+
+**D-050 [change: PRD] Extraction runs only for messages in `received`, `extracting` or `failed`. For any other status, `runExtract` is a no-op that returns `skipped`.**
+Why: Dogfood found that re-running extraction on a matched message replaced its placed requests, which left empty suggestions behind and created duplicates. That breaks PRD goal 1 and would wipe out PM placements. Replacing requests stays safe before matching.
+
+**D-051 Requests from one extraction have no defined order.** They share `created_at`, and there's no position column.
+Why: Nothing depends on the order yet. Adding a column would change the data model for no current need.

@@ -1,39 +1,66 @@
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
-import { messages, requests, suggestions } from "@/db/schema";
+import { messages, requests, suggestions, type MessageStatus } from "@/db/schema";
 import { QUEUES } from "@/queue/boss";
 import type { JobQueue } from "@/queue/job-queue";
-import type { Extractor, Matcher } from "./types";
+import { cleanText } from "./clean";
+import type { Embedder, Extractor, Matcher, TokenUsage } from "./types";
 
-export type StageDeps = { db: Db; queue: JobQueue; extractor: Extractor; matcher: Matcher };
+export type StageDeps = { db: Db; queue: JobQueue; extractor: Extractor; embedder: Embedder; matcher: Matcher };
+
+/** Statuses in which a message still needs extraction. `failed` is here for issue 03's Retry. */
+const EXTRACTABLE: MessageStatus[] = ["received", "extracting", "failed"];
+
+/** What the extract stage did, for the worker's log line. IDs and counts only, never text. */
+export type ExtractOutcome = {
+  status: "matching" | "no_request" | "skipped" | "missing";
+  requestCount: number;
+  usage: TokenUsage | null;
+};
 
 /**
- * Extract stage: finds the message's requests, replaces any from an earlier run,
- * and hands the message to matching. Safe to repeat.
+ * Extract stage: cleans and masks the message, extracts its requests, embeds them, then
+ * replaces any requests from an earlier run in one transaction. Messages with requests move
+ * on to matching. Messages without any end as `no_request`. Safe to repeat: a message already
+ * past extraction is left as it is.
  */
-export async function runExtract({ db, queue, extractor }: StageDeps, messageId: string): Promise<void> {
+export async function runExtract(
+  { db, queue, extractor, embedder }: StageDeps,
+  messageId: string,
+): Promise<ExtractOutcome> {
+  // Only messages still waiting for extraction are (re)extracted. Past that point the message's
+  // requests may already sit in suggestions, and replacing them would orphan those buckets.
   const [msg] = await db
     .update(messages)
     .set({ status: "extracting", attempts: sql`${messages.attempts} + 1`, updatedAt: new Date() })
-    .where(eq(messages.id, messageId))
+    .where(and(eq(messages.id, messageId), inArray(messages.status, EXTRACTABLE)))
     .returning({ rawBody: messages.rawBody });
-  if (!msg) return;
+  if (!msg) {
+    const [exists] = await db.select({ id: messages.id }).from(messages).where(eq(messages.id, messageId));
+    return { status: exists ? "skipped" : "missing", requestCount: 0, usage: null };
+  }
 
-  // Issue 02 adds whitespace and email/phone masking here.
-  const cleanBody = msg.rawBody.trim();
+  const cleanBody = cleanText(msg.rawBody);
   const found = await extractor.extract(cleanBody);
+  const embeddings =
+    found.requests.length > 0 ? await embedder.embed(found.requests.map((r) => `${r.title}\n${r.summary}`)) : [];
+  const status = found.requests.length > 0 ? "matching" : "no_request";
 
   await db.transaction(async (tx) => {
     await tx.delete(requests).where(eq(requests.messageId, messageId));
-    if (found.length > 0) {
-      await tx.insert(requests).values(found.map((r) => ({ ...r, messageId, modelId: extractor.modelId })));
+    if (found.requests.length > 0) {
+      await tx.insert(requests).values(
+        found.requests.map((r, i) => ({ ...r, embedding: embeddings[i], messageId, modelId: extractor.modelId })),
+      );
     }
     await tx
       .update(messages)
-      .set({ cleanBody, status: "matching", updatedAt: new Date() })
+      .set({ cleanBody, status, noRequestReason: found.noRequestReason, updatedAt: new Date() })
       .where(eq(messages.id, messageId));
-    await queue.enqueue(tx, QUEUES.match, { messageId });
+    if (status === "matching") await queue.enqueue(tx, QUEUES.match, { messageId });
   });
+
+  return { status, requestCount: found.requests.length, usage: found.usage };
 }
 
 /**

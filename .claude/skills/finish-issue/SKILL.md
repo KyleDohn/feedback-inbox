@@ -1,6 +1,6 @@
 ---
 name: finish-issue
-description: Close out the current issue. Runs the final checks, updates decisions, the issue and the handoff, then merges to main and pushes after the user signs off. Use when an issue's build and dogfood are complete, or when asked to finish or wrap up an issue.
+description: Close out the current issue. Runs the final checks, updates decisions, the issue and the handoff, publishes a code walkthrough, then merges to main and pushes after the user signs off. Use when an issue's build and dogfood are complete, or when asked to finish or wrap up an issue.
 ---
 
 Leave the repo so the next session can start cold from `docs/HANDOFF.md`. Merging to `main` waits for the user's explicit signoff.
@@ -43,7 +43,25 @@ Remove any lines that are no longer true.
 
 Commit as `docs: finish issue NN`, with the attribution lines.
 
-## 6. Signoff
+## 6. Code walkthrough
+
+The user can't easily read the full diff, so publish a walkthrough artifact they can drill into. It's a table of every changed file; clicking a row opens that file's explanation, the tests that cover it, its decisions and its diff.
+
+1. Run `git diff main...HEAD --name-status -- . ':!docs' ':!pnpm-lock.yaml' ':!.claude'` and read the diff of each file.
+2. Write a notes file in the scratchpad, using the shape in the docstring of `walkthrough/build.py`. Each file gets:
+   - **area:** one of the script's `AREAS`.
+   - **summary:** the one-line "what and why" for the table.
+   - **detail:** a paragraph on what changed and why, written for a reader who knows the product but not the code.
+   - **tests:** the files that cover it.
+   - **decisions:** its `D-NNN` IDs.
+
+   Set `start` to the entry point to read first.
+3. Run `python3 .claude/skills/finish-issue/walkthrough/build.py <notes.json> <scratchpad>/issue-NN-walkthrough.html`. The script fails until the notes and the diff list the same files.
+4. Publish the page with the Artifact tool and give the user the link.
+
+Done when the script runs clean and the page is published.
+
+## 7. Signoff
 
 Give the user a short summary: what shipped, the test and dogfood results, decisions made, follow-ups. Then ask for signoff with AskUserQuestion, offering **Merge to main** or **Changes needed**. Wait for the answer.
 

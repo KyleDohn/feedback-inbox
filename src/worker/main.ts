@@ -1,18 +1,29 @@
 // Worker entry point: `pnpm worker`.
 import { databaseUrl } from "@/db/client";
-import { passThroughExtractor, passThroughMatcher } from "@/pipeline/pass-through";
+import { logInfo } from "@/log";
+import { createClaudeClient } from "@/pipeline/claude-client";
+import { createBgeEmbedder } from "@/pipeline/embedder";
+import { createHaikuExtractor } from "@/pipeline/haiku-extractor";
+import { passThroughMatcher } from "@/pipeline/pass-through";
 import { startWorker } from "./worker";
 
+const claude = createClaudeClient();
+const extractor = createHaikuExtractor(claude.client);
 const worker = await startWorker({
   databaseUrl: databaseUrl(),
-  extractor: passThroughExtractor,
+  extractor,
+  embedder: createBgeEmbedder(),
   matcher: passThroughMatcher,
 });
-console.log("[worker] started", { database: new URL(databaseUrl()).pathname.slice(1) });
+logInfo("[worker] started", {
+  database: new URL(databaseUrl()).pathname.slice(1),
+  claudeCredential: claude.source,
+  extractor: extractor.modelId,
+});
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, async () => {
-    console.log("[worker] stopping", { signal });
+    logInfo("[worker] stopping", { signal });
     await worker.stop();
     process.exit(0);
   });
