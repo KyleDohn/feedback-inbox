@@ -45,12 +45,16 @@ Commit as `docs: finish issue NN`, with the attribution lines.
 
 ## 6. Code walkthrough
 
-The user can't easily read the full diff, so walk them through it. Build the walkthrough from `git diff main...HEAD --name-status`, leaving out `docs/` and the lockfile, and list every file it shows, grouped:
-- **New files:** each with a line on what it is and why it exists.
-- **Updated files:** each with what changed and why.
-- **Removed files:** each with what replaced it.
+The user can't easily read the full diff, so walk them through it as a markdown table. Build it from `git diff main...HEAD --name-status`, leaving out `docs/` and the lockfile.
 
-Group the files by area (pipeline, API, UI, tests, config) and point to the main entry point to read first. Done when every file in the name-status list appears in the walkthrough.
+| Area | File | Change | What and why |
+|---|---|---|---|
+
+- **Area:** pipeline, worker, API, UI, tests or config. Sort the rows by area.
+- **Change:** New, Updated or Removed.
+- **What and why:** one line. For a removed file, say what replaced it.
+
+Above the table, name the entry point to read first. Done when every file in the name-status list has a row.
 
 ## 7. Signoff
 
