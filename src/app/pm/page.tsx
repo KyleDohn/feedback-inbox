@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { apiFetch, useRole } from "@/ui/identity";
 import { jsonOrThrow, usePoll } from "@/ui/use-poll";
+import { NeedsAttention } from "./needs-attention";
 
 type NoRequestCount = { windowDays: number; count: number };
 
@@ -33,6 +34,7 @@ export default function PmPage() {
 
   return (
     <section>
+      <NeedsAttention role={role} />
       <h1>Suggestions</h1>
       {error && <p role="alert">{error}</p>}
       {!data && !error && <p>Loading…</p>}
