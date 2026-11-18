@@ -28,5 +28,45 @@ Retries and failure UX (03), MIME parsing (04), matching (05).
 - Effort level for Haiku extraction to start with. The eval tunes it later.
 - Should `title` be phrased as a capability ("Export reports to CSV") so buckets read consistently?
 
+## Plan
+
+Agreed 2026-11-17 in grilling.
+
+### Approach
+The extract job does clean, extract and embed, then writes everything in one transaction. There's no new queue or status (Q3).
+1. **Clean:** `cleanText(raw)` normalizes whitespace, then masks emails as `[email]` and phones as `[phone]`. The result is stored in `clean_body`, and only this text goes to the model.
+2. **Extract:** `HaikuExtractor` calls `messages.parse` with a Zod schema (`output_config.format`) on `claude-haiku-5-5`, effort `low`, with adaptive thinking (Q1). The prompt is `extract.v1`. The body is sent inside `<customer_message>` tags and the system prompt says the content is data.
+3. **Embed:** `title + "\n" + summary` goes through the `Embedder` (transformers.js `Xenova/bge-small-en-v1.5`, CLS pooling, normalized, 384 dims).
+4. **Write:** in one transaction, delete the message's old requests, insert the new ones with their embeddings, and update the message.
+   - If there are requests, the status becomes `matching` and a match job is enqueued.
+   - If there are none, the status becomes `no_request` with the reason, and no match job is enqueued.
+
+### Files and modules
+- `src/pipeline/clean.ts`: cleaning and masking.
+- `src/pipeline/prompts/extract.v1.ts`: exports `{version, system}`.
+- `src/pipeline/haiku-extractor.ts`: the extractor. It takes a narrow `messages.parse` client so tests can inject a fake.
+- `src/pipeline/claude-client.ts`: `createClaudeClient()`. It uses `ANTHROPIC_API_KEY`, then `ANTHROPIC_AUTH_TOKEN` (bearer plus the `oauth-2025-04-20` beta header), then the bare `new Anthropic()` (an `ant auth login` profile). It reports which source won, never the value.
+- `src/pipeline/embedder.ts`: the `Embedder` interface and the transformers.js implementation (`MODEL_CACHE_DIR`, default `.cache/models`).
+- `src/pipeline/types.ts`: `Extractor.extract` returns `{requests, noRequestReason, usage}`.
+- `src/pipeline/stages.ts`: `runExtract` takes an `embedder` in its deps.
+- `src/pipeline/pass-through.ts`: the pass-through extractor is removed. The matcher stays until issue 05.
+- `src/log.ts`: `log(event, fields)` accepts scalar fields only. The worker logs `messageId, ms, requestCount, inputTokens, outputTokens, status`.
+- `src/queries/messages.ts`, `src/app/api/no-requests/route.ts`, `src/app/pm/page.tsx`, `src/app/pm/no-requests/page.tsx`: the no-request count and the list.
+- `docker-compose.yml`, `.env.example`, `docs/HANDOFF.md`: credential variables, the cache dir, and the token-lifetime gotcha.
+
+### Decisions
+- **Effort `low`:** extraction is a simple, well-specified task, and the eval in issue 06 tunes it later (Q1).
+- **Titles are capability phrases,** verb first, 3–8 words, with no customer, company or tier names, so buckets read consistently (Q2).
+- **Embedding happens inside the extract job,** so a stored request never has a null embedding (Q3).
+- **`model_id = "claude-haiku-5-5/extract.v1"`:** this records the prompt version without a schema change (Q4).
+- **The pass-through extractor is deleted.** Keeping one real path makes the code easier to trust, and tests use fakes (Q5).
+- **Typed `ExtractionError` codes** (`model_refusal`, `truncated`, `schema_invalid`) fail the job for now, and issue 03 maps them (Q6).
+- **No quote-in-text check.** It would be scope growth, and issue 06 measures quote drift (Q7).
+- **The no-request view:** a PM-only `GET /api/no-requests` (last 7 days by `received_at`), a quiet count line on `/pm`, and a read-only list at `/pm/no-requests` with date, sender, org, channel, reason and the cleaned body (Q8).
+- **Masking is regex-based** for emails and phones (7–15 digits with separators). False negatives are accepted because production-grade redaction is on the "Not doing" list (Q9).
+- **Auth goes through the Client SDK only,** with an API key, an OAuth bearer token or an `ant auth login` profile. A Claude subscription token (`claude setup-token`) isn't used: it's meant for Claude Code and the Agent SDK, and Anthropic doesn't allow claude.ai login in your own product. Estimated API spend for the whole project is single-digit dollars (Q10).
+- **An expired token fails the job** (a 401). There's no in-app refresh, and HANDOFF advises the profile or an API key for long runs (Q11).
+- **A schema-level `no_request_reason`** is required and nullable, with a default reason when the model returns zero requests and no reason.
+
 ## Outcome
 _Filled in by /finish-issue._
