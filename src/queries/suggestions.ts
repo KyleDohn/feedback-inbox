@@ -19,8 +19,7 @@ const ORDER: Record<SuggestionSort, SQL[]> = {
   newest: [desc(suggestions.createdAt)],
 };
 
-/** Suggestions with their rank counts, sorted by `sort` (default people). */
-export async function listSuggestions(db: Executor, sort: SuggestionSort = "people") {
+function rankedSuggestions(db: Executor) {
   return db
     .select({
       id: suggestions.id,
@@ -38,5 +37,16 @@ export async function listSuggestions(db: Executor, sort: SuggestionSort = "peop
     .leftJoin(messages, eq(messages.id, requests.messageId))
     .leftJoin(people, eq(people.id, messages.personId))
     .groupBy(suggestions.id)
-    .orderBy(...ORDER[sort], desc(suggestions.id));
+    .$dynamic();
+}
+
+/** Suggestions with their rank counts, sorted by `sort` (default people). */
+export async function listSuggestions(db: Executor, sort: SuggestionSort = "people") {
+  return rankedSuggestions(db).orderBy(...ORDER[sort], desc(suggestions.id));
+}
+
+/** One suggestion with its rank counts, or undefined. */
+export async function getSuggestion(db: Executor, id: string) {
+  const [row] = await rankedSuggestions(db).where(eq(suggestions.id, id));
+  return row;
 }
