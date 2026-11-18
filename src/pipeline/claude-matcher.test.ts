@@ -83,13 +83,13 @@ describe("ClaudeMatcher", () => {
     expect(decision).toMatchObject({ decision: "new", newTitle: "Export reports to Excel", reason: "Excel isn't CSV." });
   });
 
-  it("calls Sonnet at medium effort with adaptive thinking and the refusal fallback by default", async () => {
+  it("calls Sonnet with match.v2 at medium effort, adaptive thinking and the refusal fallback by default", async () => {
     const claude = fakeClaude<MatchParams>(answer({ decision: "existing", suggestion_id: "S1", new_title: null, reason: "r" }));
 
     const matcher = createClaudeMatcher(claude.client);
     await matcher.match(REQUEST, [CSV]);
 
-    expect(matcher.modelId).toBe("claude-sonnet-5-5/match.v1");
+    expect(matcher.modelId).toBe("claude-sonnet-5-5/match.v2");
     expect(claude.requests[0]).toMatchObject({
       model: "claude-sonnet-5-5",
       thinking: { type: "adaptive" },
@@ -111,7 +111,7 @@ describe("ClaudeMatcher", () => {
     const matcher = createClaudeMatcher(claude.client, { model: "claude-haiku-5-5", effort: "low" });
     await matcher.match(REQUEST, [CSV]);
 
-    expect(matcher.modelId).toBe("claude-haiku-5-5/match.v1");
+    expect(matcher.modelId).toBe("claude-haiku-5-5/match.v2");
     expect(claude.requests[0]).toMatchObject({ model: "claude-haiku-5-5", output_config: { effort: "low" } });
     expect(claude.requests[0]).not.toHaveProperty("fallbacks");
     expect(claude.requests[0]).not.toHaveProperty("betas");

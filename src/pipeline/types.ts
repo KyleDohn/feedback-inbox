@@ -37,7 +37,7 @@ export type MatchRequest = Pick<ExtractedRequest, "title" | "summary" | "quote">
  * when there's at least one candidate. The stage runs the search and checks the answer.
  */
 export interface Matcher {
-  /** Model and prompt version (e.g. `claude-sonnet-5-5/match.v1`). */
+  /** Model and prompt version (e.g. `claude-sonnet-5-5/match.v2`). */
   readonly modelId: string;
   match(request: MatchRequest, candidates: Candidate[]): Promise<MatchDecision & { usage: TokenUsage }>;
 }

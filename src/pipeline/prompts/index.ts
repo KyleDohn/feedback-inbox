@@ -10,7 +10,8 @@ const PROMPTS = {
 
 export type Prompt = { version: string; system: string };
 export type PromptStage = keyof typeof PROMPTS;
-export const DEFAULT_PROMPT = { extract: EXTRACT_V1.version, match: MATCH_V1.version } as const;
+// match.v2 became the default after the issue 06 eval: F1 0.845 → 1.000 on the same seed.
+export const DEFAULT_PROMPT = { extract: EXTRACT_V1.version, match: MATCH_V2.version } as const;
 
 export function getPrompt(stage: PromptStage, version: string = DEFAULT_PROMPT[stage]): Prompt {
   const prompt = (PROMPTS[stage] as Record<string, Prompt>)[version];
