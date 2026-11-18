@@ -1,6 +1,7 @@
 // Test doubles for the pipeline's outside dependencies: Claude and the embedder.
 import { createHash } from "node:crypto";
 import type { ExtractClient, ExtractParams } from "@/pipeline/haiku-extractor";
+import type { MatchClient } from "@/pipeline/claude-matcher";
 import type { Candidate } from "@/pipeline/candidates";
 import type { Embedder, Extractor, MatchDecision, Matcher, MatchRequest } from "@/pipeline/types";
 
@@ -24,22 +25,23 @@ type FakeResponse = {
   usage?: { input_tokens: number; output_tokens: number };
 };
 
-/** A stand-in Claude client that records each request and replies with the next canned response. */
-export function fakeClaude(...responses: FakeResponse[]) {
-  const requests: ExtractParams[] = [];
-  const client: ExtractClient = {
-    messages: {
-      async parse(params) {
-        requests.push(params);
-        const next = responses.length > 1 ? responses.shift()! : responses[0];
-        return {
-          stop_reason: next.stop_reason ?? "end_turn",
-          parsed_output: next.parsed_output,
-          usage: next.usage ?? { input_tokens: 900, output_tokens: 120 },
-        };
-      },
-    },
+/**
+ * A stand-in Claude client that records each request and replies with the next canned response.
+ * It answers on `messages.parse` (extraction) and `beta.messages.parse` (matching) alike.
+ * `P` is the recorded request type, for tests that read fields only one of them has.
+ */
+export function fakeClaude<P = ExtractParams>(...responses: FakeResponse[]) {
+  const requests: P[] = [];
+  const parse = async (params: unknown) => {
+    requests.push(params as P);
+    const next = responses.length > 1 ? responses.shift()! : responses[0];
+    return {
+      stop_reason: next.stop_reason ?? "end_turn",
+      parsed_output: next.parsed_output,
+      usage: next.usage ?? { input_tokens: 900, output_tokens: 120 },
+    };
   };
+  const client: ExtractClient & MatchClient = { messages: { parse }, beta: { messages: { parse } } };
   return { client, requests };
 }
 
