@@ -7,8 +7,7 @@ import { ingestForm } from "@/ingest/ingest-form";
 import { getProducerBoss, QUEUES } from "@/queue/boss";
 import { bossJobQueue } from "@/queue/job-queue";
 import { getMessageWithSender } from "@/queries/messages";
-import { fakeEmbedder, wholeBodyExtractor } from "../../test/fakes";
-import { passThroughMatcher } from "./pass-through";
+import { fakeEmbedder, fakeMatcher, wholeBodyExtractor } from "../../test/fakes";
 import { markStalled, retryMessage, sweepStuck } from "./recovery";
 import { runExtract, type StageDeps } from "./stages";
 
@@ -18,7 +17,7 @@ async function deps(): Promise<StageDeps> {
     queue: bossJobQueue(await getProducerBoss()),
     extractor: wholeBodyExtractor,
     embedder: fakeEmbedder,
-    matcher: passThroughMatcher,
+    matcher: fakeMatcher().matcher,
   };
 }
 

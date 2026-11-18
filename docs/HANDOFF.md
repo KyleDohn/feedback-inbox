@@ -4,7 +4,7 @@ Read this first every session, and update it at the end. `/finish-issue` does th
 
 ## Next up
 
-**Issue 05: Matching and ranking** (`docs/issues/05-matching.md`). Start it with `/next-issue`.
+**Issue 06: Eval harness and seed data** (`docs/issues/06-eval-and-seed.md`). Start it with `/next-issue`.
 
 ## Issue status
 
@@ -16,7 +16,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 | 02 | Real extraction and embeddings | done | `issue/02-real-extraction` |
 | 03 | Failures, retries, Needs attention | done | `issue/03-failures-and-retries` |
 | 04 | Email ingestion | done | `issue/04-email-ingestion` |
-| 05 | Matching and ranking | todo | |
+| 05 | Matching and ranking | done | `issue/05-matching` |
 | 06 | Eval harness and seed data | todo | |
 | 07 | Design system and theme | todo | |
 | 08 | PM curation | todo | |
@@ -57,7 +57,8 @@ Next.js reads `.env`, but `pnpm worker`, `pnpm dogfood` and the `db:*` scripts d
 
 - `inbox` holds the seeded demo data. Tests use `inbox_test`, dogfooding uses `inbox_dogfood`, and the eval uses `inbox_eval`.
 - The first embedding call downloads the `bge-small` model (about 130 MB) into `MODEL_CACHE_DIR` (a docker volume in compose, `.cache/models` locally, which is gitignored).
-- `pnpm worker` makes real Haiku calls, and there's no pass-through extractor any more (D-040). Without a credential, messages fail on the first attempt as `auth` and show in Needs attention.
+- `pnpm worker` makes real Haiku calls for extraction and real Sonnet calls for matching. There are no pass-through stages any more (D-040, D-088). Without a credential, messages fail on the first attempt as `auth` and show in Needs attention.
+- The first message into an empty inbox never calls the matcher (D-074), so `FAULT_INJECT=match` only takes effect once a suggestion exists.
 - An `ANTHROPIC_AUTH_TOKEN` is short-lived and isn't refreshed. For long runs, use an API key or an `ant auth login` profile.
 - Don't use a Claude subscription token (`claude setup-token`) for the app (D-046).
 - `runExtract` skips messages past extraction, including a `failed` message that already has requests (D-050, D-053). To re-extract a message on purpose, delete its requests and set it back to `received`. To recover a failed message, use Retry (`POST /api/messages/:id/retry` as the PM).
@@ -72,19 +73,31 @@ Next.js reads `.env`, but `pnpm worker`, `pnpm dogfood` and the `db:*` scripts d
 - An email's `raw_body` is the whole `.eml`, with headers and the quoted thread. Show `subject` or `clean_body` to people, never `raw_body` (D-072).
 - `mailparser` and `email-reply-parser` are pinned exactly (D-073). Bump them deliberately, to a version that's at least a week old.
 - The sign-off heuristic (D-068) only catches signatures that start with a sign-off line such as "Thanks," or "Best,". A bare name and title block gets through. Issue 06 measures this.
+- For a dynamic page (`[id]`), read `params` in a server `page.tsx` and pass them to a client view. A client page that calls `use(params)` made every `/pm` page reload in a loop under `next dev` (D-087).
+- Prompts are versioned files (`extract.v1`, `match.v1`). Once an eval has run on one, wording changes go in a new version.
+- To stop a worker started with `pnpm worker`, kill its PIDs. `pkill -f "tsx src/worker/main.ts"` doesn't match: the process runs as `node …/tsx/dist/cli.mjs src/worker/main.ts`.
 - `next build` and `next dev` rewrite `tsconfig.json` (formatting and type include paths). That's expected, so commit it.
 
 ## Last session
 
-**2026-11-17, issue 04: email ingestion** (merged to `main`).
-- Grilled 8 questions:
-  - A raw `message/rfc822` body.
-  - Parse headers at ingest and clean in the extract stage.
-  - Minimal malformed rules.
-  - `email-reply-parser` plus a sign-off heuristic.
-  - An empty cleaned body skips the model.
-  - From gives people and orgs, through upserts shared with the form.
-  - The panel design.
-  - Exact dependency pins (D-065 to D-073).
-- Built with 158 tests (28 new). They cover `cleanEmail`, `ingestEmail`, the extract stage for email, the webhook route and the preview.
-- Dogfood ran on real Haiku: 12 items, and one fix (plain errors for empty and garbage bodies).
+**2026-11-18, issue 05: matching and ranking** (merged to `main`).
+- Grilled 14 questions:
+  - The search lives in the stage.
+  - No threshold.
+  - Free-mail counts as its own org.
+  - A minimal detail page and sorting on the server.
+  - Model and effort as options.
+  - Every status is a candidate.
+  - `S1`–`S5` labels.
+  - The quote and nearest members go to the model.
+  - An exact top-50 scan.
+  - Unusable answers are `schema_invalid`.
+  - The model titles new buckets.
+  - Effort `medium`.
+  - Mentions count distinct messages.
+
+  These are D-074 to D-088.
+- Built with 199 tests (41 new) and a sensitivity check on the duplicate-messages test (it fails at concurrency 2).
+- Dogfood ran on real Sonnet: 18 items and 2 fixes (a reload loop on `/pm` pages, and `S1` labels in reasons). The recording is `issue-05-matching.gif`.
+- The Sonnet refusal fallback (D-078) was added after the grilling and raised with the user.
+- The `finish-issue` walkthrough now opens with a data-flow diagram and a step-by-step journey, and shows each file's imports among the changed files.

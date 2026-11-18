@@ -1,11 +1,13 @@
-import { and, eq, inArray, isNull, notExists, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, notExists, or, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { messages, requests, suggestions, type MessageStatus } from "@/db/schema";
 import { QUEUES } from "@/queue/boss";
 import type { JobQueue } from "@/queue/job-queue";
 import { cleanText } from "./clean";
 import { cleanEmail } from "./clean-email";
-import type { Embedder, Extraction, Extractor, Matcher, TokenUsage } from "./types";
+import { findCandidates } from "./candidates";
+import { ModelAnswerError } from "./errors";
+import type { Embedder, Extraction, Extractor, MatchDecision, Matcher, TokenUsage } from "./types";
 
 export type StageDeps = { db: Db; queue: JobQueue; extractor: Extractor; embedder: Embedder; matcher: Matcher };
 
@@ -78,23 +80,61 @@ export async function runExtract(
   return { status, requestCount: found.requests.length, usage: cleanBody === "" ? null : found.usage };
 }
 
+/** What the match stage did, for the worker's log line. Counts only, never text. */
+export type MatchOutcome = {
+  joined: number;
+  created: number;
+  /** New suggestions made without a model call, because there were no candidates. */
+  createdWithoutModel: number;
+  usage: TokenUsage;
+};
+
+const NO_CANDIDATES_REASON = "No similar suggestion yet, so this started a new one.";
+
 /**
- * Match stage: places each of the message's unplaced requests into a suggestion,
- * then marks the message done. Requests that already have a suggestion are skipped,
- * so a repeat run changes nothing. Runs one job at a time (D-017).
+ * Match stage: places each of the message's unplaced requests into a suggestion, one at a time,
+ * so a later request can join a bucket an earlier one just created. Then marks the message done.
+ * Requests that already have a suggestion, including ones the PM placed, are skipped, so a repeat
+ * run changes nothing. Runs one job at a time (D-017).
  */
-export async function runMatch({ db, matcher }: StageDeps, messageId: string): Promise<void> {
+export async function runMatch({ db, matcher }: StageDeps, messageId: string): Promise<MatchOutcome> {
   await db
     .update(messages)
     .set({ attempts: sql`${messages.attempts} + 1`, updatedAt: new Date() })
     .where(and(eq(messages.id, messageId), eq(messages.status, "matching")));
   const unplaced = await db
-    .select({ id: requests.id, title: requests.title, summary: requests.summary, quote: requests.quote })
+    .select({
+      id: requests.id,
+      title: requests.title,
+      summary: requests.summary,
+      quote: requests.quote,
+      embedding: requests.embedding,
+    })
     .from(requests)
-    .where(and(eq(requests.messageId, messageId), isNull(requests.suggestionId)));
+    .where(and(eq(requests.messageId, messageId), isNull(requests.suggestionId)))
+    .orderBy(asc(requests.createdAt), asc(requests.id));
 
-  for (const request of unplaced) {
-    const decision = await matcher.match(request);
+  const outcome: MatchOutcome = { joined: 0, created: 0, createdWithoutModel: 0, usage: { inputTokens: 0, outputTokens: 0 } };
+  for (const { id, embedding, ...request } of unplaced) {
+    const candidates = embedding ? await findCandidates(db, embedding) : [];
+    let decision: MatchDecision;
+    if (candidates.length === 0) {
+      // Nothing to compare with, so there's nothing for the model to decide.
+      decision = { decision: "new", newTitle: request.title, reason: NO_CANDIDATES_REASON };
+      outcome.createdWithoutModel++;
+    } else {
+      const answer = await matcher.match(request, candidates);
+      outcome.usage.inputTokens += answer.usage.inputTokens;
+      outcome.usage.outputTokens += answer.usage.outputTokens;
+      // The matcher may only pick a suggestion it was shown.
+      if (answer.decision === "existing" && !candidates.some((c) => c.suggestionId === answer.suggestionId)) {
+        throw new ModelAnswerError("schema_invalid");
+      }
+      decision = answer;
+      if (answer.decision === "existing") outcome.joined++;
+      else outcome.created++;
+    }
+
     await db.transaction(async (tx) => {
       let suggestionId: string;
       if (decision.decision === "new") {
@@ -109,9 +149,10 @@ export async function runMatch({ db, matcher }: StageDeps, messageId: string): P
       await tx
         .update(requests)
         .set({ suggestionId, assignedBy: "model", matchReason: decision.reason })
-        .where(and(eq(requests.id, request.id), isNull(requests.suggestionId)));
+        .where(and(eq(requests.id, id), isNull(requests.suggestionId)));
     });
   }
 
   await db.update(messages).set({ status: "done", errorCode: null, updatedAt: new Date() }).where(eq(messages.id, messageId));
+  return outcome;
 }

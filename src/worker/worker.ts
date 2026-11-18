@@ -77,7 +77,17 @@ export async function startWorker(opts: WorkerOptions): Promise<RunningWorker> {
   await boss.work(
     QUEUES.match,
     { pollingIntervalSeconds, includeMetadata: true, localConcurrency: 1, batchSize: 1 },
-    async ([job]: JobWithMetadata<StageJob>[]) => attempt("match", job, async () => (await runMatch(deps, job.data.messageId), {})),
+    async ([job]: JobWithMetadata<StageJob>[]) =>
+      attempt("match", job, async () => {
+        const outcome = await runMatch(deps, job.data.messageId);
+        return {
+          joined: outcome.joined,
+          created: outcome.created,
+          createdWithoutModel: outcome.createdWithoutModel,
+          inputTokens: outcome.usage.inputTokens,
+          outputTokens: outcome.usage.outputTokens,
+        };
+      }),
   );
 
   // A stage job whose last attempt never reached its handler (the worker died) lands here.

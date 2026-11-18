@@ -71,7 +71,7 @@ Product requests reach the company scattered across customer email and a feedbac
 - `suggestions(id, title, description, status: open|roadmap|passed, roadmap_position, created_by: model|pm, reviewed_at, created_at)`
 - Stretch: `votes(id, suggestion_id, person_id, org_id, cast_by_role, note, created_at)`
 
-Rank is computed by query, never stored. For each suggestion it counts **people** (distinct senders), **orgs** (distinct organizations) and **mentions** (requests). The default sort is people. Several people at one org each count, but one person repeating themselves counts once in the people number.
+Rank is computed by query, never stored. For each suggestion it counts **people** (distinct senders), **orgs** (distinct organizations, where a free-mail sender counts as their own) and **mentions** (distinct messages, so two requests from one message in a bucket count once). The default sort is people. Several people at one org each count, but one person repeating themselves counts once in the people number.
 
 ## PM view
 

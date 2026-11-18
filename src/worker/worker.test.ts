@@ -6,12 +6,12 @@ import { getProducerBoss, QUEUES } from "@/queue/boss";
 import { bossJobQueue } from "@/queue/job-queue";
 import { getMessageWithSender, listMessagesForPerson } from "@/queries/messages";
 import { listSuggestions } from "@/queries/suggestions";
-import { passThroughMatcher } from "@/pipeline/pass-through";
 import { retryMessage } from "@/pipeline/recovery";
-import { createHaikuExtractor, ExtractionError } from "@/pipeline/haiku-extractor";
+import { createHaikuExtractor } from "@/pipeline/haiku-extractor";
+import { ModelAnswerError } from "@/pipeline/errors";
 import type { Extractor } from "@/pipeline/types";
 import { APIError } from "@anthropic-ai/sdk";
-import { fakeClaude, fakeEmbedder, wholeBodyExtractor } from "../../test/fakes";
+import { fakeClaude, fakeEmbedder, fakeMatcher, wholeBodyExtractor } from "../../test/fakes";
 import { startWorker, type RunningWorker } from "./worker";
 
 let worker: RunningWorker | undefined;
@@ -49,7 +49,7 @@ describe("worker", () => {
       databaseUrl: process.env.DATABASE_URL!,
       extractor: wholeBodyExtractor,
       embedder: fakeEmbedder,
-      matcher: passThroughMatcher,
+      matcher: fakeMatcher().matcher,
       pollingIntervalSeconds: 0.5,
     });
     const queue = bossJobQueue(await getProducerBoss());
@@ -65,6 +65,47 @@ describe("worker", () => {
 
     expect(mine.map((m) => m.status)).toEqual(["done"]);
     expect(await listSuggestions(getDb())).toMatchObject([{ title: "Dark mode, please.", mentions: 1 }]);
+  });
+
+  it("puts two duplicate messages submitted together into one suggestion", async () => {
+    // An unrelated bucket first, so both duplicates go to the (slow) matcher. If matching ran in
+    // parallel, both would see only this bucket and each create their own.
+    const queue = bossJobQueue(await getProducerBoss());
+    const ingest = (email: string, body: string) =>
+      ingestForm({ db: getDb(), queue }, { name: "Someone", email, body, idempotencyKey: randomUUID() });
+    const { matcher } = fakeMatcher((request, candidates) => {
+      const same = candidates.find((c) => c.title === request.title);
+      return same
+        ? { decision: "existing", suggestionId: same.suggestionId, reason: "same ask" }
+        : { decision: "new", newTitle: request.title, reason: "new ask" };
+    });
+    const slow: typeof matcher = {
+      modelId: matcher.modelId,
+      match: async (request, candidates) => {
+        await new Promise((r) => setTimeout(r, 300));
+        return matcher.match(request, candidates);
+      },
+    };
+    worker = await startWorker({
+      databaseUrl: process.env.DATABASE_URL!,
+      extractor: wholeBodyExtractor,
+      embedder: fakeEmbedder,
+      matcher: slow,
+      pollingIntervalSeconds: 0.5,
+    });
+    await ingest("zed@acme.test", "Add dark mode");
+    await waitFor(() => listSuggestions(getDb()), (s) => s.length === 1);
+
+    await Promise.all([ingest("ada@acme.test", "Export reports to CSV"), ingest("bo@globex.test", "Export reports to CSV")]);
+    const suggestions = await waitFor(
+      () => listSuggestions(getDb()),
+      (s) => s.some((x) => x.mentions === 2),
+    );
+
+    expect(suggestions.map((s) => [s.title, s.mentions]).sort()).toEqual([
+      ["Add dark mode", 1],
+      ["Export reports to CSV", 2],
+    ]);
   });
 });
 
@@ -97,7 +138,7 @@ describe("worker logs", () => {
       databaseUrl: process.env.DATABASE_URL!,
       extractor: createHaikuExtractor(claude.client),
       embedder: fakeEmbedder,
-      matcher: passThroughMatcher,
+      matcher: fakeMatcher().matcher,
       pollingIntervalSeconds: 0.5,
     });
     await submitSecret();
@@ -117,7 +158,7 @@ describe("worker logs", () => {
       databaseUrl: process.env.DATABASE_URL!,
       extractor: { modelId: "test/broken", extract: async () => { throw new Error(`could not read: ${SECRET}`); } },
       embedder: fakeEmbedder,
-      matcher: passThroughMatcher,
+      matcher: fakeMatcher().matcher,
       pollingIntervalSeconds: 0.5,
     });
     await submitSecret();
@@ -151,7 +192,7 @@ describe("worker failures", () => {
       databaseUrl: process.env.DATABASE_URL!,
       extractor,
       embedder: fakeEmbedder,
-      matcher: passThroughMatcher,
+      matcher: fakeMatcher().matcher,
       pollingIntervalSeconds: 0.5,
       retry: { delaySeconds: 1, backoff: false },
     });
@@ -180,7 +221,7 @@ describe("worker failures", () => {
   });
 
   it("fails a non-retryable failure on the first attempt", async () => {
-    const { extractor, state } = flakyExtractor(() => new ExtractionError("model_refusal"));
+    const { extractor, state } = flakyExtractor(() => new ModelAnswerError("model_refusal"));
     await start(extractor);
     const id = await submit();
 
@@ -191,7 +232,7 @@ describe("worker failures", () => {
   });
 
   it("takes a failed message to done with Retry once the fault is cleared", async () => {
-    const { extractor, state } = flakyExtractor(() => new ExtractionError("model_refusal"));
+    const { extractor, state } = flakyExtractor(() => new ModelAnswerError("model_refusal"));
     await start(extractor);
     const id = await submit();
     await waitFor(() => message(id), (m) => m?.status === "failed");

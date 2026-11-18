@@ -6,10 +6,10 @@ import { ingestEmail } from "@/ingest/ingest-email";
 import { readFileSync } from "node:fs";
 import { getProducerBoss } from "@/queue/boss";
 import { bossJobQueue } from "@/queue/job-queue";
-import { passThroughMatcher } from "@/pipeline/pass-through";
-import { fakeEmbedder, wholeBodyExtractor } from "../../../test/fakes";
+import { fakeEmbedder, fakeMatcher, wholeBodyExtractor } from "../../../test/fakes";
 import { runExtract, runMatch } from "@/pipeline/stages";
 import { GET as getSuggestions } from "./suggestions/route";
+import { GET as getSuggestion } from "./suggestions/[id]/route";
 import { GET as getMyMessages } from "./my/messages/route";
 import { GET as getNoRequests } from "./no-requests/route";
 import { eq } from "drizzle-orm";
@@ -25,9 +25,12 @@ async function submit(email: string, body: string) {
   return ingestForm({ db: getDb(), queue }, { name: "Someone", email, body, idempotencyKey: randomUUID() });
 }
 
+// Every request starts its own suggestion, so each processed message is its own row.
+const alwaysNew = fakeMatcher((r) => ({ decision: "new", newTitle: r.title, reason: "a new ask" })).matcher;
+
 async function processed(email: string, body: string) {
   const { messageId } = await submit(email, body);
-  const deps = { db: getDb(), queue: bossJobQueue(await getProducerBoss()), extractor: wholeBodyExtractor, embedder: fakeEmbedder, matcher: passThroughMatcher };
+  const deps = { db: getDb(), queue: bossJobQueue(await getProducerBoss()), extractor: wholeBodyExtractor, embedder: fakeEmbedder, matcher: alwaysNew };
   await runExtract(deps, messageId);
   await runMatch(deps, messageId);
   return messageId;
@@ -41,13 +44,65 @@ describe("GET /api/suggestions", () => {
 });
 
 describe("GET /api/suggestions as the PM", () => {
-  it("lists suggestions with their mention counts", async () => {
+  it("lists suggestions with their rank counts", async () => {
     await processed("ada@acme.test", "Dark mode, please.");
 
     const res = await getSuggestions(req("/api/suggestions", { "x-role": "pm" }));
 
     expect(res.status).toBe(200);
-    expect((await res.json()).suggestions).toMatchObject([{ title: "Dark mode, please.", mentions: 1, status: "open" }]);
+    expect((await res.json()).suggestions).toMatchObject([
+      { title: "Dark mode, please.", people: 1, orgs: 1, mentions: 1, status: "open", createdBy: "model", reviewedAt: null },
+    ]);
+  });
+
+  it("sorts by the requested order", async () => {
+    await processed("ada@acme.test", "Dark mode, please.");
+    await processed("bo@globex.test", "Export to CSV.");
+
+    const res = await getSuggestions(req("/api/suggestions?sort=newest", { "x-role": "pm" }));
+
+    expect((await res.json()).suggestions.map((s: { title: string }) => s.title)).toEqual(["Export to CSV.", "Dark mode, please."]);
+  });
+
+  it("refuses an unknown sort", async () => {
+    const res = await getSuggestions(req("/api/suggestions?sort=votes", { "x-role": "pm" }));
+
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "validation", fields: { sort: "must be one of people, orgs, mentions, newest" } });
+  });
+});
+
+describe("GET /api/suggestions/:id", () => {
+  const get = (id: string, headers: Record<string, string> = { "x-role": "pm" }) =>
+    getSuggestion(req(`/api/suggestions/${id}`, headers), { params: Promise.resolve({ id }) });
+
+  it.each([[{}], [{ "x-role": "sales" }], [{ "x-role": "customer", "x-person-email": "ada@acme.test" }]])(
+    "refuses anyone but the PM (%o)",
+    async (headers) => {
+      expect((await get(randomUUID(), headers)).status).toBe(403);
+    },
+  );
+
+  it.each([["an unknown id", randomUUID()], ["a malformed id", "not-a-uuid"]])("answers 404 for %s", async (_, id) => {
+    const res = await get(id);
+
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: "not_found" });
+  });
+
+  it("shows the suggestion with each request's title, quote and match reason", async () => {
+    await processed("ada@acme.test", "Dark mode, please.");
+    const [listed] = (await (await getSuggestions(req("/api/suggestions", { "x-role": "pm" }))).json()).suggestions;
+
+    const res = await get(listed.id);
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({
+      suggestion: { id: listed.id, title: "Dark mode, please.", people: 1, orgs: 1, mentions: 1 },
+      requests: [
+        { title: "Dark mode, please.", quote: "Dark mode, please.", matchReason: expect.any(String), assignedBy: "model" },
+      ],
+    });
   });
 });
 
@@ -102,7 +157,7 @@ const nothingFound: Extractor = {
 
 async function noRequest(email: string, body: string, daysAgo = 0) {
   const { messageId } = await submit(email, body);
-  const deps = { db: getDb(), queue: bossJobQueue(await getProducerBoss()), extractor: nothingFound, embedder: fakeEmbedder, matcher: passThroughMatcher };
+  const deps = { db: getDb(), queue: bossJobQueue(await getProducerBoss()), extractor: nothingFound, embedder: fakeEmbedder, matcher: fakeMatcher().matcher };
   await runExtract(deps, messageId);
   if (daysAgo > 0) {
     await getDb().update(messages).set({ receivedAt: new Date(Date.now() - daysAgo * 86_400_000) }).where(eq(messages.id, messageId));

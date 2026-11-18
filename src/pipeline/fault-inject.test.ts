@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { fakeEmbedder, wholeBodyExtractor } from "../../test/fakes";
+import { fakeEmbedder, fakeMatcher, wholeBodyExtractor } from "../../test/fakes";
 import { classifyError } from "./errors";
 import { injectFault, parseFaultInject } from "./fault-inject";
-import { passThroughMatcher } from "./pass-through";
 
 describe("parseFaultInject", () => {
   it.each([
@@ -21,7 +20,7 @@ describe("parseFaultInject", () => {
 });
 
 describe("injectFault", () => {
-  const real = { extractor: wholeBodyExtractor, embedder: fakeEmbedder, matcher: passThroughMatcher };
+  const real = { extractor: wholeBodyExtractor, embedder: fakeEmbedder, matcher: fakeMatcher().matcher };
 
   it.each([
     "rate_limited",
@@ -47,7 +46,7 @@ describe("injectFault", () => {
 
     await expect(deps.extractor.extract("Dark mode please")).resolves.toMatchObject({ requests: [{}] });
     await expect(deps.embedder.embed(["x"])).resolves.toHaveLength(1);
-    await expect(deps.matcher.match({ title: "x", summary: "x", quote: "x" })).rejects.toBeDefined();
+    await expect(deps.matcher.match({ title: "x", summary: "x", quote: "x" }, [])).rejects.toBeDefined();
   });
 
   it("breaks embedding when asked", async () => {

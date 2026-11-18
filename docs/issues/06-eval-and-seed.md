@@ -27,6 +27,11 @@ A repeatable measurement of how good the pipeline is, and a seeded demo database
 
 ## Follow-ups from earlier issues
 - From 04: include emails whose signature has no sign-off line (a bare name, title and address) and check whether signature text leaks into requests. If it does, extend the sign-off heuristic in `src/pipeline/clean-email.ts` (D-068).
+- From 05:
+  - `createClaudeMatcher(client, { model, effort })` takes the matcher model and effort (D-077). Haiku gets no refusal fallback (D-078).
+  - Decide whether a minimum-similarity threshold is needed (D-076).
+  - `findCandidates` (`src/pipeline/candidates.ts`) can drive `--stage match` directly.
+  - If `match.v1` is changed after the first eval run, the change goes in `match.v2`.
 
 ## Outcome
 _Filled in by /finish-issue._

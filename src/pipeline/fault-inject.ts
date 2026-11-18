@@ -1,7 +1,6 @@
 // FAULT_INJECT=<extract|embed|match>[:<error code>] makes one stage fail, for tests and the demo.
 import { APIConnectionError, APIConnectionTimeoutError, APIError } from "@anthropic-ai/sdk";
-import { ERROR_CODES, type ErrorCode } from "./errors";
-import { ExtractionError } from "./haiku-extractor";
+import { ERROR_CODES, ModelAnswerError, type ErrorCode } from "./errors";
 import type { Embedder, Extractor, Matcher } from "./types";
 
 const STAGES = ["extract", "embed", "match"] as const;
@@ -48,7 +47,7 @@ function faultError(code: FaultCode): Error {
     case "model_refusal":
     case "truncated":
     case "schema_invalid":
-      return new ExtractionError(code);
+      return new ModelAnswerError(code);
     case "internal":
       return new Error("FAULT_INJECT");
   }

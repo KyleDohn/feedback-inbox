@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { APIConnectionError, APIConnectionTimeoutError, APIError } from "@anthropic-ai/sdk";
-import { ExtractionError } from "./haiku-extractor";
+import { ModelAnswerError } from "./errors";
 import { classifyError, describeErrorCode } from "./errors";
 
 const status = (code: number) => APIError.generate(code, { type: "error", error: { type: "x", message: "m" } }, "m", new Headers());
@@ -17,9 +17,9 @@ describe("classifyError", () => {
     ["403", status(403), "auth", false],
     ["400", status(400), "bad_request", false],
     ["413", status(413), "bad_request", false],
-    ["refusal", new ExtractionError("model_refusal"), "model_refusal", false],
-    ["truncated", new ExtractionError("truncated"), "truncated", false],
-    ["schema invalid", new ExtractionError("schema_invalid"), "schema_invalid", false],
+    ["refusal", new ModelAnswerError("model_refusal"), "model_refusal", false],
+    ["truncated", new ModelAnswerError("truncated"), "truncated", false],
+    ["schema invalid", new ModelAnswerError("schema_invalid"), "schema_invalid", false],
     ["anything else", new Error("boom"), "internal", true],
     ["a thrown string", "boom", "internal", true],
   ])("%s → %s", (_, err, code, retryable) => {
