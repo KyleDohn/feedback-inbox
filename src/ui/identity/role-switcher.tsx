@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import type { Role } from "@/access/role";
+import { Select } from "@/ui/components/field";
 import { useRole } from "./identity";
 
 const LABELS: Record<Role, string> = { pm: "PM", sales: "Sales / support", customer: "Customer" };
@@ -10,9 +11,9 @@ export function RoleSwitcher() {
   const [role, setRole] = useRole();
   const router = useRouter();
   return (
-    <label>
-      Role:{" "}
-      <select
+    <label className="flex items-center gap-2 text-md text-muted">
+      Viewing as
+      <Select
         value={role}
         onChange={(e) => {
           const next = e.target.value as Role;
@@ -25,7 +26,7 @@ export function RoleSwitcher() {
             {LABELS[r]}
           </option>
         ))}
-      </select>
+      </Select>
     </label>
   );
 }

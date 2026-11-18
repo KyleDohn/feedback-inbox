@@ -1,7 +1,11 @@
 "use client";
 
 import { useState, type SyntheticEvent } from "react";
-import { apiFetch } from "@/ui/identity";
+import { Button } from "@/ui/components/button";
+import { Field, Select, Textarea } from "@/ui/components/field";
+import { Panel } from "@/ui/components/panel";
+import { useToast } from "@/ui/components/toast";
+import { apiFetch } from "@/ui/identity/identity";
 
 // Synthetic `.eml` templates for the demo. Each load gets a fresh Message-ID, so sending the
 // same draft twice shows that the webhook deduplicates.
@@ -75,23 +79,21 @@ function fromAddress(eml: string): string | null {
   return line.match(/<([^>]+)>/)?.[1]?.trim().toLowerCase() ?? (line.trim().toLowerCase() || null);
 }
 
-export function SendAsEmail({ email }: { email: string }) {
+export function SendAsEmail({ email, onSwitch }: { email: string; onSwitch: () => void }) {
   const [templateId, setTemplateId] = useState(TEMPLATES[0].id);
   const [eml, setEml] = useState(() => buildEml(TEMPLATES[0], email));
   const [sending, setSending] = useState(false);
-  const [notice, setNotice] = useState("");
+  const toast = useToast();
 
   function load(id: string) {
     const template = TEMPLATES.find((t) => t.id === id) ?? TEMPLATES[0];
     setTemplateId(template.id);
     setEml(buildEml(template, email));
-    setNotice("");
   }
 
   async function send(e: SyntheticEvent) {
     e.preventDefault();
     setSending(true);
-    setNotice("");
     try {
       const res = await apiFetch("/api/inbound/email", {
         method: "POST",
@@ -99,13 +101,13 @@ export function SendAsEmail({ email }: { email: string }) {
         body: eml.replace(/\r?\n/g, "\r\n"),
       });
       if (res.status === 400 || res.status === 413) {
-        setNotice(`Not accepted: ${(await res.json()).detail}`);
+        toast(`Email not accepted: ${(await res.json()).detail}`, "error");
         return;
       }
       if (!res.ok) throw new Error(`Request failed (${res.status})`);
-      setNotice(res.status === 201 ? "Email received." : "Already received. This Message-ID was sent before.");
+      toast(res.status === 201 ? "Email received. It shows under Your submissions." : "Already received. This Message-ID was sent before.");
     } catch {
-      setNotice("Couldn't send the email. Please try again.");
+      toast("Couldn't send the email. Check your connection and send it again.", "error");
     } finally {
       setSending(false);
     }
@@ -115,41 +117,36 @@ export function SendAsEmail({ email }: { email: string }) {
   const notMine = from !== null && from !== email.toLowerCase();
 
   return (
-    <form onSubmit={send} style={{ display: "grid", gap: 8, maxWidth: 720, marginTop: 24 }}>
-      <h2>Send as email</h2>
-      <p>Posts a raw email to the inbound webhook, the way an email provider would.</p>
-      <label style={{ display: "grid", gap: 4 }}>
-        Template
-        <select value={templateId} onChange={(e) => load(e.target.value)}>
-          {TEMPLATES.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label style={{ display: "grid", gap: 4 }}>
-        Raw email (.eml)
-        <textarea
-          value={eml}
-          onChange={(e) => setEml(e.target.value)}
-          rows={18}
-          spellCheck={false}
-          style={{ fontFamily: "monospace", fontSize: 13 }}
-        />
-      </label>
-      {notMine && (
-        <small role="note">The From address isn&apos;t {email}, so this email won&apos;t appear in your submissions.</small>
-      )}
-      <div style={{ display: "flex", gap: 8 }}>
-        <button type="submit" disabled={sending}>
-          {sending ? "Sending…" : "Send email"}
-        </button>
-        <button type="button" onClick={() => load(templateId)}>
-          New Message-ID
-        </button>
-      </div>
-      {notice && <p role="status">{notice}</p>}
+    <form onSubmit={send}>
+      <Panel className="grid gap-3.5 p-4.5">
+        <p className="m-0 text-md text-muted">Posts a raw email to the inbound webhook, the way an email provider would.</p>
+        <Field label="Template">
+          <Select value={templateId} onChange={(e) => load(e.target.value)} className="w-full">
+            {TEMPLATES.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.label}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="Raw email (.eml)">
+          <Textarea value={eml} onChange={(e) => setEml(e.target.value)} rows={16} spellCheck={false} className="font-mono text-sm" />
+        </Field>
+        {notMine && (
+          <p role="note" className="m-0 text-sm text-attention">
+            The From address isn&apos;t {email}, so this email won&apos;t appear in your submissions.
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button type="submit" variant="primary" disabled={sending}>
+            {sending ? "Sending…" : "Send email"}
+          </Button>
+          <Button onClick={() => load(templateId)}>New Message-ID</Button>
+          <Button variant="ghost" onClick={onSwitch}>
+            Use the form instead
+          </Button>
+        </div>
+      </Panel>
     </form>
   );
 }
