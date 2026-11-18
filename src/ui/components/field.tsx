@@ -2,7 +2,7 @@ import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTML
 import { cx } from "./cx";
 
 const CONTROL =
-  "w-full rounded-sm border border-rule-strong bg-surface px-2.5 py-2 text-base text-ink placeholder:text-muted read-only:bg-neutral-soft read-only:text-muted aria-invalid:border-danger";
+  "w-full rounded-sm border border-rule-strong bg-surface px-2.5 py-2 text-base text-ink placeholder:text-muted aria-invalid:border-danger";
 
 /** A labelled control with an optional hint and an error message. */
 export function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: ReactNode }) {
@@ -23,7 +23,7 @@ export function Field({ label, hint, error, children }: { label: string; hint?: 
 }
 
 export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cx(CONTROL, "min-h-10 font-normal", className)} {...rest} />;
+  return <input className={cx(CONTROL, "min-h-10 font-normal read-only:bg-neutral-soft read-only:text-muted", className)} {...rest} />;
 }
 
 /** `customer` sets what's typed in the serif, since it's the customer's own words. */

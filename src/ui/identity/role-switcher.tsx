@@ -11,7 +11,7 @@ export function RoleSwitcher() {
   const [role, setRole] = useRole();
   const router = useRouter();
   return (
-    <label className="flex items-center gap-2 text-md text-muted">
+    <label className="flex items-center gap-2 whitespace-nowrap text-md text-muted">
       Viewing as
       <Select
         value={role}

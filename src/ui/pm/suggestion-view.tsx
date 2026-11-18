@@ -33,12 +33,12 @@ export function SuggestionView({ id }: { id: string }) {
       {data && !error && (
         <>
           <PageHeader title={data.suggestion.title}>
-            <span className="flex flex-wrap items-center gap-2">
+            <p className="m-0">
               Asked for by <strong className="text-ink">{plural(data.suggestion.people, "person", "people")}</strong> at{" "}
               <strong className="text-ink">{plural(data.suggestion.orgs, "org", "orgs")}</strong>, in{" "}
-              {plural(data.suggestion.mentions, "request", "requests")}.
+              {plural(data.suggestion.mentions, "request", "requests")}.{" "}
               <SuggestionStatus status={data.suggestion.status} />
-            </span>
+            </p>
           </PageHeader>
           {data.requests.length === 0 ? (
             <Empty title="No requests in this suggestion" />

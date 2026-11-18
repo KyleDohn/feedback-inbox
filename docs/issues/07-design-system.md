@@ -78,5 +78,30 @@ Why: A customer never learns that their message "had no request".
 **Suggestion detail.** Each request leads with the quote in serif italic, then the sender, org and channel. The match reason is folded under "Why it's here".
 Why: The quote is what the PM reads first, and the reason is there when they question whether a request belongs.
 
+## Dogfood
+
+Against `inbox_dogfood` loaded from `seed/snapshot.json`, with web on :3001 and the worker. Every item is checked in both light and dark.
+
+**Happy path**
+- [ ] `/pm` shows the seeded suggestions with people bars, the "New" badge, status tags and the sort headers. Every sort works and the bars stay scaled to people.
+- [ ] A suggestion's detail shows each quote in serif italic, and "Why it's here" opens to show the reason.
+- [ ] The no-request list shows customer text in serif, inside a table that scrolls on its own.
+- [ ] The theme toggle switches System, Light and Dark, the choice survives a reload with no flash of the wrong theme, and System follows the OS setting.
+- [ ] Customer view: sending feedback shows the "Feedback sent" toast, and the submission moves Received → Being read → Read by the team.
+- [ ] Customer view: "Send as email instead" swaps in the `.eml` panel, a sent email shows a toast, and "Use the form instead" swaps back.
+- [ ] The role switcher moves between views, and the Sales page shows its empty state.
+- [ ] At phone width (about 390px) there's no page-level sideways scroll, and the header wraps.
+
+**Bad input**
+- [ ] Empty feedback is blocked, and a server validation error shows under its field.
+- [ ] A malformed `.eml` shows an error toast that stays until dismissed. Sending the same Message-ID twice shows "Already received".
+- [ ] Opening the Customer page as the PM shows the error state. An unknown suggestion id shows the error state.
+- [ ] An empty inbox shows the empty states on `/pm`, the no-request list and My submissions.
+
+**Failure**
+- [ ] With `FAULT_INJECT=match`, a failed message appears in the amber Needs attention strip. Retry works and the row leaves the strip.
+- [ ] The customer sees a failed message as "Taking longer than usual".
+- [ ] With the web server's API failing (worker stopped or server restarting), the views show the error state, not a blank page.
+
 ## Outcome
 _Filled in by /finish-issue._

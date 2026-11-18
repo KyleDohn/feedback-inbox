@@ -19,6 +19,8 @@ type NoRequestMessage = {
   org: { name: string; domain: string } | null;
 };
 
+const CHANNEL: Record<string, string> = { email: "Email", form: "Form" };
+
 type NoRequests = { windowDays: number; count: number; messages: NoRequestMessage[] };
 
 /** Read-only list of messages with no product request. They're counted, never triaged (PRD "Not doing"). */
@@ -60,9 +62,9 @@ export function NoRequestsList() {
                   {m.sender.name}
                   <span className="block text-sm text-muted">{m.org ? m.org.name : m.sender.email}</span>
                 </Td>
-                <Td className="text-md">{m.source}</Td>
-                <Td className="text-md">{m.reason}</Td>
-                <Td className="max-w-prose">
+                <Td className="text-md">{CHANNEL[m.source] ?? m.source}</Td>
+                <Td className="min-w-48 text-md">{m.reason}</Td>
+                <Td className="min-w-80">
                   {m.subject && <span className="block font-semibold">{m.subject}</span>}
                   <CustomerWords className="whitespace-pre-wrap">{m.cleanBody}</CustomerWords>
                 </Td>
