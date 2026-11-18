@@ -51,5 +51,27 @@ Agreed in grilling on 2026-11-17.
 - `src/queries/messages.ts`: the preview.
 - `fixtures/email/*.eml`: the test fixtures.
 
+## Dogfood
+
+Run on 2026-11-17 against `inbox_dogfood` with real Haiku. The GIF is `issue-04-email-ingestion.gif`.
+
+**Happy path**
+- [x] **pass:** Send as email (single ask) → "Email received". The row shows `email · Exporting reports` and goes `received` → `done`.
+- [x] **pass:** Thread template → `clean_body` is only the new text. The requests are "Add dark mode to dashboard" and "Add single sign-on with Okta", with no signature, phone or quoted CSV ask.
+- [x] **pass:** Thank-you template → `no_request`, listed under No product request by its subject.
+- [x] **pass:** `jordan@` and `lee@acme.test` share the `acme.test` org, and `pat@` and `rae@gmail.com` have none. Checked in the database, because the PM list doesn't show org counts until issue 05.
+
+**Bad input**
+- [x] **pass:** The same draft sent twice → "Already received", and one row.
+- [x] **pass:** No Message-ID → 400 "The email has no Message-ID header.", and nothing stored.
+- [x] **fixed** (`ac25be6`): an empty body or garbage text said "no Message-ID header", which was accurate but confusing. They now say "The request body is empty…" and "This doesn't look like an email…".
+- [x] **pass:** From changed to another address → the note shows, and the message stays out of my list.
+- [x] **pass:** Quote-only reply → `no_request` "Nothing left after removing quoted text and signatures". The worker logged 13ms and no tokens, so there was no model call.
+- [x] **pass:** 1.1 MB → 413 and `application/json` → 415.
+
+**Failure**
+- [x] **pass:** With the worker stopped, the email is accepted as `received`. The restarted worker picks it up.
+- [x] **pass:** `FAULT_INJECT=extract:auth` → the customer sees `delayed`, and Needs attention shows "Worker down test" with the credentials explanation. Restarting without the fault and clicking Retry → `done`.
+
 ## Outcome
 _Filled in by /finish-issue._
