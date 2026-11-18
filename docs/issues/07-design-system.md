@@ -119,6 +119,7 @@ Against `inbox_dogfood` loaded from `seed/snapshot.json`, with web on :3001 and 
 - The native `<select>` is replaced by a hand-rolled `Listbox`, with the chevron beside the text and keyboard support (D-115).
 - The theme switcher is an icon button with a small menu (D-116).
 - "Acting as" picks from six seeded sample customers, which prefill Name and Company, or "Other email…" (D-117). It was checked in the browser: keyboard picking, outside click, a first visit defaulting to Marcus Lee, and the email's From line following the chosen customer.
+- `usePoll(key, load)` caches each request's last answer for the tab, and Loading fades in only after 300ms, so moving between buckets no longer flashes (D-118). Measured: only the first visit to a bucket rendered Loading, and every later visit and every return to the list rendered without it.
 
 **Deviations from the plan**
 - The mockup put sender, org and channel under each quote on the detail page. The API doesn't return them yet, so issue 08 adds them.
