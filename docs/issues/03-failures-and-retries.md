@@ -75,17 +75,33 @@ Agreed in grilling on 2026-11-17. Keep it demo-sized: one handler-side classific
 
 Web runs via `pnpm dogfood --no-worker`. The worker runs separately against `inbox_dogfood` so it can be killed and restarted, or given a fault.
 
-- [ ] **Happy:** with no fault, a customer submission reaches `done`, and the Needs attention strip stays hidden.
-- [ ] **Failure (retryable):** `FAULT_INJECT=extract` (`model_unavailable`). A submission takes 3 attempts, then the strip shows it with the "down or overloaded" text, 3 attempts and `model_unavailable`. The customer sees `delayed`.
-- [ ] **Happy (retry):** restart the worker without the fault and click Retry. The button shows "Retrying…", the row leaves the strip, and the message reaches `done`.
-- [ ] **Failure (non-retryable):** `FAULT_INJECT=extract:auth` fails after 1 attempt with the credentials text.
-- [ ] **Failure (match stage):** `FAULT_INJECT=match`. The message fails in matching. With the fault cleared, Retry goes back to matching, keeps the requests and reaches `done` without a second extraction.
-- [ ] **Failure (embed):** `FAULT_INJECT=embed:internal` retries 3 times, then fails as `internal`.
-- [ ] **Bad input:** `FAULT_INJECT=bogus` stops the worker at startup with a clear message.
-- [ ] **Bad input (double click):** two quick Retry clicks enqueue one job, with one row update and no error.
-- [ ] **Bad input (wrong role):** the strip and its API refuse Sales and Customer (403). Retry as Customer answers 403.
-- [ ] **Failure (kill):** `kill -9` the worker during extraction (with a slow fault-free run), then restart it. The message completes with one set of requests and one suggestion.
-- [ ] **Failure (web API down):** the strip's load error shows on `/pm` without breaking the suggestions table.
+- [x] **Happy:** with no fault, a customer submission reaches `done`, and the Needs attention strip stays hidden.
+- [x] **Failure (retryable):** `FAULT_INJECT=extract` (`model_unavailable`). A submission takes 3 attempts, then the strip shows it with the "down or overloaded" text, 3 attempts and `model_unavailable`. The customer sees `delayed`.
+- [x] **Happy (retry):** restart the worker without the fault and click Retry. The button shows "Retrying…", the row leaves the strip, and the message reaches `done`.
+- [x] **Failure (non-retryable):** `FAULT_INJECT=extract:auth` fails after 1 attempt with the credentials text.
+- [x] **Failure (match stage):** `FAULT_INJECT=match`. The message fails in matching. With the fault cleared, Retry goes back to matching, keeps the requests and reaches `done` without a second extraction.
+- [x] **Failure (embed):** `FAULT_INJECT=embed:internal` retries 3 times, then fails as `internal`.
+- [x] **Bad input:** `FAULT_INJECT=bogus` stops the worker at startup with a clear message.
+- [x] **Bad input (double click):** two quick Retry clicks enqueue one job, with one row update and no error.
+- [x] **Bad input (wrong role):** the strip and its API refuse Sales and Customer (403). Retry as Customer answers 403.
+- [x] **Failure (kill):** `kill -9` the worker during extraction (with a slow fault-free run), then restart it. The message completes with one set of requests and one suggestion.
+- [x] **Failure (web API down):** the strip's load error shows on `/pm` without breaking the suggestions table.
+
+### Results (2026-11-17, real Haiku, GIF `issue-03-failures-and-retries.gif`)
+
+| Item | Result |
+|---|---|
+| Happy | **pass**: `done` within a few seconds, and the strip stays hidden. |
+| Retryable | **pass**: 3 attempts, then `failed`/`model_unavailable`. The strip shows the explanation, 3 attempts and the code. The customer API returns `delayed` with no code. |
+| Retry | **pass**: "Retrying…" appears, the row leaves the strip, and the message reaches `done` with one suggestion. |
+| Non-retryable | **pass**: `failed`/`auth` after 1 attempt. |
+| Match stage | **pass** after a fix: it failed in matching with 1 extract and 3 match attempts. Retry went back to `matching` with the same request id, no second extraction, and reached `done`. Fix `5d988b0`: a run where the fault cleared mid-retry ended `done` with a stale `error_code`, so success now clears it. |
+| Embed | **pass**: 3 attempts, then `failed`/`internal`. |
+| Bogus fault | **pass**: the worker exits 1 with the allowed values. |
+| Double click | **pass**: the button disables on the first click, so one request is sent. Two concurrent API Retries gave one `retried: true` and one no-op. |
+| Wrong role | **pass**: Sales list, Customer Retry and no-role Retry all answer 403. |
+| Kill | **fixed** (`22574ae`): `kill -9` during extraction, then a restart, completes with one set of requests and no duplicate suggestions. Recovery took about 74s at first, because pg-boss checks heartbeats on its 60s supervise loop. With 10s supervise and monitor intervals it takes about 23s, including the backoff. |
+| API down | **fixed** (`see next commit`): with stale data on screen, the strip hid the refresh error. It now shows "Couldn't refresh this list…" above the rows, and the suggestions table is unaffected. |
 
 ## Outcome
 _Filled in by /finish-issue._

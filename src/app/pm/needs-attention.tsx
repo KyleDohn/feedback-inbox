@@ -59,6 +59,11 @@ export function NeedsAttention({ role }: { role: string }) {
       <h2 id="needs-attention" style={{ fontSize: "1em", margin: "0 0 8px" }}>
         Needs attention ({data.messages.length})
       </h2>
+      {error && (
+        <p role="alert" style={{ margin: "0 0 8px", fontSize: "0.9em" }}>
+          Couldn&apos;t refresh this list ({error}). It may be out of date.
+        </p>
+      )}
       <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 8 }}>
         {data.messages.map((m) => (
           <li key={m.id} style={{ display: "flex", gap: 12, alignItems: "baseline", justifyContent: "space-between" }}>
