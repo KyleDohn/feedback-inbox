@@ -31,8 +31,17 @@ export function CustomerView() {
           <Input type="email" value={email} onChange={(e) => setEmail(e.target.value.trim())} placeholder="you@company.example" />
         </Field>
         {!email && <Empty title="Who are you sending as?">Enter an email above to send feedback and see your submissions.</Empty>}
-        {email && mode === "form" && <FeedbackForm key={email} email={email} onSwitch={() => setMode("email")} />}
-        {email && mode === "email" && <SendAsEmail key={`eml-${email}`} email={email} onSwitch={() => setMode("form")} />}
+        {/* Both stay mounted, so switching keeps each draft. */}
+        {email && (
+          <>
+            <div hidden={mode !== "form"}>
+              <FeedbackForm key={email} email={email} onSwitch={() => setMode("email")} />
+            </div>
+            <div hidden={mode !== "email"}>
+              <SendAsEmail key={`eml-${email}`} email={email} onSwitch={() => setMode("form")} />
+            </div>
+          </>
+        )}
       </section>
       {email && <MySubmissions email={email} role={role} />}
     </div>
