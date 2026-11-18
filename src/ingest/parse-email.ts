@@ -18,6 +18,7 @@ const address = z.email();
  * body at all, is malformed.
  */
 export async function parseEmailHeaders(raw: string): Promise<ParsedEmail> {
+  if (raw.trim() === "") return { ok: false, detail: "The request body is empty. Send the raw email (.eml)." };
   let parsed;
   try {
     parsed = await simpleParser(raw, { skipImageLinks: true, skipTextLinks: true });
@@ -26,6 +27,9 @@ export async function parseEmailHeaders(raw: string): Promise<ParsedEmail> {
   }
 
   const messageId = parsed.messageId?.trim();
+  if (!messageId && !parsed.from) {
+    return { ok: false, detail: "This doesn't look like an email: it has no From or Message-ID header." };
+  }
   if (!messageId) return { ok: false, detail: "The email has no Message-ID header." };
 
   const from = parsed.from?.value[0];

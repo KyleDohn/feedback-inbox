@@ -96,4 +96,11 @@ describe("ingestEmail", () => {
     const boss = await getProducerBoss();
     expect(await boss.findJobs(QUEUES.extract)).toEqual([]);
   });
+
+  it.each([
+    ["", "The request body is empty. Send the raw email (.eml)."],
+    ["just some words with no headers", "This doesn't look like an email: it has no From or Message-ID header."],
+  ])("explains plainly when what arrived isn't an email (%j)", async (raw, detail) => {
+    expect(await ingestEmail(await deps(), raw)).toEqual({ ok: false, detail });
+  });
 });
