@@ -43,7 +43,16 @@ Remove any lines that are no longer true.
 
 Commit as `docs: finish issue NN`, with the attribution lines.
 
-## 6. Signoff
+## 6. Code walkthrough
+
+The user can't easily read the full diff, so walk them through it. Build the walkthrough from `git diff main...HEAD --name-status`, leaving out `docs/` and the lockfile, and list every file it shows, grouped:
+- **New files:** each with a line on what it is and why it exists.
+- **Updated files:** each with what changed and why.
+- **Removed files:** each with what replaced it.
+
+Group the files by area (pipeline, API, UI, tests, config) and point to the main entry point to read first. Done when every file in the name-status list appears in the walkthrough.
+
+## 7. Signoff
 
 Give the user a short summary: what shipped, the test and dogfood results, decisions made, follow-ups. Then ask for signoff with AskUserQuestion, offering **Merge to main** or **Changes needed**. Wait for the answer.
 
