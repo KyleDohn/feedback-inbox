@@ -56,29 +56,28 @@ export function SuggestionPicker({
   const hidden = new Set(exclude);
   const suggestedIds = new Set((suggested ?? []).map((s) => s.id));
   const q = query.trim().toLowerCase();
-  const others = all.filter((s) => !hidden.has(s.id) && !suggestedIds.has(s.id) && s.title.toLowerCase().includes(q));
-  const shownSuggested = (suggested ?? []).filter((s) => !hidden.has(s.id) && s.title.toLowerCase().includes(q));
+  const matches = (s: Picked) => !hidden.has(s.id) && s.title.toLowerCase().includes(q);
+  // While searching, one list of matches (suggested first). Otherwise Suggested, then the rest.
+  const groups: { title: string; items: Picked[] }[] = q
+    ? [{ title: "Matching suggestions", items: [...(suggested ?? []), ...all.filter((s) => !suggestedIds.has(s.id))].filter(matches) }]
+    : [
+        ...((suggested ?? []).filter(matches).length ? [{ title: "Suggested", items: (suggested ?? []).filter(matches) }] : []),
+        { title: "All suggestions", items: all.filter((s) => !suggestedIds.has(s.id) && matches(s)) },
+      ];
 
   return (
     <div className="grid gap-5">
       <Input type="search" placeholder="Search suggestions by title" aria-label="Search suggestions" value={query} onChange={(e) => setQuery(e.target.value)} />
-      {shownSuggested.length > 0 && (
-        <Group title="Suggested">
-          {shownSuggested.map((s) => (
+      {groups.map((g) => (
+        <Group key={g.title} title={g.title}>
+          {g.items.length === 0 && <p className="m-0 text-md text-muted">No {q ? "matching" : "other"} suggestions.</p>}
+          {g.items.map((s) => (
             <Option key={s.id} name={name} checked={value === s.id} onSelect={() => onChange(s.id)}>
               {s.title}
             </Option>
           ))}
         </Group>
-      )}
-      <Group title={q ? "Matching suggestions" : "All suggestions"}>
-        {others.length === 0 && <p className="m-0 text-md text-muted">No {q ? "matching " : "other "}suggestions.</p>}
-        {others.map((s) => (
-          <Option key={s.id} name={name} checked={value === s.id} onSelect={() => onChange(s.id)}>
-            {s.title}
-          </Option>
-        ))}
-      </Group>
+      ))}
       {allowNew && (
         <Group title="Or start a new one">
           <Option name={name} checked={value === "new"} onSelect={() => onChange("new")}>

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/ui/components/button";
 import { CustomerWords } from "@/ui/components/customer-words";
+import { cx } from "@/ui/components/cx";
 import { Input } from "@/ui/components/field";
 import { formatDate, plural } from "@/ui/components/format";
 import { Listbox } from "@/ui/components/listbox";
@@ -72,7 +73,7 @@ function RenameForm({ title, onRename, onDone }: { title: string; onRename: (t: 
   }
   return (
     <form
-      className="flex flex-wrap items-center gap-2"
+      className="flex w-full flex-wrap items-center gap-2"
       onSubmit={(e) => {
         e.preventDefault();
         if (clean && !busy) void save();
@@ -205,17 +206,28 @@ export function SuggestionView({ id }: { id: string }) {
             <Listbox inline label="Sort requests" value={sort} options={SORT_OPTIONS} onChange={setSort} />
           </div>
 
-          {picked.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-accent bg-accent-soft px-4 py-2.5 text-md">
-              <span>{plural(picked.length, "request", "requests")} selected</span>
-              <span className="flex gap-2">
-                <Button variant="ghost" onClick={() => setSelected(new Set())}>
-                  Clear
-                </Button>
-                <Button variant="primary" onClick={() => setMoving(picked)}>
-                  Move selected…
-                </Button>
-              </span>
+          {rows.length > 0 && (
+            <div
+              className={cx(
+                "flex min-h-12 flex-wrap items-center justify-between gap-3 rounded-sm border px-4 py-1.5 text-md",
+                picked.length > 0 ? "border-accent bg-accent-soft" : "border-rule",
+              )}
+            >
+              {picked.length > 0 ? (
+                <>
+                  <span>{plural(picked.length, "request", "requests")} selected</span>
+                  <span className="flex gap-2">
+                    <Button variant="ghost" onClick={() => setSelected(new Set())}>
+                      Clear
+                    </Button>
+                    <Button variant="primary" onClick={() => setMoving(picked)}>
+                      Move selected…
+                    </Button>
+                  </span>
+                </>
+              ) : (
+                <span className="text-muted">Tick requests to move several at once.</span>
+              )}
             </div>
           )}
 

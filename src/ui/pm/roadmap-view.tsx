@@ -85,10 +85,10 @@ export function RoadmapView() {
                 <Td align="right">{s.mentions}</Td>
                 <Td>
                   <span className="flex justify-end gap-1">
-                    <Button variant="ghost" className="min-h-0 px-2 py-1" aria-label={`Move "${s.title}" up`} disabled={i === 0 || !!pending} onClick={() => shift(i, -1)}>
+                    <Button variant="ghost" className="min-h-0 px-2 py-1 disabled:border-transparent" aria-label={`Move "${s.title}" up`} disabled={i === 0 || !!pending} onClick={() => shift(i, -1)}>
                       <Arrow up />
                     </Button>
-                    <Button variant="ghost" className="min-h-0 px-2 py-1" aria-label={`Move "${s.title}" down`} disabled={i === rows.length - 1 || !!pending} onClick={() => shift(i, 1)}>
+                    <Button variant="ghost" className="min-h-0 px-2 py-1 disabled:border-transparent" aria-label={`Move "${s.title}" down`} disabled={i === rows.length - 1 || !!pending} onClick={() => shift(i, 1)}>
                       <Arrow />
                     </Button>
                   </span>
