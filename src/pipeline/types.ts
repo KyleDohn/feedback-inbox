@@ -1,3 +1,5 @@
+import type { Candidate } from "./candidates";
+
 /** One product request found in a message. */
 export type ExtractedRequest = { title: string; summary: string; quote: string };
 
@@ -27,8 +29,15 @@ export type MatchDecision =
   | { decision: "new"; newTitle: string; reason: string }
   | { decision: "existing"; suggestionId: string; reason: string };
 
-/** Places one request into a suggestion bucket. Issue 05 replaces the pass-through with Sonnet. */
+/** The request being placed, as the matcher sees it. All of it comes from cleaned, masked text. */
+export type MatchRequest = Pick<ExtractedRequest, "title" | "summary" | "quote">;
+
+/**
+ * Decides where one request goes: into one of the candidate suggestions, or a new one. Only called
+ * when there's at least one candidate. The stage runs the search and checks the answer.
+ */
 export interface Matcher {
+  /** Model and prompt version (e.g. `claude-sonnet-5-5/match.v1`). */
   readonly modelId: string;
-  match(request: ExtractedRequest): Promise<MatchDecision>;
+  match(request: MatchRequest, candidates: Candidate[]): Promise<MatchDecision & { usage: TokenUsage }>;
 }

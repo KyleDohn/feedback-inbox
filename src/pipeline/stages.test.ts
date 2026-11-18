@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
-import { messages } from "@/db/schema";
+import { messages, requests, suggestions } from "@/db/schema";
 import { ingestForm } from "@/ingest/ingest-form";
 import { ingestEmail } from "@/ingest/ingest-email";
 import { readFileSync } from "node:fs";
@@ -11,10 +11,10 @@ import { bossJobQueue } from "@/queue/job-queue";
 import { getMessageWithSender } from "@/queries/messages";
 import { listRequestsForMessage } from "@/queries/requests";
 import { listSuggestions } from "@/queries/suggestions";
-import { EMBEDDING_DIMS, fakeClaude, fakeEmbedder, wholeBodyExtractor } from "../../test/fakes";
+import { EMBEDDING_DIMS, fakeClaude, fakeEmbedder, fakeMatcher, wholeBodyExtractor } from "../../test/fakes";
 import { runExtract, runMatch, type StageDeps } from "./stages";
 import { createHaikuExtractor } from "./haiku-extractor";
-import { passThroughMatcher } from "./pass-through";
+import { ModelAnswerError } from "./errors";
 import type { Embedder, Extractor } from "./types";
 
 async function deps(overrides: Partial<StageDeps> = {}): Promise<StageDeps> {
@@ -23,7 +23,7 @@ async function deps(overrides: Partial<StageDeps> = {}): Promise<StageDeps> {
     queue: bossJobQueue(await getProducerBoss()),
     extractor: wholeBodyExtractor,
     embedder: fakeEmbedder,
-    matcher: passThroughMatcher,
+    matcher: fakeMatcher().matcher,
     ...overrides,
   };
 }
@@ -31,6 +31,14 @@ async function deps(overrides: Partial<StageDeps> = {}): Promise<StageDeps> {
 async function received(body = "Please add CSV export to the reports page.") {
   const d = await deps();
   const { messageId } = await ingestForm(d, { name: "Ada", email: "ada@acme.test", body, idempotencyKey: randomUUID() });
+  return messageId;
+}
+
+/** A message taken through both stages with the default fakes. */
+async function processed(body: string) {
+  const messageId = await received(body);
+  await runExtract(await deps(), messageId);
+  await runMatch(await deps(), messageId);
   return messageId;
 }
 
@@ -140,13 +148,14 @@ describe("runExtract with the Haiku extractor", () => {
     await runExtract(d, messageId);
     await runMatch(d, messageId);
     const placed = await listRequestsForMessage(getDb(), messageId);
+    const buckets = await listSuggestions(getDb());
 
     const outcome = await runExtract(d, messageId);
 
     expect(outcome.status).toBe("skipped");
     expect(claude.requests).toHaveLength(1);
     expect(await listRequestsForMessage(getDb(), messageId)).toEqual(placed);
-    expect(await listSuggestions(getDb())).toHaveLength(2);
+    expect(await listSuggestions(getDb())).toEqual(buckets);
     expect((await getMessageWithSender(getDb(), messageId))?.status).toBe("done");
   });
 
@@ -243,20 +252,106 @@ describe("runExtract for email", () => {
 });
 
 describe("runMatch", () => {
-  it("puts each request in a new suggestion and marks the message done", async () => {
+  it("creates a suggestion from the request's own title without calling the model when there are no suggestions", async () => {
+    const { matcher, calls } = fakeMatcher();
     const messageId = await received();
     await runExtract(await deps(), messageId);
 
-    await runMatch(await deps(), messageId);
+    const outcome = await runMatch(await deps({ matcher }), messageId);
 
+    expect(calls).toHaveLength(0);
+    expect(outcome).toMatchObject({ joined: 0, created: 0, createdWithoutModel: 1 });
     expect((await getMessageWithSender(getDb(), messageId))?.status).toBe("done");
-    const suggestions = await listSuggestions(getDb());
-    expect(suggestions).toMatchObject([
+    const listed = await listSuggestions(getDb());
+    expect(listed).toMatchObject([
       { title: "Please add CSV export to the reports page.", createdBy: "model", mentions: 1 },
     ]);
     expect(await listRequestsForMessage(getDb(), messageId)).toMatchObject([
-      { suggestionId: suggestions[0].id, assignedBy: "model", matchReason: expect.stringContaining("pass-through") },
+      { suggestionId: listed[0].id, assignedBy: "model", matchReason: expect.stringMatching(/no similar suggestion/i) },
     ]);
+  });
+
+  it("puts a paraphrase into the existing suggestion the matcher picks, with its reason", async () => {
+    const first = await processed("Please add CSV export to the reports page.");
+    const [existing] = await listSuggestions(getDb());
+    const { matcher, calls } = fakeMatcher();
+    const second = await received("Could reports be downloadable as CSV?");
+    await runExtract(await deps(), second);
+
+    const outcome = await runMatch(await deps({ matcher }), second);
+
+    expect(outcome).toMatchObject({ joined: 1, created: 0, createdWithoutModel: 0 });
+    expect(calls).toMatchObject([
+      {
+        request: { title: "Could reports be downloadable as CSV?", summary: expect.any(String), quote: expect.any(String) },
+        candidates: [{ suggestionId: existing.id, title: existing.title, members: [{ title: "Please add CSV export to the reports page." }] }],
+      },
+    ]);
+    expect(await listRequestsForMessage(getDb(), second)).toMatchObject([
+      { suggestionId: existing.id, assignedBy: "model", matchReason: "same ask as the nearest suggestion" },
+    ]);
+    expect(await listSuggestions(getDb())).toHaveLength(1);
+    expect(first).not.toBe(second);
+  });
+
+  it("creates a new suggestion with the matcher's title when the matcher says the request is new", async () => {
+    await processed("Please add CSV export to the reports page.");
+    const { matcher } = fakeMatcher(() => ({ decision: "new", newTitle: "Add dark mode", reason: "nothing about themes" }));
+    const second = await received("A dark theme would be nice.");
+    await runExtract(await deps(), second);
+
+    const outcome = await runMatch(await deps({ matcher }), second);
+
+    expect(outcome).toMatchObject({ joined: 0, created: 1, createdWithoutModel: 0 });
+    const created = (await listSuggestions(getDb())).find((s) => s.title === "Add dark mode");
+    expect(created).toMatchObject({ createdBy: "model", mentions: 1 });
+    expect(await listRequestsForMessage(getDb(), second)).toMatchObject([
+      { suggestionId: created!.id, matchReason: "nothing about themes" },
+    ]);
+  });
+
+  it("rejects a suggestion id that wasn't one of the candidates and leaves the request unplaced", async () => {
+    await processed("Please add CSV export to the reports page.");
+    const { matcher } = fakeMatcher(() => ({ decision: "existing", suggestionId: randomUUID(), reason: "made up" }));
+    const second = await received("Could reports be downloadable as CSV?");
+    await runExtract(await deps(), second);
+
+    const error = await runMatch(await deps({ matcher }), second).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ModelAnswerError);
+    expect(error).toMatchObject({ code: "schema_invalid" });
+    expect(await listRequestsForMessage(getDb(), second)).toMatchObject([{ suggestionId: null, matchReason: null }]);
+    expect((await getMessageWithSender(getDb(), second))?.status).toBe("matching");
+  });
+
+  it("lets a message's second request see the suggestion its first request just created", async () => {
+    const { client } = fakeClaude({ parsed_output: TWO_ASKS });
+    const { matcher, calls } = fakeMatcher((request) => ({ decision: "new", newTitle: request.title, reason: "different ask" }));
+    const messageId = await received("CSV export and dark mode please.");
+    await runExtract(await deps({ extractor: createHaikuExtractor(client) }), messageId);
+
+    await runMatch(await deps({ matcher }), messageId);
+
+    // The requests are placed in either order. Whichever goes second sees the first one's bucket.
+    const titles = TWO_ASKS.requests.map((r) => r.title);
+    expect(calls).toHaveLength(1);
+    const [secondTitle] = titles.filter((t) => t === calls[0].request.title);
+    const [firstTitle] = titles.filter((t) => t !== secondTitle);
+    expect(calls[0].candidates).toMatchObject([{ title: firstTitle, members: [{ title: firstTitle }] }]);
+    expect(await listSuggestions(getDb())).toHaveLength(2);
+  });
+
+  it("never moves a request the PM placed", async () => {
+    const messageId = await processed("Please add CSV export to the reports page.");
+    const [pmBucket] = await getDb().insert(suggestions).values({ title: "PM's bucket", createdBy: "pm" }).returning();
+    await getDb().update(requests).set({ suggestionId: pmBucket.id, assignedBy: "pm" }).where(eq(requests.messageId, messageId));
+    await getDb().update(messages).set({ status: "matching" }).where(eq(messages.id, messageId));
+    const { matcher, calls } = fakeMatcher();
+
+    await runMatch(await deps({ matcher }), messageId);
+
+    expect(calls).toHaveLength(0);
+    expect(await listRequestsForMessage(getDb(), messageId)).toMatchObject([{ suggestionId: pmBucket.id, assignedBy: "pm" }]);
   });
 
   it("doesn't create a second suggestion when it runs again", async () => {

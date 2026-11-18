@@ -1,7 +1,8 @@
 // Test doubles for the pipeline's outside dependencies: Claude and the embedder.
 import { createHash } from "node:crypto";
 import type { ExtractClient, ExtractParams } from "@/pipeline/haiku-extractor";
-import type { Embedder, Extractor } from "@/pipeline/types";
+import type { Candidate } from "@/pipeline/candidates";
+import type { Embedder, Extractor, MatchDecision, Matcher, MatchRequest } from "@/pipeline/types";
 
 export const EMBEDDING_DIMS = 384;
 
@@ -54,3 +55,25 @@ export const wholeBodyExtractor: Extractor = {
     };
   },
 };
+
+type Decide = (request: MatchRequest, candidates: Candidate[]) => MatchDecision;
+
+/** Joins the nearest candidate, as a model would for a paraphrase. */
+export const joinNearest: Decide = (_request, candidates) => ({
+  decision: "existing",
+  suggestionId: candidates[0].suggestionId,
+  reason: "same ask as the nearest suggestion",
+});
+
+/** A matcher that decides with `decide` (default: join the nearest candidate) and records each call. */
+export function fakeMatcher(decide: Decide = joinNearest) {
+  const calls: { request: MatchRequest; candidates: Candidate[] }[] = [];
+  const matcher: Matcher = {
+    modelId: "test/fake-matcher",
+    async match(request, candidates) {
+      calls.push({ request, candidates });
+      return { ...decide(request, candidates), usage: { inputTokens: 0, outputTokens: 0 } };
+    },
+  };
+  return { matcher, calls };
+}

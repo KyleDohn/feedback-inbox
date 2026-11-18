@@ -6,8 +6,7 @@ import { ingestEmail } from "@/ingest/ingest-email";
 import { readFileSync } from "node:fs";
 import { getProducerBoss } from "@/queue/boss";
 import { bossJobQueue } from "@/queue/job-queue";
-import { passThroughMatcher } from "@/pipeline/pass-through";
-import { fakeEmbedder, wholeBodyExtractor } from "../../../test/fakes";
+import { fakeEmbedder, fakeMatcher, wholeBodyExtractor } from "../../../test/fakes";
 import { runExtract, runMatch } from "@/pipeline/stages";
 import { GET as getSuggestions } from "./suggestions/route";
 import { GET as getMyMessages } from "./my/messages/route";
@@ -27,7 +26,7 @@ async function submit(email: string, body: string) {
 
 async function processed(email: string, body: string) {
   const { messageId } = await submit(email, body);
-  const deps = { db: getDb(), queue: bossJobQueue(await getProducerBoss()), extractor: wholeBodyExtractor, embedder: fakeEmbedder, matcher: passThroughMatcher };
+  const deps = { db: getDb(), queue: bossJobQueue(await getProducerBoss()), extractor: wholeBodyExtractor, embedder: fakeEmbedder, matcher: fakeMatcher().matcher };
   await runExtract(deps, messageId);
   await runMatch(deps, messageId);
   return messageId;
@@ -102,7 +101,7 @@ const nothingFound: Extractor = {
 
 async function noRequest(email: string, body: string, daysAgo = 0) {
   const { messageId } = await submit(email, body);
-  const deps = { db: getDb(), queue: bossJobQueue(await getProducerBoss()), extractor: nothingFound, embedder: fakeEmbedder, matcher: passThroughMatcher };
+  const deps = { db: getDb(), queue: bossJobQueue(await getProducerBoss()), extractor: nothingFound, embedder: fakeEmbedder, matcher: fakeMatcher().matcher };
   await runExtract(deps, messageId);
   if (daysAgo > 0) {
     await getDb().update(messages).set({ receivedAt: new Date(Date.now() - daysAgo * 86_400_000) }).where(eq(messages.id, messageId));

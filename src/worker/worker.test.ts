@@ -6,13 +6,12 @@ import { getProducerBoss, QUEUES } from "@/queue/boss";
 import { bossJobQueue } from "@/queue/job-queue";
 import { getMessageWithSender, listMessagesForPerson } from "@/queries/messages";
 import { listSuggestions } from "@/queries/suggestions";
-import { passThroughMatcher } from "@/pipeline/pass-through";
 import { retryMessage } from "@/pipeline/recovery";
 import { createHaikuExtractor } from "@/pipeline/haiku-extractor";
 import { ModelAnswerError } from "@/pipeline/errors";
 import type { Extractor } from "@/pipeline/types";
 import { APIError } from "@anthropic-ai/sdk";
-import { fakeClaude, fakeEmbedder, wholeBodyExtractor } from "../../test/fakes";
+import { fakeClaude, fakeEmbedder, fakeMatcher, wholeBodyExtractor } from "../../test/fakes";
 import { startWorker, type RunningWorker } from "./worker";
 
 let worker: RunningWorker | undefined;
@@ -50,7 +49,7 @@ describe("worker", () => {
       databaseUrl: process.env.DATABASE_URL!,
       extractor: wholeBodyExtractor,
       embedder: fakeEmbedder,
-      matcher: passThroughMatcher,
+      matcher: fakeMatcher().matcher,
       pollingIntervalSeconds: 0.5,
     });
     const queue = bossJobQueue(await getProducerBoss());
@@ -98,7 +97,7 @@ describe("worker logs", () => {
       databaseUrl: process.env.DATABASE_URL!,
       extractor: createHaikuExtractor(claude.client),
       embedder: fakeEmbedder,
-      matcher: passThroughMatcher,
+      matcher: fakeMatcher().matcher,
       pollingIntervalSeconds: 0.5,
     });
     await submitSecret();
@@ -118,7 +117,7 @@ describe("worker logs", () => {
       databaseUrl: process.env.DATABASE_URL!,
       extractor: { modelId: "test/broken", extract: async () => { throw new Error(`could not read: ${SECRET}`); } },
       embedder: fakeEmbedder,
-      matcher: passThroughMatcher,
+      matcher: fakeMatcher().matcher,
       pollingIntervalSeconds: 0.5,
     });
     await submitSecret();
@@ -152,7 +151,7 @@ describe("worker failures", () => {
       databaseUrl: process.env.DATABASE_URL!,
       extractor,
       embedder: fakeEmbedder,
-      matcher: passThroughMatcher,
+      matcher: fakeMatcher().matcher,
       pollingIntervalSeconds: 0.5,
       retry: { delaySeconds: 1, backoff: false },
     });
