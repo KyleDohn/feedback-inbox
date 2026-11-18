@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 /** A quiet placeholder while the first load is in flight. */
 export function Loading({ label = "Loading" }: { label?: string }) {
   return (
-    <p role="status" className="flex items-center gap-2 py-6 text-md text-muted">
+    <p role="status" className="flex animate-appear-late items-center gap-2 py-6 text-md text-muted">
       <span aria-hidden className="size-2 animate-pulse rounded-full bg-muted" />
       {label}…
     </p>

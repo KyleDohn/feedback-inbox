@@ -27,8 +27,8 @@ type NoRequests = { windowDays: number; count: number; messages: NoRequestMessag
 export function NoRequestsList() {
   const [role] = useRole();
   const { data, error } = usePoll(
+    `no-requests:${role}`,
     () => apiFetch("/api/no-requests").then((r) => jsonOrThrow<NoRequests>(r)),
-    [role],
   );
 
   return (

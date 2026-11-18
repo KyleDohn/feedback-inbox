@@ -9,17 +9,32 @@ function describe(err: unknown): string {
   return err instanceof TypeError ? UNREACHABLE : (err as Error).message;
 }
 
-/** Calls `load` now and then every `intervalMs` (2s by default, D-024). */
-export function usePoll<T>(load: () => Promise<T>, deps: unknown[], intervalMs = 2000): State<T> {
-  const [state, setState] = useState<State<T>>({});
+// The last data each poll returned, by key, for this tab only. Returning to a page renders it at
+// once while the poll refreshes it (stale-while-revalidate), so views don't flash "Loading".
+const cache = new Map<string, unknown>();
+
+/**
+ * Calls `load` now and then every `intervalMs` (2s by default, D-024). `key` names the request and
+ * everything it depends on (endpoint, role, sort, id): a new key starts a new poll, and the key's
+ * cached data shows until the first answer arrives.
+ */
+export function usePoll<T>(key: string, load: () => Promise<T>, intervalMs = 2000): State<T> {
+  const [state, setState] = useState<State<T> & { key: string }>(() => ({ key, data: cache.get(key) as T | undefined }));
   useEffect(() => {
     let alive = true;
     const tick = async () => {
       try {
         const data = await load();
-        if (alive) setState({ data });
+        cache.set(key, data);
+        if (alive) setState({ key, data });
       } catch (err) {
-        if (alive) setState((s) => ({ ...s, error: describe(err), forbidden: err instanceof ForbiddenError }));
+        if (alive)
+          setState((s) => ({
+            key,
+            data: s.key === key ? s.data : (cache.get(key) as T | undefined),
+            error: describe(err),
+            forbidden: err instanceof ForbiddenError,
+          }));
       }
     };
     tick();
@@ -28,9 +43,11 @@ export function usePoll<T>(load: () => Promise<T>, deps: unknown[], intervalMs =
       alive = false;
       clearInterval(id);
     };
+    // `load` is a new closure each render; `key` captures what it depends on.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
-  return state;
+  }, [key, intervalMs]);
+  // Until the new key's first answer, show what's cached for it.
+  return state.key === key ? state : { data: cache.get(key) as T | undefined };
 }
 
 /** The current role isn't allowed to see this data. */

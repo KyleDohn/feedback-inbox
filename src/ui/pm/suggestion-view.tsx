@@ -23,7 +23,7 @@ async function load(id: string): Promise<Detail> {
 /** One suggestion's requests, each led by the customer's words. Issue 08 adds sender, org, channel and the actions. */
 export function SuggestionView({ id }: { id: string }) {
   const [role] = useRole();
-  const { data, error } = usePoll(() => load(id), [role, id]);
+  const { data, error } = usePoll(`suggestion:${id}:${role}`, () => load(id));
 
   return (
     <>

@@ -30,8 +30,8 @@ type Sort = "people" | "orgs" | "mentions" | "newest";
 /** A quiet line for messages with no product request. They only move this count. */
 function NoRequestLine({ role }: { role: string }) {
   const { data } = usePoll(
+    `no-requests:${role}`,
     () => apiFetch("/api/no-requests").then((r) => jsonOrThrow<{ windowDays: number; count: number }>(r)),
-    [role],
   );
   if (!data) return null;
   return (
@@ -55,8 +55,8 @@ export function SuggestionList() {
   const [role] = useRole();
   const [sort, setSort] = useState<Sort>("people");
   const { data, error } = usePoll(
+    `suggestions:${sort}:${role}`,
     () => apiFetch(`/api/suggestions?sort=${sort}`).then((r) => jsonOrThrow<{ suggestions: Suggestion[] }>(r)),
-    [role, sort],
   );
   const sortBy = (s: Sort) => ({ active: sort === s, onSort: () => setSort(s) });
   const rows = data?.suggestions ?? [];

@@ -15,8 +15,8 @@ const SOURCE: Record<string, string> = { form: "Form", email: "Email" };
 
 export function MySubmissions({ email, role }: { email: string; role: string }) {
   const { data, error } = usePoll(
+    `my-messages:${role}:${email}`,
     () => apiFetch("/api/my/messages").then((r) => jsonOrThrow<{ messages: MyMessage[] }>(r)),
-    [email, role],
   );
 
   return (

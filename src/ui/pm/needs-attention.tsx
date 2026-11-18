@@ -35,8 +35,8 @@ function WarningIcon() {
  */
 export function NeedsAttention({ role }: { role: string }) {
   const { data, error, forbidden } = usePoll(
+    `failed:${role}`,
     () => apiFetch("/api/messages/failed").then((r) => jsonOrThrow<{ messages: FailedMessage[] }>(r)),
-    [role],
   );
   // Rows whose Retry is in flight or done, until the poll drops them.
   const [retrying, setRetrying] = useState<Set<string>>(new Set());
