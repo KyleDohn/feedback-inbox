@@ -48,6 +48,34 @@ describe("cleanEmail", () => {
     );
   });
 
+  describe("a signature with no sign-off line (D-068 follow-up)", () => {
+    const from = (name: string, body: string) => eml(body).replace("From: Jo <jo@acme.test>", `From: "${name}" <x@acme.test>`);
+
+    it("drops a final block that starts with the sender's full name", async () => {
+      const raw = from("Dana Whitfield", "Please add CSV export.\n\nDana Whitfield\nHead of Operations | Northwind\n200 Dock Street");
+      expect(await cleanEmail(raw)).toBe("Please add CSV export.");
+    });
+
+    it("drops one that starts with the sender's first name", async () => {
+      const raw = from("Dana Whitfield", "Please add CSV export.\n\nDana\nOps lead");
+      expect(await cleanEmail(raw)).toBe("Please add CSV export.");
+    });
+
+    it("keeps a final paragraph that only mentions the sender's name in a sentence", async () => {
+      const raw = from("Dana Whitfield", "Hi team.\n\nDana Whitfield here: please add CSV export.");
+      expect(await cleanEmail(raw)).toBe("Hi team.\n\nDana Whitfield here: please add CSV export.");
+    });
+
+    it("keeps a message that is only the name block", async () => {
+      expect(await cleanEmail(from("Dana Whitfield", "Dana Whitfield\nHead of Operations"))).toBe("Dana Whitfield\nHead of Operations");
+    });
+
+    it("leaves the body alone when the sender has no display name", async () => {
+      const raw = eml("Please add CSV export.\n\nDana Whitfield\nOps").replace("From: Jo <jo@acme.test>", "From: x@acme.test");
+      expect(await cleanEmail(raw)).toBe("Please add CSV export.\n\nDana Whitfield\nOps");
+    });
+  });
+
   it("returns an empty string for a reply that is only quoted text", async () => {
     expect(await cleanEmail(fixture("quote-only"))).toBe("");
   });
