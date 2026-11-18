@@ -256,9 +256,9 @@ export function SuggestionView({ id }: { id: string }) {
             </Panel>
           )}
 
-          <MoveDrawer key={moving?.join(",") ?? "closed"} requestIds={moving} currentId={id} onClose={() => setMoving(null)} onDone={moved} />
+          <MoveDrawer key={`move:${moving?.join(",") ?? "closed"}`} requestIds={moving} currentId={id} onClose={() => setMoving(null)} onDone={moved} />
           <MergeDrawer
-            key={merging ? "open" : "closed"}
+            key={`merge:${merging ? "open" : "closed"}`}
             open={merging}
             source={{ id, title: data.suggestion.title, requestCount: data.requests.length }}
             onClose={() => setMerging(false)}
