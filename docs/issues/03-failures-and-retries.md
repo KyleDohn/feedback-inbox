@@ -101,7 +101,7 @@ Web runs via `pnpm dogfood --no-worker`. The worker runs separately against `inb
 | Double click | **pass**: the button disables on the first click, so one request is sent. Two concurrent API Retries gave one `retried: true` and one no-op. |
 | Wrong role | **pass**: Sales list, Customer Retry and no-role Retry all answer 403. |
 | Kill | **fixed** (`22574ae`): `kill -9` during extraction, then a restart, completes with one set of requests and no duplicate suggestions. Recovery took about 74s at first, because pg-boss checks heartbeats on its 60s supervise loop. With 10s supervise and monitor intervals it takes about 23s, including the backoff. |
-| API down | **fixed** (`see next commit`): with stale data on screen, the strip hid the refresh error. It now shows "Couldn't refresh this list…" above the rows, and the suggestions table is unaffected. |
+| API down | **fixed** (`3d8232b`): with stale data on screen, the strip hid the refresh error. It now shows "Couldn't refresh this list…" above the rows, and the suggestions table is unaffected. |
 
 ## Outcome
 _Filled in by /finish-issue._
