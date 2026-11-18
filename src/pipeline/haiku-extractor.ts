@@ -1,14 +1,13 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import { EXTRACT_V1 } from "./prompts/extract.v1";
+import { getPrompt } from "./prompts";
 import { ModelAnswerError } from "./errors";
 import type { Extractor } from "./types";
 
 export const EXTRACT_MODEL = "claude-haiku-5-5";
-const PROMPT = EXTRACT_V1;
-// Extraction is a short, well-specified task. The eval (issue 06) tunes this.
-const EFFORT = "low";
+// Extraction is a short, well-specified task (D-036). The eval tunes this through the options.
+const DEFAULT_EFFORT = "low";
 // Thinking counts toward max_tokens, so leave headroom over the small JSON answer.
 const MAX_TOKENS = 16_000;
 const NO_REQUEST_DEFAULT = "No product request found.";
@@ -42,18 +41,25 @@ function asDelimitedData(cleanBody: string): string {
   return `${OPEN}\n${defused}\n${CLOSE}`;
 }
 
-export function createHaikuExtractor(client: ExtractClient): Extractor {
+export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
+export type ExtractorOptions = { model?: string; effort?: Effort; prompt?: string };
+
+export function createHaikuExtractor(
+  client: ExtractClient,
+  { model = EXTRACT_MODEL, effort = DEFAULT_EFFORT, prompt: version }: ExtractorOptions = {},
+): Extractor {
+  const prompt = getPrompt("extract", version);
   return {
-    modelId: `${EXTRACT_MODEL}/${PROMPT.version}`,
+    modelId: `${model}/${prompt.version}`,
     async extract(cleanBody) {
       const usage = { inputTokens: 0, outputTokens: 0 };
       for (let call = 1; ; call++) {
         const response = await client.messages.parse({
-          model: EXTRACT_MODEL,
+          model,
           max_tokens: MAX_TOKENS,
-          system: PROMPT.system,
+          system: prompt.system,
           messages: [{ role: "user", content: asDelimitedData(cleanBody) }],
-          output_config: { effort: EFFORT, format: zodOutputFormat(ExtractionOutput) },
+          output_config: { effort, format: zodOutputFormat(ExtractionOutput) },
         });
         usage.inputTokens += response.usage.input_tokens;
         usage.outputTokens += response.usage.output_tokens;

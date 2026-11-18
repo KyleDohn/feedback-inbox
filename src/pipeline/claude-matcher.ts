@@ -3,11 +3,10 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import type { Candidate } from "./candidates";
 import { ModelAnswerError } from "./errors";
-import { MATCH_V1 } from "./prompts/match.v1";
+import { getPrompt } from "./prompts";
 import type { Matcher, MatchRequest } from "./types";
 
 export const MATCH_MODEL = "claude-sonnet-5-5";
-const PROMPT = MATCH_V1;
 // Matching is the judgment call quality depends on (D-008). The eval (issue 06) tunes this.
 const DEFAULT_EFFORT = "medium";
 // Thinking counts toward max_tokens, so leave headroom over the small JSON answer.
@@ -42,7 +41,7 @@ export type MatchClient = {
   };
 };
 
-export type MatcherOptions = { model?: string; effort?: MatchEffort };
+export type MatcherOptions = { model?: string; effort?: MatchEffort; prompt?: string };
 
 /** Angle brackets in the data become look-alikes, so no text can open or close a tag. */
 const defuse = (text: string) => text.replace(/</g, "‹").replace(/>/g, "›");
@@ -67,17 +66,21 @@ function asDelimitedData(request: MatchRequest, candidates: Candidate[]): string
 }
 
 /** Places a request into one of the candidates, or a new suggestion, with Claude (PRD Pipeline step 4). */
-export function createClaudeMatcher(client: MatchClient, { model = MATCH_MODEL, effort = DEFAULT_EFFORT }: MatcherOptions = {}): Matcher {
+export function createClaudeMatcher(
+  client: MatchClient,
+  { model = MATCH_MODEL, effort = DEFAULT_EFFORT, prompt: version }: MatcherOptions = {},
+): Matcher {
+  const prompt = getPrompt("match", version);
   const fallback = MODELS_WITH_FALLBACK.has(model) ? { betas: [FALLBACK_BETA], fallbacks: "default" as const } : {};
   return {
-    modelId: `${model}/${PROMPT.version}`,
+    modelId: `${model}/${prompt.version}`,
     async match(request, candidates) {
       const usage = { inputTokens: 0, outputTokens: 0 };
       for (let call = 1; ; call++) {
         const response = await client.beta.messages.parse({
           model,
           max_tokens: MAX_TOKENS,
-          system: PROMPT.system,
+          system: prompt.system,
           thinking: { type: "adaptive" },
           messages: [{ role: "user", content: asDelimitedData(request, candidates) }],
           output_config: { effort, format: betaZodOutputFormat(MatchOutput) },

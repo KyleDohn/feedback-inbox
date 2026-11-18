@@ -57,3 +57,29 @@ describe("HaikuExtractor failures", () => {
     expect((await extractor.extract("Dark mode please")).usage).toEqual({ inputTokens: 812, outputTokens: 64 });
   });
 });
+
+describe("HaikuExtractor options", () => {
+  it("calls Haiku at low effort with extract.v1 by default", async () => {
+    const claude = fakeClaude({ parsed_output: ONE_ASK });
+    const extractor = createHaikuExtractor(claude.client);
+    await extractor.extract("Dark mode please");
+
+    expect(extractor.modelId).toBe("claude-haiku-5-5/extract.v1");
+    expect(claude.requests[0]).toMatchObject({ model: "claude-haiku-5-5", output_config: { effort: "low" } });
+  });
+
+  it("takes the model, effort and prompt version as options", async () => {
+    const claude = fakeClaude({ parsed_output: ONE_ASK });
+    const extractor = createHaikuExtractor(claude.client, { model: "claude-sonnet-5-5", effort: "medium", prompt: "extract.v1" });
+    await extractor.extract("Dark mode please");
+
+    expect(extractor.modelId).toBe("claude-sonnet-5-5/extract.v1");
+    expect(claude.requests[0]).toMatchObject({ model: "claude-sonnet-5-5", output_config: { effort: "medium" } });
+  });
+
+  it("refuses a prompt version that doesn't exist", () => {
+    expect(() => createHaikuExtractor(fakeClaude({ parsed_output: ONE_ASK }).client, { prompt: "extract.v9" })).toThrow(
+      /Unknown extract prompt "extract.v9"/,
+    );
+  });
+});

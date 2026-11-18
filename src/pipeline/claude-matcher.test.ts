@@ -99,6 +99,12 @@ describe("ClaudeMatcher", () => {
     });
   });
 
+  it("refuses a prompt version that doesn't exist", () => {
+    expect(() => createClaudeMatcher(fakeClaude({ parsed_output: null }).client, { prompt: "match.v9" })).toThrow(
+      /Unknown match prompt "match.v9"/,
+    );
+  });
+
   it("takes the model and effort as options, and sends no fallback for a model without one", async () => {
     const claude = fakeClaude<MatchParams>(answer({ decision: "existing", suggestion_id: "S1", new_title: null, reason: "r" }));
 
