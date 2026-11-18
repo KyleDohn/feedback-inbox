@@ -2,7 +2,8 @@
 
 import { useState, type SyntheticEvent } from "react";
 import { Button } from "@/ui/components/button";
-import { Field, Select, Textarea } from "@/ui/components/field";
+import { Field, Textarea } from "@/ui/components/field";
+import { Listbox } from "@/ui/components/listbox";
 import { Panel } from "@/ui/components/panel";
 import { useToast } from "@/ui/components/toast";
 import { apiFetch } from "@/ui/identity/identity";
@@ -120,15 +121,10 @@ export function SendAsEmail({ email, onSwitch }: { email: string; onSwitch: () =
     <form onSubmit={send}>
       <Panel className="grid gap-3.5 p-4.5">
         <p className="m-0 text-md text-muted">Posts a raw email to the inbound webhook, the way an email provider would.</p>
-        <Field label="Template">
-          <Select value={templateId} onChange={(e) => load(e.target.value)} className="w-full">
-            {TEMPLATES.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.label}
-              </option>
-            ))}
-          </Select>
-        </Field>
+        <div className="grid gap-1 text-md font-semibold">
+          <span aria-hidden>Template</span>
+          <Listbox label="Template" value={templateId} options={TEMPLATES.map((t) => ({ value: t.id, label: t.label }))} onChange={load} className="font-normal" />
+        </div>
         <Field label="Raw email (.eml)">
           <Textarea value={eml} onChange={(e) => setEml(e.target.value)} rows={16} spellCheck={false} className="font-mono text-sm" />
         </Field>

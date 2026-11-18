@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
-import { cx } from "@/ui/components/cx";
+import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { Listbox, type ListboxOption } from "@/ui/components/listbox";
 import { THEME_KEY, parsePreference, resolveTheme, type ThemePreference } from "./theme";
 
 const listeners = new Set<() => void>();
@@ -41,13 +41,43 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-const OPTIONS: { value: ThemePreference; label: string }[] = [
-  { value: "system", label: "System" },
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
+const ICON_PROPS = { "aria-hidden": true, width: 16, height: 16, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: 1.5 } as const;
+
+function SystemIcon() {
+  return (
+    <svg {...ICON_PROPS}>
+      <rect x="1.75" y="2.5" width="12.5" height="8.5" rx="1" />
+      <path d="M5.5 14h5M8 11v3" />
+    </svg>
+  );
+}
+
+function SunIcon() {
+  return (
+    <svg {...ICON_PROPS}>
+      <circle cx="8" cy="8" r="3" />
+      <path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1" />
+    </svg>
+  );
+}
+
+function MoonIcon() {
+  return (
+    <svg {...ICON_PROPS}>
+      <path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z" />
+    </svg>
+  );
+}
+
+const ICONS: Record<ThemePreference, ReactNode> = { system: <SystemIcon />, light: <SunIcon />, dark: <MoonIcon /> };
+
+const OPTIONS: ListboxOption<ThemePreference>[] = [
+  { value: "system", label: "System", icon: ICONS.system },
+  { value: "light", label: "Light", icon: ICONS.light },
+  { value: "dark", label: "Dark", icon: ICONS.dark },
 ];
 
-/** System, Light or Dark. System follows the OS setting, live. */
+/** An icon button showing the current mode; it opens a small System / Light / Dark menu. System follows the OS setting, live. */
 export function ThemeToggle() {
   const preference = useSyncExternalStore(subscribe, getPreference, () => "system" as ThemePreference);
 
@@ -59,22 +89,5 @@ export function ThemeToggle() {
     return () => media.removeEventListener("change", onChange);
   }, [preference]);
 
-  return (
-    <div role="group" aria-label="Theme" className="flex overflow-hidden rounded-sm border border-rule-strong text-sm">
-      {OPTIONS.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          aria-pressed={preference === o.value}
-          onClick={() => setPreference(o.value)}
-          className={cx(
-            "min-h-9 cursor-pointer border-0 px-2.5",
-            preference === o.value ? "bg-ink text-paper" : "bg-transparent text-muted hover:text-ink",
-          )}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
+  return <Listbox label="Theme" value={preference} options={OPTIONS} icon={ICONS[preference]} onChange={setPreference} />;
 }

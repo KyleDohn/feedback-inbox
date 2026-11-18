@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
 import { cx } from "./cx";
 
 const CONTROL =
@@ -29,8 +29,4 @@ export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputEleme
 /** `customer` sets what's typed in the serif, since it's the customer's own words. */
 export function Textarea({ className, customer, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement> & { customer?: boolean }) {
   return <textarea className={cx(CONTROL, "resize-y font-normal", customer && "font-serif text-quote", className)} {...rest} />;
-}
-
-export function Select({ className, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className={cx(CONTROL, "min-h-9 w-auto py-1.5 font-normal", className)} {...rest} />;
 }

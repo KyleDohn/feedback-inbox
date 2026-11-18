@@ -2,31 +2,32 @@
 
 import { useRouter } from "next/navigation";
 import type { Role } from "@/access/role";
-import { Select } from "@/ui/components/field";
+import { Listbox } from "@/ui/components/listbox";
 import { useRole } from "./identity";
 
-const LABELS: Record<Role, string> = { pm: "PM", sales: "Sales / support", customer: "Customer" };
+const OPTIONS: { value: Role; label: string }[] = [
+  { value: "pm", label: "PM" },
+  { value: "sales", label: "Sales / support" },
+  { value: "customer", label: "Customer" },
+];
 
 export function RoleSwitcher() {
   const [role, setRole] = useRole();
   const router = useRouter();
   return (
-    <label className="flex items-center gap-2 whitespace-nowrap text-md text-muted">
-      Viewing as
-      <Select
+    <div className="flex items-center gap-2 whitespace-nowrap text-md text-muted">
+      <span aria-hidden>Viewing as</span>
+      <Listbox
+        label="Viewing as"
         value={role}
-        onChange={(e) => {
-          const next = e.target.value as Role;
+        options={OPTIONS}
+        inline
+        className="text-ink"
+        onChange={(next) => {
           setRole(next);
           router.push(`/${next}`);
         }}
-      >
-        {(Object.keys(LABELS) as Role[]).map((r) => (
-          <option key={r} value={r}>
-            {LABELS[r]}
-          </option>
-        ))}
-      </Select>
-    </label>
+      />
+    </div>
   );
 }

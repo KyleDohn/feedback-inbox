@@ -7,9 +7,19 @@ import { Panel } from "@/ui/components/panel";
 import { useToast } from "@/ui/components/toast";
 import { apiFetch } from "@/ui/identity/identity";
 
-export function FeedbackForm({ email, onSwitch }: { email: string; onSwitch: () => void }) {
-  const [name, setName] = useState("");
-  const [company, setCompany] = useState("");
+export function FeedbackForm({
+  email,
+  defaultName,
+  defaultCompany,
+  onSwitch,
+}: {
+  email: string;
+  defaultName: string;
+  defaultCompany: string;
+  onSwitch: () => void;
+}) {
+  const [name, setName] = useState(defaultName);
+  const [company, setCompany] = useState(defaultCompany);
   const [body, setBody] = useState("");
   // One key per draft, so a double submit or a retry stores one message.
   const [key, setKey] = useState(() => crypto.randomUUID());
