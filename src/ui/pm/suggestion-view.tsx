@@ -57,42 +57,25 @@ const SORT_OPTIONS: { value: RequestSort; label: string }[] = [
 
 const CHANNEL: Record<DetailRequest["channel"], string> = { email: "Email", form: "Form" };
 
-/** The title, with an inline rename. */
-function Title({ title, onRename }: { title: string; onRename: (t: string) => Promise<boolean> }) {
-  const [editing, setEditing] = useState(false);
+/** The rename form that stands in for the title while the PM edits it. */
+function RenameForm({ title, onRename, onDone }: { title: string; onRename: (t: string) => Promise<boolean>; onDone: () => void }) {
   const [draft, setDraft] = useState(title);
   const [busy, setBusy] = useState(false);
   const clean = draft.trim();
 
-  if (!editing) {
-    return (
-      <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span>{title}</span>
-        <Button
-          variant="ghost"
-          className="min-h-0 px-1.5 py-0.5 text-sm font-normal text-muted"
-          onClick={() => {
-            setDraft(title);
-            setEditing(true);
-          }}
-        >
-          Rename
-        </Button>
-      </span>
-    );
-  }
   async function save() {
-    if (!clean || clean === title) return setEditing(false);
+    if (clean === title) return onDone();
     setBusy(true);
-    if (await onRename(clean)) setEditing(false);
+    const ok = await onRename(clean);
     setBusy(false);
+    if (ok) onDone();
   }
   return (
     <form
       className="flex flex-wrap items-center gap-2"
       onSubmit={(e) => {
         e.preventDefault();
-        void save();
+        if (clean && !busy) void save();
       }}
     >
       <Input
@@ -101,13 +84,13 @@ function Title({ title, onRename }: { title: string; onRename: (t: string) => Pr
         maxLength={200}
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
-        onKeyDown={(e) => e.key === "Escape" && setEditing(false)}
+        onKeyDown={(e) => e.key === "Escape" && onDone()}
         className="max-w-title flex-1 text-lg font-semibold"
       />
       <Button type="submit" variant="primary" disabled={!clean || busy}>
         Save
       </Button>
-      <Button variant="ghost" onClick={() => setEditing(false)}>
+      <Button variant="ghost" onClick={onDone}>
         Cancel
       </Button>
     </form>
@@ -124,6 +107,7 @@ export function SuggestionView({ id }: { id: string }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [moving, setMoving] = useState<string[] | null>(null);
   const [merging, setMerging] = useState(false);
+  const [renaming, setRenaming] = useState(false);
 
   // Opening the suggestion marks it reviewed, which clears its New badge.
   useEffect(() => {
@@ -176,7 +160,23 @@ export function SuggestionView({ id }: { id: string }) {
       {!data && !error && <Loading label="Loading suggestion" />}
       {data && !error && (
         <>
-          <PageHeader title={<Title title={data.suggestion.title} onRename={(t) => act(() => curation.update(id, { title: t }), "Renamed.")} />}>
+          {renaming && (
+            <RenameForm
+              title={data.suggestion.title}
+              onRename={(t) => act(() => curation.update(id, { title: t }), "Renamed.")}
+              onDone={() => setRenaming(false)}
+            />
+          )}
+          <PageHeader
+            title={renaming ? <span className="sr-only">{data.suggestion.title}</span> : data.suggestion.title}
+            aside={
+              !renaming && (
+                <Button variant="ghost" className="min-h-0 px-2 py-0.5 text-sm" onClick={() => setRenaming(true)}>
+                  Rename
+                </Button>
+              )
+            }
+          >
             <p className="m-0">
               Asked for by <strong className="text-ink">{plural(data.suggestion.people, "person", "people")}</strong> at{" "}
               <strong className="text-ink">{plural(data.suggestion.orgs, "org", "orgs")}</strong>, in{" "}
