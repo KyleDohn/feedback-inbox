@@ -1,0 +1,28 @@
+From: "Ben Ortiz" <ben.ortiz@acme.test>
+To: feedback@inbox.test
+Subject: Re: Reports feedback
+Message-ID: <thread-sig-002@acme.test>
+In-Reply-To: <single-ask-001@acme.test>
+Date: Tue, 17 Nov 2026 11:40:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Two more things from our side:
+
+1. Dark mode for the dashboard. The team works late and it's very bright.
+2. Single sign-on with Okta, so we can stop managing passwords.
+
+Best regards,
+Ben Ortiz
+VP Operations, Acme Logistics
+1 Harbor Way, Springfield
++1 (415) 555-0148
+
+On Tue, Nov 17, 2026 at 9:12 AM Ada Park <ada@acme.test> wrote:
+> Hi team,
+>
+> Could you add CSV export to the reports page? We copy the tables into
+> spreadsheets by hand every Monday.
+>
+> Thanks,
+> Ada

@@ -4,7 +4,8 @@ import { messages, requests, suggestions, type MessageStatus } from "@/db/schema
 import { QUEUES } from "@/queue/boss";
 import type { JobQueue } from "@/queue/job-queue";
 import { cleanText } from "./clean";
-import type { Embedder, Extractor, Matcher, TokenUsage } from "./types";
+import { cleanEmail } from "./clean-email";
+import type { Embedder, Extraction, Extractor, Matcher, TokenUsage } from "./types";
 
 export type StageDeps = { db: Db; queue: JobQueue; extractor: Extractor; embedder: Embedder; matcher: Matcher };
 
@@ -17,6 +18,12 @@ const needsExtraction = or(
   inArray(messages.status, ["received", "extracting"] satisfies MessageStatus[]),
   and(eq(messages.status, "failed"), notExists(sql`(SELECT 1 FROM ${requests} WHERE ${requests.messageId} = ${messages.id})`)),
 );
+
+const nothingLeft: Extraction = {
+  requests: [],
+  noRequestReason: "Nothing left after removing quoted text and signatures",
+  usage: { inputTokens: 0, outputTokens: 0 },
+};
 
 /** What the extract stage did, for the worker's log line. IDs and counts only, never text. */
 export type ExtractOutcome = {
@@ -41,14 +48,15 @@ export async function runExtract(
     .update(messages)
     .set({ status: "extracting", attempts: sql`${messages.attempts} + 1`, updatedAt: new Date() })
     .where(and(eq(messages.id, messageId), needsExtraction))
-    .returning({ rawBody: messages.rawBody });
+    .returning({ source: messages.source, rawBody: messages.rawBody });
   if (!msg) {
     const [exists] = await db.select({ id: messages.id }).from(messages).where(eq(messages.id, messageId));
     return { status: exists ? "skipped" : "missing", requestCount: 0, usage: null };
   }
 
-  const cleanBody = cleanText(msg.rawBody);
-  const found = await extractor.extract(cleanBody);
+  const cleanBody = msg.source === "email" ? await cleanEmail(msg.rawBody) : cleanText(msg.rawBody);
+  // Nothing to read, so nothing to send: a reply that was all quote or signature costs no tokens.
+  const found = cleanBody === "" ? nothingLeft : await extractor.extract(cleanBody);
   const embeddings =
     found.requests.length > 0 ? await embedder.embed(found.requests.map((r) => `${r.title}\n${r.summary}`)) : [];
   const status = found.requests.length > 0 ? "matching" : "no_request";
@@ -67,7 +75,7 @@ export async function runExtract(
     if (status === "matching") await queue.enqueue(tx, QUEUES.match, { messageId });
   });
 
-  return { status, requestCount: found.requests.length, usage: found.usage };
+  return { status, requestCount: found.requests.length, usage: cleanBody === "" ? null : found.usage };
 }
 
 /**

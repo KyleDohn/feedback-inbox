@@ -24,6 +24,8 @@
     "@anthropic-ai/sdk": "^1.10.0",
     "@huggingface/transformers": "^4.3.2",
     "drizzle-orm": "^0.45.4",
+    "email-reply-parser": "3.0.0",
+    "mailparser": "3.14.3",
     "next": "^16.4.6",
     "pg": "^8.23.1",
     "pg-boss": "^12.38.2",
@@ -32,6 +34,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/mailparser": "3.9.0",
     "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.0",

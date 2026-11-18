@@ -4,6 +4,8 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { messages } from "@/db/schema";
 import { ingestForm } from "@/ingest/ingest-form";
+import { ingestEmail } from "@/ingest/ingest-email";
+import { readFileSync } from "node:fs";
 import { getProducerBoss, QUEUES } from "@/queue/boss";
 import { bossJobQueue } from "@/queue/job-queue";
 import { getMessageWithSender } from "@/queries/messages";
@@ -13,7 +15,7 @@ import { EMBEDDING_DIMS, fakeClaude, fakeEmbedder, wholeBodyExtractor } from "..
 import { runExtract, runMatch, type StageDeps } from "./stages";
 import { createHaikuExtractor } from "./haiku-extractor";
 import { passThroughMatcher } from "./pass-through";
-import type { Embedder } from "./types";
+import type { Embedder, Extractor } from "./types";
 
 async function deps(overrides: Partial<StageDeps> = {}): Promise<StageDeps> {
   return {
@@ -184,6 +186,58 @@ describe("runExtract with the Haiku extractor", () => {
 
     expect(await listRequestsForMessage(getDb(), messageId)).toEqual([]);
     expect((await getMessageWithSender(getDb(), messageId))?.status).toBe("extracting");
+    expect(await matchJobs()).toEqual([]);
+  });
+});
+
+describe("runExtract for email", () => {
+  async function receivedEmail(fixture: string) {
+    const result = await ingestEmail(await deps(), readFileSync(`fixtures/email/${fixture}.eml`, "utf8"));
+    if (!result.ok) throw new Error(result.detail);
+    return result.messageId;
+  }
+
+  function recordingExtractor() {
+    const seen: string[] = [];
+    const extractor: Extractor = {
+      modelId: wholeBodyExtractor.modelId,
+      async extract(cleanBody) {
+        seen.push(cleanBody);
+        return wholeBodyExtractor.extract(cleanBody);
+      },
+    };
+    return { extractor, seen };
+  }
+
+  it("sends the model only the reply's new text, without the quoted thread or the signature", async () => {
+    const messageId = await receivedEmail("thread-with-signature");
+    const { extractor, seen } = recordingExtractor();
+
+    await runExtract(await deps({ extractor }), messageId);
+
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toContain("Dark mode for the dashboard");
+    expect(seen[0]).not.toContain("CSV export"); // the quoted earlier request
+    for (const leaked of ["VP Operations", "Harbor Way", "555", "Ben Ortiz", "Subject", "Message-ID"]) {
+      expect(seen[0]).not.toContain(leaked);
+    }
+    const msg = await getMessageWithSender(getDb(), messageId);
+    expect(msg).toMatchObject({ status: "matching", cleanBody: seen[0] });
+  });
+
+  it("ends a reply with nothing left after cleaning as no_request, without calling the model", async () => {
+    const messageId = await receivedEmail("quote-only");
+    const { extractor, seen } = recordingExtractor();
+
+    const outcome = await runExtract(await deps({ extractor }), messageId);
+
+    expect(seen).toEqual([]);
+    expect(outcome).toMatchObject({ status: "no_request", requestCount: 0, usage: null });
+    expect(await getMessageWithSender(getDb(), messageId)).toMatchObject({
+      status: "no_request",
+      cleanBody: "",
+      noRequestReason: "Nothing left after removing quoted text and signatures",
+    });
     expect(await matchJobs()).toEqual([]);
   });
 });

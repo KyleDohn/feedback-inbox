@@ -25,5 +25,8 @@ A repeatable measurement of how good the pipeline is, and a seeded demo database
 - How extracted requests are aligned to gold requests (the method and threshold), since this decides whether the extraction metrics can be trusted.
 - The cost ceiling per eval run before asking.
 
+## Follow-ups from earlier issues
+- From 04: include emails whose signature has no sign-off line (a bare name, title and address) and check whether signature text leaks into requests. If it does, extend the sign-off heuristic in `src/pipeline/clean-email.ts` (D-068).
+
 ## Outcome
 _Filled in by /finish-issue._

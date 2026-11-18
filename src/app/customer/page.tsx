@@ -3,8 +3,9 @@
 import { useState, type SyntheticEvent } from "react";
 import { apiFetch, usePersonEmail, useRole } from "@/ui/identity";
 import { jsonOrThrow, usePoll } from "@/ui/use-poll";
+import { SendAsEmail } from "./send-as-email";
 
-type MyMessage = { id: string; source: string; body: string; status: string; receivedAt: string };
+type MyMessage = { id: string; source: string; preview: string; status: string; receivedAt: string };
 
 export default function CustomerPage() {
   const [role] = useRole();
@@ -29,6 +30,7 @@ export default function CustomerPage() {
       {email ? (
         <>
           <FeedbackForm key={email} email={email} />
+          <SendAsEmail key={`eml-${email}`} email={email} />
           <MySubmissions email={email} role={role} />
         </>
       ) : (
@@ -122,7 +124,7 @@ function MySubmissions({ email, role }: { email: string; role: string }) {
         <ul>
           {data.messages.map((m) => (
             <li key={m.id}>
-              <strong>{m.status}</strong> · {new Date(m.receivedAt).toLocaleString()} · {m.body.slice(0, 80)}
+              <strong>{m.status}</strong> · {m.source} · {new Date(m.receivedAt).toLocaleString()} · {m.preview.slice(0, 80)}
             </li>
           ))}
         </ul>

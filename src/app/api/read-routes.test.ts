@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
 import { getDb } from "@/db/client";
 import { ingestForm } from "@/ingest/ingest-form";
+import { ingestEmail } from "@/ingest/ingest-email";
+import { readFileSync } from "node:fs";
 import { getProducerBoss } from "@/queue/boss";
 import { bossJobQueue } from "@/queue/job-queue";
 import { passThroughMatcher } from "@/pipeline/pass-through";
@@ -50,6 +52,17 @@ describe("GET /api/suggestions as the PM", () => {
 });
 
 describe("GET /api/my/messages", () => {
+  it("previews an email by its subject, never its raw headers", async () => {
+    const queue = bossJobQueue(await getProducerBoss());
+    await ingestEmail({ db: getDb(), queue }, readFileSync("fixtures/email/single-ask.eml", "utf8"));
+
+    const res = await getMyMessages(req("/api/my/messages", { "x-role": "customer", "x-person-email": "ada@acme.test" }));
+
+    const body = await res.json();
+    expect(body.messages).toMatchObject([{ source: "email", preview: "CSV export?" }]);
+    expect(JSON.stringify(body)).not.toContain("Message-ID");
+  });
+
   it("returns only the caller's own submissions", async () => {
     const mine = await submit("ada@acme.test", "Mine");
     await submit("bo@other.test", "Not mine");
@@ -57,7 +70,7 @@ describe("GET /api/my/messages", () => {
     const res = await getMyMessages(req("/api/my/messages", { "x-role": "customer", "x-person-email": "Ada@acme.test" }));
 
     expect(res.status).toBe(200);
-    expect((await res.json()).messages).toMatchObject([{ id: mine.messageId, body: "Mine", status: "received" }]);
+    expect((await res.json()).messages).toMatchObject([{ id: mine.messageId, preview: "Mine", status: "received" }]);
   });
 
   it("shows a failed message as delayed, without its error code", async () => {
