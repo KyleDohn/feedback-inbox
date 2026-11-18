@@ -391,3 +391,47 @@ Why: It's the acceptance run. The remaining variance is one message split into p
 
 **D-102 `pnpm snapshot:export` writes `inbox_eval` to `seed/snapshot.json`, and `pnpm seed` loads it into `inbox` with no API calls.** Rows are Postgres's own JSON (`json_agg`), so timestamps keep their microseconds. Loading uses `json_populate_recordset` in foreign-key order inside one transaction, then moves every date forward by the time since export. Export refuses a database holding gold requests (`model_id = 'gold'`), so only a `--stage all` run becomes the seed. `pnpm seed` also clears pg-boss jobs.
 Why: JavaScript dates drop microseconds. That made rows tie and reload in a different order, which broke the identical-dashboard check. Shifting the dates keeps the demo looking recent.
+
+## 2026-11-18: Issue 07, design system and theme
+
+**D-103 The look is "sorting office": the system's words are set in IBM Plex Sans with tabular numerals, and a customer's words are set in IBM Plex Serif.** Customer words are quotes, previews, message bodies and the feedback box. The palette is a cool paper background, blue-black ink, one postal-blue accent, amber for attention and green for roadmap, in light and dark. Layout is left-aligned, at most 960px wide, rows rather than cards, hairline dividers and a 4px radius. The PM signed it off on a six-board mockup canvas.
+Why: The PM can always tell what a customer wrote from what the model or app wrote. That's the one bold choice, and the rest stays quiet.
+
+**D-104 Styling is Tailwind v4, with the tokens as CSS variables in `src/app/globals.css` exposed through `@theme`.** Tailwind's default palette, type scale, radii and shadows are switched off, so only token-named utilities compile (`bg-surface`, `text-muted`, `border-rule`). Components are hand-rolled, with no shadcn or Radix.
+Why: It's conventional, and about 10 small components didn't justify Radix. The PM would choose shadcn or a fuller library for a larger product.
+
+**D-105 [change] Lint enforces "no one-off styles".** `react/forbid-dom-props` bans `style` in `src/**/*.tsx`, and `no-restricted-syntax` bans arbitrary class values holding a hex colour, `rgb`/`hsl` or a px size. Raw values live only in `globals.css`. Dynamic geometry, such as the people bar's width, uses SVG attributes.
+Why: It keeps the acceptance criterion true after this issue.
+
+**D-106 The theme follows the system setting, and a header toggle (System, Light, Dark) can override it.** The choice is stored in localStorage as `inbox.theme`. An inline `<head>` script sets `data-theme` on `<html>` before the page paints. The script is `applyStoredTheme` serialized with `toString()`, so the tested function is the one that runs. `<html>` has `suppressHydrationWarning`.
+Why: There's no flash of the wrong theme, both themes are easy to dogfood, and blocked storage falls back to the system setting.
+
+**D-107 Fonts come from `next/font/google` and are self-hosted at build time.** They are Plex Sans 400/600, and Plex Serif 400 plus italic.
+Why: Browsers never call Google. The Docker build already has network access for `pnpm install`.
+
+**D-108 The `src/ui` layout is `components/` (base components), `hooks/` (`use-poll`), `identity/` (role and acting-as), `theme/`, `pm/` and `customer/`.** `src/app` keeps only routes and layouts, and each `page.tsx` renders one view from `src/ui`.
+Why: The PM asked at issue 01 signoff for `src/ui` not to become a kitchen sink.
+
+**D-109 [change: PRD] Customer-facing status labels are mapped in the UI (`customerStatusLabel`), and the API is unchanged.** The mapping:
+- `received` → Received
+- `extracting` and `matching` → Being read
+- `done` and `no_request` → Read by the team
+- `delayed` → Taking longer than usual
+
+An unknown status reads as Received, never the raw word.
+Why: A customer never learns that their message "had no request", and never sees pipeline jargon.
+
+**D-110 Toasts replace inline notices for "feedback sent", "email received", "already received" and "retry failed".** Success toasts clear after 5s. Error toasts stay until they're dismissed. Validation errors stay inline under their field. The drawer is built on a native modal `<dialog>` and has no user until issue 08.
+Why: The issue asked for both components, and the existing notices gave the toast a real user.
+
+**D-111 The customer page puts the form beside My submissions.** "Send as email instead" swaps the form for the `.eml` panel in the same place. Both panels stay mounted, so switching keeps each draft (found in dogfood).
+Why: The old stacked page was long, and the PM preferred this to tabs.
+
+**D-112 A suggestion's detail leads each request with the customer's quote in serif italic. The match reason is folded under "Why it's here".**
+Why: The quote is what the PM reads first. The reason is there when they question whether a request belongs.
+
+**D-113 The PM list shows a thin people bar before each people count, scaled to the largest people count in the list, under every sort.** The header shows "N suggestions from M requests", where M is the sum of mentions.
+Why: The ranking reads before the numbers do.
+
+**D-114 Polling errors are worded for people.** A 403 throws `ForbiddenError`. The page shows the role error once, and the Needs attention strip hides itself. A network failure (fetch's `TypeError`) reads "Can't reach the server. Trying again every few seconds, so what's shown may be out of date." Data that has already loaded stays on screen. Both were found in dogfood.
+Why: The browser's "Failed to fetch" and a doubled role error looked unintentional.

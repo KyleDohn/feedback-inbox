@@ -104,4 +104,21 @@ Against `inbox_dogfood` loaded from `seed/snapshot.json`, with web on :3001 and 
 - [x] With the web server's API failing (worker stopped or server restarting), the views show the error state, not a blank page. **Fixed:** it showed the browser's "Failed to fetch". It now reads "Can't reach the server…" and keeps the last data on screen (`9fb5cb6`).
 
 ## Outcome
-_Filled in by /finish-issue._
+
+**Shipped**
+- The "sorting office" theme (D-103): Tailwind v4 tokens in `src/app/globals.css` with the default palette switched off (D-104), Plex Sans and Serif self-hosted (D-107), and light and dark with a System/Light/Dark toggle and a no-flash `<head>` script (D-106).
+- Base components in `src/ui/components`: Button, Badge and Tag, CustomerWords, Field/Input/Textarea/Select, Panel, Table/SortHeader, the Loading/Empty/ErrorState states, Toast, Drawer, AppShell and the page header.
+- `src/ui` split into components, hooks, identity, theme, pm and customer (D-108). `src/app` holds only thin routes.
+- Every view restyled: the PM list with people bars (D-113), suggestion detail (D-112), the no-request list, Needs attention, the customer form and email panel side by side with My submissions (D-111), and the Sales placeholder.
+- Customer status labels (D-109), toasts for notices (D-110), and plain errors for a role mismatch and an unreachable server (D-114).
+- Lint bans inline styles and raw values (D-105). No `style=` and no hex values remain in `src/app` or `src/ui`.
+
+`pnpm check`: 255 tests pass, 13 of them new (status labels, theme, people bar, drawer and toast smoke). Dogfood: 15 of 15 in light and dark, 6 fixed along the way. The recording is `issue-07-design-system.gif`.
+
+**Deviations from the plan**
+- The mockup put sender, org and channel under each quote on the detail page. The API doesn't return them yet, so issue 08 adds them.
+- Found in dogfood and added: both customer panels stay mounted (D-111), and the `ForbiddenError` and network-error wording (D-114).
+
+**Follow-ups**
+- The drawer has no user until issue 08 (filed there, with notes on using the components).
+- At phone width the header wraps to three rows. It works, and issue 09 (demo readiness) can tighten it if the demo is shown on a phone.

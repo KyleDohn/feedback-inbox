@@ -4,7 +4,7 @@ Read this first every session, and update it at the end. `/finish-issue` does th
 
 ## Next up
 
-**Issue 07: Design system and theme** (`docs/issues/07-design-system.md`). Start it with `/next-issue`.
+Issue 07 is `in-review` and waits for the PM's signoff and merge. After that: **Issue 08: PM curation** (`docs/issues/08-pm-curation.md`). Start it with `/next-issue`.
 
 ## Issue status
 
@@ -18,7 +18,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 | 04 | Email ingestion | done | `issue/04-email-ingestion` |
 | 05 | Matching and ranking | done | `issue/05-matching` |
 | 06 | Eval harness and seed data | done | `issue/06-eval-and-seed` |
-| 07 | Design system and theme | in-progress | `issue/07-design-system` |
+| 07 | Design system and theme | in-review | `issue/07-design-system` |
 | 08 | PM curation | todo | |
 | 09 | Demo readiness | todo | |
 | 10 | *Stretch:* Sales/support view | todo | |
@@ -84,16 +84,14 @@ Next.js reads `.env`, but `pnpm worker`, `pnpm dogfood` and the `db:*` scripts d
 - `match.v2` was tuned on the eval set, so treat its F1 of 1.0 as optimistic until a holdout set exists (issue 09).
 - `pnpm eval` and `pnpm seed` don't read `.env`. Run `set -a && . ./.env && set +a` first.
 - `next build` and `next dev` rewrite `tsconfig.json` (formatting and type include paths). That's expected, so commit it.
+- **Styling.** Use the components in `src/ui/components` and the token utilities from `src/app/globals.css` (`bg-surface`, `text-muted`, `border-rule`, `text-attention` and the rest). Tailwind's default palette and type scale are switched off, so `text-gray-500` doesn't exist and the text sizes are `xs`, `sm`, `md`, `base`, `quote`, `lg` and `xl` only. Lint rejects `style={...}` and arbitrary hex or px class values (D-105). For a dynamic size, use an SVG attribute, as the people bar does.
+- Set customer-written text (quotes, previews, bodies) with `CustomerWords`, so it renders in the serif (D-103).
+- The theme lives in localStorage as `inbox.theme` (`system`, `light` or `dark`). The `<head>` script is `applyStoredTheme` serialized with `toString()`, so keep that function self-contained (D-106).
+- `usePoll` returns `forbidden` on a 403 and rewords network failures. Show `error` with `ErrorState` and keep the stale `data` on screen (D-114).
 
 ## Last session
 
-**2026-11-18, issue 06: eval harness and seed data** (merged to `main`).
-- Grilled Q1–Q20, recorded as D-089 to D-102. The PM reviewed and signed off the gold labels on an interactive artifact.
-- Built test-first: metrics, alignment, runner, snapshot and seed. 242 tests pass.
-- Eval findings:
-  - The first run found bare-signature leaks, now fixed (D-097).
-  - `match.v1` split capabilities by scope. `match.v2` fixed it (F1 0.845 → 1.0, D-098).
-  - Haiku tied Sonnet at about 1/19 of the cost, so it's now the matcher (D-099).
-  - No similarity threshold is needed (D-100).
-  - The final run met every target, with F1 0.991 (D-101).
-- Dogfood: 10 of 10 pass on the seeded snapshot, including a Retry after `FAULT_INJECT=match`. The recording is `issue-06-eval-and-seed.gif`. Follow-ups were filed in issues 08 and 09.
+**2026-11-18, issue 07: design system and theme** (`in-review` on `issue/07-design-system`).
+- Grilled Q1–Q11, recorded as D-103 to D-114. The PM signed off a six-board mockup canvas of the "sorting office" look, with sans for the system's words and serif for a customer's.
+- Built Tailwind v4 tokens, light and dark with a no-flash toggle, base components (toast, drawer, states and more), the `src/ui` restructure, customer status labels, and lint against one-off styles. 255 tests pass.
+- Dogfood: 15 of 15 in light and dark, with 6 fixes. The recording is `issue-07-design-system.gif`. Follow-ups: the drawer's first user and sender/org/channel on the detail rows are in issue 08.
