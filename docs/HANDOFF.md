@@ -4,7 +4,7 @@ Read this first every session, and update it at the end. `/finish-issue` does th
 
 ## Next up
 
-Issue 07 is `in-review` and waits for the PM's signoff and merge. After that: **Issue 08: PM curation** (`docs/issues/08-pm-curation.md`). Start it with `/next-issue`.
+**Issue 08: PM curation** (`docs/issues/08-pm-curation.md`). Start it with `/next-issue`.
 
 ## Issue status
 
@@ -18,7 +18,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 | 04 | Email ingestion | done | `issue/04-email-ingestion` |
 | 05 | Matching and ranking | done | `issue/05-matching` |
 | 06 | Eval harness and seed data | done | `issue/06-eval-and-seed` |
-| 07 | Design system and theme | in-review | `issue/07-design-system` |
+| 07 | Design system and theme | done | `issue/07-design-system` |
 | 08 | PM curation | todo | |
 | 09 | Demo readiness | todo | |
 | 10 | *Stretch:* Sales/support view | todo | |
@@ -94,7 +94,7 @@ Next.js reads `.env`, but `pnpm worker`, `pnpm dogfood` and the `db:*` scripts d
 
 ## Last session
 
-**2026-11-18, issue 07: design system and theme** (`in-review` on `issue/07-design-system`).
+**2026-11-18, issue 07: design system and theme** (merged to `main`).
 - Grilled Q1–Q11, recorded as D-103 to D-114. After the PM clicked through, I added a custom dropdown, an icon theme menu, sample customers and cached polling so pages don't flash (D-115 to D-118). The PM signed off a six-board mockup canvas of the "sorting office" look, with sans for the system's words and serif for a customer's.
 - Built Tailwind v4 tokens, light and dark with a no-flash toggle, base components (toast, drawer, states and more), the `src/ui` restructure, customer status labels, and lint against one-off styles. 255 tests pass.
 - Dogfood: 15 of 15 in light and dark, with 6 fixes. The recording is `issue-07-design-system.gif`. Follow-ups: the drawer's first user and sender/org/channel on the detail rows are in issue 08.
