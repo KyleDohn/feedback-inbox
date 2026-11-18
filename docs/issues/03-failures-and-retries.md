@@ -104,4 +104,29 @@ Web runs via `pnpm dogfood --no-worker`. The worker runs separately against `inb
 | API down | **fixed** (`3d8232b`): with stale data on screen, the strip hid the refresh error. It now shows "Couldn't refresh this list…" above the rows, and the suggestions table is unaffected. |
 
 ## Outcome
-_Filled in by /finish-issue._
+
+**Shipped:**
+- Error classification into 11 stable codes (`src/pipeline/errors.ts`).
+- pg-boss retries: 3 attempts, 5s exponential backoff, a 10s heartbeat with 10s checks, and a `dead_letter` queue that ends a message as `stalled`.
+- Failures are recorded on the message by the stage handler.
+- A startup sweep for stuck messages.
+- PM Retry (`POST /api/messages/:id/retry`), which works out the stage from whether requests exist.
+- `GET /api/messages/failed` and the Needs attention strip.
+- `delayed` for customers.
+- `FAULT_INJECT` and `pnpm dogfood --no-worker`.
+- The extractor asks once more on a schema-invalid answer.
+- The Claude client has `maxRetries: 0` and a 60s timeout.
+- `attempts` counts match runs too.
+- `pnpm check` passes with 130 tests. Dogfood: 11 of 11 items, 3 of them fixed during dogfood.
+
+**Deviations from the plan:**
+- The dead-letter queue is named `dead_letter`, not `failed`.
+- The worker also sets pg-boss's supervise and monitor intervals to 10s (D-058). The heartbeat alone gave about 74s recovery.
+- A succeeding stage clears `error_code` (D-063).
+- The strip shows a refresh error above stale rows.
+
+**Follow-ups:**
+- Customer status labels and the strip's styling are filed in issue 07.
+- Duplicate buckets from the pass-through matcher are already covered by issue 05.
+- The worker not reading `.env` is already covered by issue 09.
+- Not filed: in production, route Needs attention to the dev team or alerting rather than the PM (D-062).
