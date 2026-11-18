@@ -60,6 +60,17 @@ describe("GET /api/my/messages", () => {
     expect((await res.json()).messages).toMatchObject([{ id: mine.messageId, body: "Mine", status: "received" }]);
   });
 
+  it("shows a failed message as delayed, without its error code", async () => {
+    const { messageId } = await submit("ada@acme.test", "Mine");
+    await getDb().update(messages).set({ status: "failed", errorCode: "auth" }).where(eq(messages.id, messageId));
+
+    const res = await getMyMessages(req("/api/my/messages", { "x-role": "customer", "x-person-email": "ada@acme.test" }));
+
+    const body = await res.json();
+    expect(body.messages).toMatchObject([{ id: messageId, status: "delayed" }]);
+    expect(JSON.stringify(body)).not.toMatch(/failed|auth|error/i);
+  });
+
   it.each([[{ "x-role": "customer" }], [{ "x-role": "pm", "x-person-email": "ada@acme.test" }], [{}]])(
     "refuses callers without a customer identity (%o)",
     async (headers) => {

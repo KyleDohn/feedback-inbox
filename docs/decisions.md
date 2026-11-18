@@ -201,3 +201,44 @@ Why: Dogfood found that re-running extraction on a matched message replaced its 
 
 **D-051 Requests from one extraction have no defined order.** They share `created_at`, and there's no position column.
 Why: Nothing depends on the order yet. Adding a column would change the data model for no current need.
+
+## 2026-11-17: Issue 03, failures, retries and Needs attention
+
+**D-052 [change: PRD] Stage jobs get 3 attempts in total (`retryLimit: 2`), with exponential backoff from 5s (about 5s, then 10s), capped at 60s.** The PRD said "3 retries".
+Why: The issue said 3 attempts, and that's enough for a demo-sized outage. The test worker uses a 1s fixed delay to stay fast.
+
+**D-053 [change: PRD] Retry works out which stage to re-run from the data, with no `failed_stage` column.** A failed message with requests failed in matching, so it goes back to `matching` and keeps its requests. One without goes back to `received`. `runExtract` no longer accepts a `failed` message that has requests. `POST /api/messages/:id/retry` changes only a `failed` message, and a repeat answers 200 with `retried: false`.
+Why: Extraction writes its requests in one transaction, so "has requests" means extraction finished. This avoids a schema change and closes the gap D-050 left: re-extracting a match-failed message would have replaced requests that might already be placed.
+
+**D-054 The Claude client uses `maxRetries: 0` and a 60s timeout.**
+Why: pg-boss is the only retry layer, so one attempt is one model call, `attempts` is honest, and a hung call fails as a retryable `timeout`.
+
+**D-055 At startup the worker re-enqueues messages stuck in `received`, `extracting` or `matching` for more than 2 minutes.** It never touches `done`, `no_request` or `failed`.
+Why: The queues are `exclusive`, so re-enqueuing a live job does nothing. The threshold only keeps the log quiet. The sweep runs at startup only, because the dead-letter queue (D-057) covers a worker that dies while running.
+
+**D-056 [change: PRD] The Customer view shows a failed message as `delayed`.** `/api/my/messages` maps the status on the server and never returns `error_code`.
+Why: "Delayed" is gentler and more professional for a customer, who can't act on a failure. The PM handles it.
+
+**D-057 The stage handler classifies each failure. A dead-letter queue (`dead_letter`) is the backup.** A non-retryable error, or any error on the last attempt, sets the message to `failed` with its `error_code`, and the job completes. Otherwise the handler records the code and rethrows so pg-boss retries. A job whose last attempt never reached the handler (the worker died) lands in `dead_letter`, whose handler fails the message as `stalled` if it's still in flight.
+Why: The status column stays the source of truth, and no message is left stuck. The backup is a few lines, which suits a demo.
+
+**D-058 Stage queues have a 10s heartbeat, and the worker checks for lapsed heartbeats every 10s (`superviseIntervalSeconds` and `monitorIntervalSeconds`).**
+Why: A killed worker's job otherwise waits for the 15-minute expiry. Dogfood found the heartbeat alone still took about 74s, because pg-boss checks on its 60s supervise loop. With 10s intervals, recovery takes about 23s, including the backoff.
+
+**D-059 Error codes:** `rate_limited` (429), `model_unavailable` (5xx and 529), `network`, `timeout` and `internal` (anything unrecognized) are retryable. `auth` (401 and 403), `bad_request` (other 4xx), `model_refusal`, `truncated`, `schema_invalid` and `stalled` are not. `schema_invalid` is raised only after the extractor's own second call, which the PRD describes as "fails the schema twice". Token usage covers both calls.
+Why: These are stable codes the PM view can explain in plain language. An unknown error retries, because that's the safe default, and it ends as `internal` if it keeps failing.
+
+**D-060 `FAULT_INJECT=<extract|embed|match>[:<code>]`** (the code defaults to `model_unavailable`) wraps that stage's dependency to throw a real SDK or `ExtractionError` that classifies as the code. A bad value stops the worker at startup. `pnpm dogfood --no-worker` runs web only, so the worker can be restarted, faulted or killed on its own.
+Why: Faults go through the real classification and retry path. Clearing a fault means restarting the worker without it, which is enough for the demo.
+
+**D-061 `attempts` counts every stage run, extract and match alike.** It adds up across retries and is never reset.
+Why: It's a simple measure of how much work a message took, and the PM sees it on Needs attention.
+
+**D-062 Needs attention uses a PM-only `GET /api/messages/failed`.** Each row has the sender, org, channel, a preview (the subject, or the start of the cleaned text), attempts, the code and a plain-language explanation. The strip above the suggestions table is hidden when empty. If a refresh fails, it says so instead of quietly showing a stale list (found in dogfood).
+Why: The PRD asks the PM to see failures and retry them. In production these failures would go to the dev team, since a PM would mostly pass them on (noted by the user in grilling).
+
+**D-063 A stage that succeeds clears `error_code`.**
+Why: Dogfood found a message that failed one match attempt and then succeeded, ending `done` with a stale `model_unavailable`.
+
+**D-064 `ensureQueues` applies the retry policy, heartbeat and dead-letter queue with `updateQueue` every time it runs**, so queues created by an earlier version pick them up. The retry policy is a worker option.
+Why: Existing dogfood and demo databases already have the queues. Tests pass a short delay this way.

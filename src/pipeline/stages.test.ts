@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
+import { messages } from "@/db/schema";
 import { ingestForm } from "@/ingest/ingest-form";
 import { getProducerBoss, QUEUES } from "@/queue/boss";
 import { bossJobQueue } from "@/queue/job-queue";
@@ -146,6 +148,31 @@ describe("runExtract with the Haiku extractor", () => {
     expect((await getMessageWithSender(getDb(), messageId))?.status).toBe("done");
   });
 
+  it("doesn't re-extract a message that failed during matching, so its requests survive", async () => {
+    const messageId = await received();
+    const claude = fakeClaude({ parsed_output: TWO_ASKS });
+    const d = await deps({ extractor: createHaikuExtractor(claude.client) });
+    await runExtract(d, messageId);
+    await getDb().update(messages).set({ status: "failed", errorCode: "model_unavailable" }).where(eq(messages.id, messageId));
+    const extracted = await listRequestsForMessage(getDb(), messageId);
+
+    const outcome = await runExtract(d, messageId);
+
+    expect(outcome.status).toBe("skipped");
+    expect(claude.requests).toHaveLength(1);
+    expect(await listRequestsForMessage(getDb(), messageId)).toEqual(extracted);
+    expect((await getMessageWithSender(getDb(), messageId))?.status).toBe("failed");
+  });
+
+  it("re-extracts a message that failed before extraction finished", async () => {
+    const messageId = await received();
+    await getDb().update(messages).set({ status: "failed", errorCode: "model_unavailable" }).where(eq(messages.id, messageId));
+
+    const outcome = await runExtract(await deps(), messageId);
+
+    expect(outcome.status).toBe("matching");
+  });
+
   it("writes nothing and doesn't move on when embedding fails", async () => {
     const messageId = await received();
     const claude = fakeClaude({ parsed_output: TWO_ASKS });
@@ -186,5 +213,26 @@ describe("runMatch", () => {
     await runMatch(await deps(), messageId);
 
     expect(await listSuggestions(getDb())).toHaveLength(1);
+  });
+
+  it("clears the error code from an earlier failed attempt once the stages succeed", async () => {
+    const messageId = await received();
+    await getDb().update(messages).set({ errorCode: "model_unavailable" }).where(eq(messages.id, messageId));
+    await runExtract(await deps(), messageId);
+    expect((await getMessageWithSender(getDb(), messageId))?.errorCode).toBeNull();
+
+    await getDb().update(messages).set({ errorCode: "rate_limited" }).where(eq(messages.id, messageId));
+    await runMatch(await deps(), messageId);
+
+    expect(await getMessageWithSender(getDb(), messageId)).toMatchObject({ status: "done", errorCode: null });
+  });
+
+  it("counts each stage run in the message's attempts", async () => {
+    const messageId = await received();
+
+    await runExtract(await deps(), messageId);
+    await runMatch(await deps(), messageId);
+
+    expect((await getMessageWithSender(getDb(), messageId))?.attempts).toBe(2);
   });
 });

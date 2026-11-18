@@ -12,6 +12,9 @@ A coherent visual language before the heavy PM UI work: tokens, typography, a fe
 - Layout: the role switcher bar and page shell.
 - Organizing `src/ui` so it doesn't become a kitchen sink (the user asked for this at issue 01 signoff). Propose a structure during grilling, for example `components/` for base components, `hooks/` for `use-poll` and similar, `identity/` for role and acting-as state, and feature folders such as `pm/` and `customer/` for view-specific pieces. `src/app` keeps only routes and layouts.
 
+### From issue 03
+- The Customer view shows raw status words (`received`, `extracting`, `delayed`, `done`). Give them customer-facing labels, and style the Needs attention strip, which uses inline amber styles for now.
+
 ## Acceptance criteria
 - Every existing view uses the shared components and tokens. No one-off styles are left.
 - Loading, empty and error states look intentional in every view.

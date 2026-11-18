@@ -8,6 +8,10 @@ const OAUTH_BETA = "oauth-2025-04-20";
 
 type Env = Record<string, string | undefined>;
 
+// pg-boss is the only retry layer, so one attempt is one model call (D-054). A hung call
+// times out as a retryable `timeout` instead of holding the job.
+const CALL = { maxRetries: 0, timeout: 60_000 } satisfies ClientOptions;
+
 /**
  * Which credential the Claude client uses, in order: `ANTHROPIC_API_KEY`, then an OAuth bearer
  * token in `ANTHROPIC_AUTH_TOKEN`, then the SDK's own lookup (an `ant auth login` profile,
@@ -15,10 +19,10 @@ type Env = Record<string, string | undefined>;
  */
 export function claudeClientOptions(env: Env): { source: CredentialSource; options: ClientOptions } {
   const apiKey = env.ANTHROPIC_API_KEY?.trim();
-  if (apiKey) return { source: "api_key", options: { apiKey } };
+  if (apiKey) return { source: "api_key", options: { apiKey, ...CALL } };
   const authToken = env.ANTHROPIC_AUTH_TOKEN?.trim();
-  if (authToken) return { source: "auth_token", options: { authToken, defaultHeaders: { "anthropic-beta": OAUTH_BETA } } };
-  return { source: "profile", options: {} };
+  if (authToken) return { source: "auth_token", options: { authToken, defaultHeaders: { "anthropic-beta": OAUTH_BETA }, ...CALL } };
+  return { source: "profile", options: { ...CALL } };
 }
 
 /** The Claude client for the worker, plus which kind of credential it uses (never the value). */

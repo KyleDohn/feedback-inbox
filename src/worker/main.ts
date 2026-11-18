@@ -3,22 +3,23 @@ import { databaseUrl } from "@/db/client";
 import { logInfo } from "@/log";
 import { createClaudeClient } from "@/pipeline/claude-client";
 import { createBgeEmbedder } from "@/pipeline/embedder";
+import { injectFault, parseFaultInject } from "@/pipeline/fault-inject";
 import { createHaikuExtractor } from "@/pipeline/haiku-extractor";
 import { passThroughMatcher } from "@/pipeline/pass-through";
 import { startWorker } from "./worker";
 
 const claude = createClaudeClient();
-const extractor = createHaikuExtractor(claude.client);
-const worker = await startWorker({
-  databaseUrl: databaseUrl(),
-  extractor,
-  embedder: createBgeEmbedder(),
-  matcher: passThroughMatcher,
-});
+const fault = parseFaultInject(process.env.FAULT_INJECT);
+const stages = injectFault(
+  { extractor: createHaikuExtractor(claude.client), embedder: createBgeEmbedder(), matcher: passThroughMatcher },
+  fault,
+);
+const worker = await startWorker({ databaseUrl: databaseUrl(), ...stages });
 logInfo("[worker] started", {
   database: new URL(databaseUrl()).pathname.slice(1),
   claudeCredential: claude.source,
-  extractor: extractor.modelId,
+  extractor: stages.extractor.modelId,
+  faultInject: fault ? `${fault.stage}:${fault.code}` : null,
 });
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
