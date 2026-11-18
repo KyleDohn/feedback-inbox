@@ -83,20 +83,20 @@ describe("ClaudeMatcher", () => {
     expect(decision).toMatchObject({ decision: "new", newTitle: "Export reports to Excel", reason: "Excel isn't CSV." });
   });
 
-  it("calls Sonnet with match.v2 at medium effort, adaptive thinking and the refusal fallback by default", async () => {
+  it("calls Haiku with match.v2 at medium effort and adaptive thinking by default, with no fallback", async () => {
     const claude = fakeClaude<MatchParams>(answer({ decision: "existing", suggestion_id: "S1", new_title: null, reason: "r" }));
 
     const matcher = createClaudeMatcher(claude.client);
     await matcher.match(REQUEST, [CSV]);
 
-    expect(matcher.modelId).toBe("claude-sonnet-5-5/match.v2");
+    expect(matcher.modelId).toBe("claude-haiku-5-5/match.v2");
     expect(claude.requests[0]).toMatchObject({
-      model: "claude-sonnet-5-5",
+      model: "claude-haiku-5-5",
       thinking: { type: "adaptive" },
       output_config: { effort: "medium", format: expect.anything() },
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
     });
+    expect(claude.requests[0]).not.toHaveProperty("fallbacks");
+    expect(claude.requests[0]).not.toHaveProperty("betas");
   });
 
   it("refuses a prompt version that doesn't exist", () => {
@@ -105,16 +105,19 @@ describe("ClaudeMatcher", () => {
     );
   });
 
-  it("takes the model and effort as options, and sends no fallback for a model without one", async () => {
+  it("takes the model and effort as options, and sends Sonnet with the refusal fallback", async () => {
     const claude = fakeClaude<MatchParams>(answer({ decision: "existing", suggestion_id: "S1", new_title: null, reason: "r" }));
 
-    const matcher = createClaudeMatcher(claude.client, { model: "claude-haiku-5-5", effort: "low" });
+    const matcher = createClaudeMatcher(claude.client, { model: "claude-sonnet-5-5", effort: "low" });
     await matcher.match(REQUEST, [CSV]);
 
-    expect(matcher.modelId).toBe("claude-haiku-5-5/match.v2");
-    expect(claude.requests[0]).toMatchObject({ model: "claude-haiku-5-5", output_config: { effort: "low" } });
-    expect(claude.requests[0]).not.toHaveProperty("fallbacks");
-    expect(claude.requests[0]).not.toHaveProperty("betas");
+    expect(matcher.modelId).toBe("claude-sonnet-5-5/match.v2");
+    expect(claude.requests[0]).toMatchObject({
+      model: "claude-sonnet-5-5",
+      output_config: { effort: "low" },
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+    });
   });
 
   it.each([

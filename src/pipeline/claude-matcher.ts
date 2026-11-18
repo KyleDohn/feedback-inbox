@@ -6,8 +6,10 @@ import { ModelAnswerError } from "./errors";
 import { getPrompt } from "./prompts";
 import type { Matcher, MatchRequest } from "./types";
 
-export const MATCH_MODEL = "claude-sonnet-5-5";
-// Matching is the judgment call quality depends on (D-008). The eval (issue 06) tunes this.
+// Haiku since the issue 06 eval: it tied Sonnet (F1 1.000 on match.v2, 3 runs each) at a 19th of
+// the cost and about half the latency. Sonnet stays available as an option.
+export const MATCH_MODEL = "claude-haiku-5-5";
+// Tuned by the eval through the options.
 const DEFAULT_EFFORT = "medium";
 // Thinking counts toward max_tokens, so leave headroom over the small JSON answer.
 const MAX_TOKENS = 16_000;
@@ -16,7 +18,7 @@ const SCHEMA_ATTEMPTS = 2;
 // On a safety decline, the API re-runs the request on a fallback model it picks by category.
 // Only models with a server-side fallback get it; Haiku has none.
 const FALLBACK_BETA = "server-side-fallback-2026-07-01";
-const MODELS_WITH_FALLBACK = new Set<string>([MATCH_MODEL]);
+const MODELS_WITH_FALLBACK = new Set<string>(["claude-sonnet-5-5"]);
 
 const MatchOutput = z.object({
   decision: z.enum(["existing", "new"]),
