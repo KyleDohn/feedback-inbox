@@ -2,6 +2,12 @@
 
 import { useEffect, useState } from "react";
 
+// fetch rejects with a TypeError when the server can't be reached.
+const UNREACHABLE = "Can't reach the server. Trying again every few seconds, so what's shown may be out of date.";
+
+function describe(err: unknown): string {
+  return err instanceof TypeError ? UNREACHABLE : (err as Error).message;
+}
 
 /** Calls `load` now and then every `intervalMs` (2s by default, D-024). */
 export function usePoll<T>(load: () => Promise<T>, deps: unknown[], intervalMs = 2000): State<T> {
@@ -13,7 +19,7 @@ export function usePoll<T>(load: () => Promise<T>, deps: unknown[], intervalMs =
         const data = await load();
         if (alive) setState({ data });
       } catch (err) {
-        if (alive) setState((s) => ({ ...s, error: (err as Error).message, forbidden: err instanceof ForbiddenError }));
+        if (alive) setState((s) => ({ ...s, error: describe(err), forbidden: err instanceof ForbiddenError }));
       }
     };
     tick();
