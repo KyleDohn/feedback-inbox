@@ -4,7 +4,7 @@ Read this first every session, and update it at the end. `/finish-issue` does th
 
 ## Next up
 
-Issue 06 is waiting for signoff. After that: **Issue 07: Design system and theme** (`docs/issues/07-design-system.md`). Start it with `/next-issue`.
+**Issue 07: Design system and theme** (`docs/issues/07-design-system.md`). Start it with `/next-issue`.
 
 ## Issue status
 
@@ -17,7 +17,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 | 03 | Failures, retries, Needs attention | done | `issue/03-failures-and-retries` |
 | 04 | Email ingestion | done | `issue/04-email-ingestion` |
 | 05 | Matching and ranking | done | `issue/05-matching` |
-| 06 | Eval harness and seed data | in-review | `issue/06-eval-and-seed` |
+| 06 | Eval harness and seed data | done | `issue/06-eval-and-seed` |
 | 07 | Design system and theme | todo | |
 | 08 | PM curation | todo | |
 | 09 | Demo readiness | todo | |
@@ -87,7 +87,7 @@ Next.js reads `.env`, but `pnpm worker`, `pnpm dogfood` and the `db:*` scripts d
 
 ## Last session
 
-**2026-11-18, issue 06: eval harness and seed data** (`in-review`, waiting for merge signoff).
+**2026-11-18, issue 06: eval harness and seed data** (merged to `main`).
 - Grilled Q1–Q20, recorded as D-089 to D-102. The PM reviewed and signed off the gold labels on an interactive artifact.
 - Built test-first: metrics, alignment, runner, snapshot and seed. 242 tests pass.
 - Eval findings:
