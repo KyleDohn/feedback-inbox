@@ -23,5 +23,60 @@ A coherent visual language before the heavy PM UI work: tokens, typography, a fe
 ## Open questions for grilling
 - Aesthetic direction (use the frontend-design skill) and component library choice.
 
+## Plan
+
+Agreed in grilling on 2026-11-18. The PM signed off the mockup (private canvas "Sorting office mockup", six boards: the PM list, a suggestion's detail and the customer view, each in light and dark).
+
+**Look: "sorting office".**
+- **Type.** The system's words (titles, counts, controls) are set in IBM Plex Sans with tabular numerals. Anything a customer wrote (quotes, previews, message bodies, the feedback box) is set in IBM Plex Serif.
+  Why: It shows at a glance which words are the customer's and which come from the model or the app.
+- **Colour.** Light: paper `#F4F6F7`, surface `#FFFFFF`, ink `#1C2833`, muted `#56636E`, postal-blue accent `#2A55C4`, amber for attention `#8A560A`, green for roadmap `#24684A`. Dark: paper `#11181F`, surface `#18212A`, ink `#E3E8EB`, accent `#8AACFF`, amber `#E8B25A`, green `#72C79E`.
+- **Layout.** Left-aligned, at most 960px wide, rows rather than cards, hairline dividers, a 4px radius.
+- **People bar.** The PM list shows a thin bar before each people count, scaled to the list's largest people count under every sort.
+  Why: The ranking reads before the numbers do.
+
+**Stack.**
+- Tailwind v4 (`tailwindcss`, `@tailwindcss/postcss`). The tokens are CSS variables in `src/app/globals.css`, exposed through `@theme`. Components are hand-rolled, with no shadcn or Radix.
+  Why: It's conventional and enough for about 8 components. The PM would pick shadcn or a fuller library for a bigger product.
+- Fonts come from `next/font/google`: Plex Sans 400/600, and Plex Serif 400 plus italic. They're self-hosted at build time, so browsers never call Google.
+
+**Theme.**
+- The theme follows the system setting, and a header toggle (System, Light, Dark) can override it. The choice is stored in localStorage and applied as `data-theme` on `<html>` by a small inline script in `<head>`, before the page paints.
+  Why: There's no flash of the wrong theme, and both themes are easy to dogfood.
+
+**`src/ui` layout. `src/app` keeps only routes and layouts, and its pages are thin wrappers.**
+- `components/`: button, badge, table, drawer, toast, states (empty, loading, error), field, page shell.
+- `hooks/`: `use-poll`.
+- `identity/`: identity and the role switcher.
+- `theme/`: the toggle and the no-flash script.
+- `pm/`: Needs attention, the suggestion list, the suggestion view and the no-request list.
+- `customer/`: the feedback form, Send as email, My submissions and the status labels.
+
+**No one-off styles.**
+- ESLint's `react/forbid-dom-props` bans `style`.
+- Raw hex and px values appear only in the token file.
+- Feature code may use Tailwind layout and spacing utilities. Colour, type and borders come only from components or token-named utilities.
+Why: Lint keeps the acceptance criterion true after this issue.
+
+**Customer status labels.** These are mapped in the UI, and the API is unchanged.
+
+| API status | Customer sees |
+|---|---|
+| `received` | Received |
+| `extracting`, `matching` | Being read |
+| `done`, `no_request` | Read by the team |
+| `delayed` | Taking longer than usual |
+
+Why: A customer never learns that their message "had no request".
+
+**Components without a current user.**
+- The toast replaces the inline notices "feedback sent", "email received" and "retry failed".
+- The drawer is built on a native `<dialog>` with a light smoke test. Issue 08 is its first real user.
+
+**Customer page.** The form sits beside My submissions. "Send as email instead" swaps the form for the `.eml` panel in the same spot. Behaviour and the API are unchanged.
+
+**Suggestion detail.** Each request leads with the quote in serif italic, then the sender, org and channel. The match reason is folded under "Why it's here".
+Why: The quote is what the PM reads first, and the reason is there when they question whether a request belongs.
+
 ## Outcome
 _Filled in by /finish-issue._

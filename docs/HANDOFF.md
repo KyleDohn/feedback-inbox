@@ -18,7 +18,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 | 04 | Email ingestion | done | `issue/04-email-ingestion` |
 | 05 | Matching and ranking | done | `issue/05-matching` |
 | 06 | Eval harness and seed data | done | `issue/06-eval-and-seed` |
-| 07 | Design system and theme | todo | |
+| 07 | Design system and theme | in-progress | `issue/07-design-system` |
 | 08 | PM curation | todo | |
 | 09 | Demo readiness | todo | |
 | 10 | *Stretch:* Sales/support view | todo | |
