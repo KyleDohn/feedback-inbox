@@ -129,6 +129,23 @@ describe("runExtract with the Haiku extractor", () => {
     expect(await matchJobs()).toHaveLength(1);
   });
 
+  it("leaves a message alone once it's past extraction, so placed requests and their suggestions survive a re-run", async () => {
+    const messageId = await received();
+    const claude = fakeClaude({ parsed_output: TWO_ASKS });
+    const d = await deps({ extractor: createHaikuExtractor(claude.client) });
+    await runExtract(d, messageId);
+    await runMatch(d, messageId);
+    const placed = await listRequestsForMessage(getDb(), messageId);
+
+    const outcome = await runExtract(d, messageId);
+
+    expect(outcome.status).toBe("skipped");
+    expect(claude.requests).toHaveLength(1);
+    expect(await listRequestsForMessage(getDb(), messageId)).toEqual(placed);
+    expect(await listSuggestions(getDb())).toHaveLength(2);
+    expect((await getMessageWithSender(getDb(), messageId))?.status).toBe("done");
+  });
+
   it("writes nothing and doesn't move on when embedding fails", async () => {
     const messageId = await received();
     const claude = fakeClaude({ parsed_output: TWO_ASKS });

@@ -1,6 +1,6 @@
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
-import { messages, requests, suggestions } from "@/db/schema";
+import { messages, requests, suggestions, type MessageStatus } from "@/db/schema";
 import { QUEUES } from "@/queue/boss";
 import type { JobQueue } from "@/queue/job-queue";
 import { cleanText } from "./clean";
@@ -8,9 +8,12 @@ import type { Embedder, Extractor, Matcher, TokenUsage } from "./types";
 
 export type StageDeps = { db: Db; queue: JobQueue; extractor: Extractor; embedder: Embedder; matcher: Matcher };
 
+/** Statuses in which a message still needs extraction. `failed` is here for issue 03's Retry. */
+const EXTRACTABLE: MessageStatus[] = ["received", "extracting", "failed"];
+
 /** What the extract stage did, for the worker's log line. IDs and counts only, never text. */
 export type ExtractOutcome = {
-  status: "matching" | "no_request" | "missing";
+  status: "matching" | "no_request" | "skipped" | "missing";
   requestCount: number;
   usage: TokenUsage | null;
 };
@@ -18,18 +21,24 @@ export type ExtractOutcome = {
 /**
  * Extract stage: cleans and masks the message, extracts its requests, embeds them, then
  * replaces any requests from an earlier run in one transaction. Messages with requests move
- * on to matching. Messages without any end as `no_request`. Safe to repeat.
+ * on to matching. Messages without any end as `no_request`. Safe to repeat: a message already
+ * past extraction is left as it is.
  */
 export async function runExtract(
   { db, queue, extractor, embedder }: StageDeps,
   messageId: string,
 ): Promise<ExtractOutcome> {
+  // Only messages still waiting for extraction are (re)extracted. Past that point the message's
+  // requests may already sit in suggestions, and replacing them would orphan those buckets.
   const [msg] = await db
     .update(messages)
     .set({ status: "extracting", attempts: sql`${messages.attempts} + 1`, updatedAt: new Date() })
-    .where(eq(messages.id, messageId))
+    .where(and(eq(messages.id, messageId), inArray(messages.status, EXTRACTABLE)))
     .returning({ rawBody: messages.rawBody });
-  if (!msg) return { status: "missing", requestCount: 0, usage: null };
+  if (!msg) {
+    const [exists] = await db.select({ id: messages.id }).from(messages).where(eq(messages.id, messageId));
+    return { status: exists ? "skipped" : "missing", requestCount: 0, usage: null };
+  }
 
   const cleanBody = cleanText(msg.rawBody);
   const found = await extractor.extract(cleanBody);
