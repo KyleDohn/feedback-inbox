@@ -62,7 +62,7 @@ export async function runExtract(
     }
     await tx
       .update(messages)
-      .set({ cleanBody, status, noRequestReason: found.noRequestReason, updatedAt: new Date() })
+      .set({ cleanBody, status, noRequestReason: found.noRequestReason, errorCode: null, updatedAt: new Date() })
       .where(eq(messages.id, messageId));
     if (status === "matching") await queue.enqueue(tx, QUEUES.match, { messageId });
   });
@@ -105,5 +105,5 @@ export async function runMatch({ db, matcher }: StageDeps, messageId: string): P
     });
   }
 
-  await db.update(messages).set({ status: "done", updatedAt: new Date() }).where(eq(messages.id, messageId));
+  await db.update(messages).set({ status: "done", errorCode: null, updatedAt: new Date() }).where(eq(messages.id, messageId));
 }

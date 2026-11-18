@@ -215,6 +215,18 @@ describe("runMatch", () => {
     expect(await listSuggestions(getDb())).toHaveLength(1);
   });
 
+  it("clears the error code from an earlier failed attempt once the stages succeed", async () => {
+    const messageId = await received();
+    await getDb().update(messages).set({ errorCode: "model_unavailable" }).where(eq(messages.id, messageId));
+    await runExtract(await deps(), messageId);
+    expect((await getMessageWithSender(getDb(), messageId))?.errorCode).toBeNull();
+
+    await getDb().update(messages).set({ errorCode: "rate_limited" }).where(eq(messages.id, messageId));
+    await runMatch(await deps(), messageId);
+
+    expect(await getMessageWithSender(getDb(), messageId)).toMatchObject({ status: "done", errorCode: null });
+  });
+
   it("counts each stage run in the message's attempts", async () => {
     const messageId = await received();
 

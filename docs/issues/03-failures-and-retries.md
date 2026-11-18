@@ -71,5 +71,21 @@ Agreed in grilling on 2026-11-17. Keep it demo-sized: one handler-side classific
 - `src/app/pm/page.tsx`: Needs attention strip.
 - `scripts/dogfood.ts`: `--no-worker`.
 
+## Dogfood
+
+Web runs via `pnpm dogfood --no-worker`. The worker runs separately against `inbox_dogfood` so it can be killed and restarted, or given a fault.
+
+- [ ] **Happy:** with no fault, a customer submission reaches `done`, and the Needs attention strip stays hidden.
+- [ ] **Failure (retryable):** `FAULT_INJECT=extract` (`model_unavailable`). A submission takes 3 attempts, then the strip shows it with the "down or overloaded" text, 3 attempts and `model_unavailable`. The customer sees `delayed`.
+- [ ] **Happy (retry):** restart the worker without the fault and click Retry. The button shows "Retrying…", the row leaves the strip, and the message reaches `done`.
+- [ ] **Failure (non-retryable):** `FAULT_INJECT=extract:auth` fails after 1 attempt with the credentials text.
+- [ ] **Failure (match stage):** `FAULT_INJECT=match`. The message fails in matching. With the fault cleared, Retry goes back to matching, keeps the requests and reaches `done` without a second extraction.
+- [ ] **Failure (embed):** `FAULT_INJECT=embed:internal` retries 3 times, then fails as `internal`.
+- [ ] **Bad input:** `FAULT_INJECT=bogus` stops the worker at startup with a clear message.
+- [ ] **Bad input (double click):** two quick Retry clicks enqueue one job, with one row update and no error.
+- [ ] **Bad input (wrong role):** the strip and its API refuse Sales and Customer (403). Retry as Customer answers 403.
+- [ ] **Failure (kill):** `kill -9` the worker during extraction (with a slow fault-free run), then restart it. The message completes with one set of requests and one suggestion.
+- [ ] **Failure (web API down):** the strip's load error shows on `/pm` without breaking the suggestions table.
+
 ## Outcome
 _Filled in by /finish-issue._
