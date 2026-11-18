@@ -1,0 +1,14 @@
+From: "Mei Lin" <mei.lin@tessellate.example>
+To: feedback@routewise.example
+Subject: Importing old shipments
+Message-ID: <e29-import-question@eval.routewise.example>
+Date: Wed, 28 Oct 2026 15:00:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi,
+
+What format does the shipment import expect for dates? Our file uses DD/MM/YYYY and the import rejects every row.
+
+Thank you,
+Mei Lin

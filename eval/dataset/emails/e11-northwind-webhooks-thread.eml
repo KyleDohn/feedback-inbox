@@ -1,0 +1,24 @@
+From: "Ana Souza" <ana.souza@northwind.example>
+To: feedback@routewise.example
+Subject: Re: API rate limits
+Message-ID: <e11-northwind-webhooks-thread@eval.routewise.example>
+In-Reply-To: <e11-northwind-webhooks-thread-parent@eval.routewise.example>
+Date: Sun, 08 Nov 2026 15:00:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+That makes sense about the rate limits, thanks for explaining. The real fix for us would be push instead of pull: if you sent an HTTP callback to our TMS each time a shipment status changed, we wouldn't need to poll at all.
+
+Best regards,
+Ana Souza
+Integration Engineer
+Northwind Freight
++1 (503) 555-0199
+
+On Sat, Nov 7, 2026, 3:00 PM Routewise Support <support@routewise.example> wrote:
+> Hi Ana,
+>
+> The API allows 60 requests per minute per key. Polling more often than that will return 429s.
+>
+> Best,
+> Routewise Support

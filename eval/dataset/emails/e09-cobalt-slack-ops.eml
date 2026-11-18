@@ -1,0 +1,12 @@
+From: "Luis Fernandez" <luis@cobalt-couriers.example>
+To: feedback@routewise.example
+Subject: Slack?
+Message-ID: <e09-cobalt-slack-ops@eval.routewise.example>
+Date: Tue, 27 Oct 2026 15:00:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Quick one: can Routewise ping our #ops channel in Slack whenever a delivery is running late? We live in Slack and miss the in-app warnings.
+
+Thanks,
+Luis

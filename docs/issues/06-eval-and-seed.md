@@ -33,5 +33,117 @@ A repeatable measurement of how good the pipeline is, and a seeded demo database
   - `findCandidates` (`src/pipeline/candidates.ts`) can drive `--stage match` directly.
   - If `match.v1` is changed after the first eval run, the change goes in `match.v2`.
 
+## Plan
+
+Agreed in grilling on 2026-11-18 (Q1–Q16).
+
+### Order of work
+1. Draft the dataset. Publish the review page. The PM reviews and signs off, and the edits are applied to `gold.json`. **No scoring runs before sign-off.**
+2. In parallel, build the harness, metrics, snapshot and seed test-first against fakes.
+3. After sign-off:
+   - one full run (`--stage all --runs 3`)
+   - the matcher comparison (`--stage match --runs 3`, Sonnet vs. Haiku)
+   - `snapshot:export`, then `pnpm seed`
+
+### Dataset (`eval/dataset/`)
+- **Files:**
+  - `emails/*.eml`
+  - `forms.json`
+  - `gold.json`, which holds:
+    - the clusters: id, title, and a note on what's in or out
+    - each message's gold requests `{cluster, title, summary, quote}`, its `daysAgo`, and for emails its `signature` strings
+
+  Reason: `--stage match` needs complete gold requests, and the signature check needs the strings.
+- **Composition:** 50 messages (30 email, 20 form).
+  - 20 non-requests: thank-yous, invoices, how-to questions, bug reports (one worded like a feature request), scheduling, out-of-office.
+  - About 42 gold requests in about 10 clusters, plus 3 one-off requests.
+- **Traps:**
+  - 5 emails with several asks
+  - paraphrase sets
+  - near misses that must stay apart: CSV vs. PDF export, SSO vs. SCIM, Slack alerts vs. email digest
+  - 6 long threads with signatures, 4 of them bare-name signatures
+  - several people at one org, and free-mail senders
+  - one prompt-injection message
+- **Domains:** all use the reserved `.example` TLD. Reason: nothing in the set can resolve to a real company.
+
+### Gold review (Q4, Q15, Q16)
+- **The page:** a private claude.ai artifact with three tabs:
+  - **Messages:** edit requests, change their cluster, add or delete, mark "no request", leave a note, tick "looks right".
+  - **Groups:** rename, merge, split.
+  - **Progress:** a reviewed count and a **Sign off** button.
+- **Saving:** edits are stored in the artifact's shared database. I read them back with `ArtifactData`, apply them to `gold.json`, and show the diff.
+
+Reason: the PM wanted an interactive review over hand-editing JSON. The data is synthetic, so a private page is fine.
+
+### Harness (`pnpm eval`, Q3)
+- **How it runs:** in-process, with no pg-boss worker. For each run:
+  1. Reset `inbox_eval`.
+  2. Ingest each message with `ingestEmail` and `ingestForm`, then set `received_at` from `daysAgo`.
+  3. Run `runExtract`, 4 at a time, with a queue that does nothing.
+  4. Run `runMatch` one message at a time, in shuffled order.
+
+  Reason: it's the same stage code the worker runs, and it's deterministic to drive.
+- **Latency:** timing wrappers around the Extractor and Matcher give p50/p95.
+- **`--stage match`:** inserts the gold requests, embedded and marked `model_id = 'gold'`, then runs `runMatch`.
+- **Options:**
+  - `--stage extract|match|all`
+  - `--extract-model`, `--match-model`
+  - `--effort` (the matcher's; extraction keeps `low` unless `--extract-effort` is given)
+  - `--prompt extract.v1,match.v1`, backed by a prompt registry
+  - `--runs N`
+  - `--max-cost` (default $5)
+
+  The extractor gains `{model, effort, prompt}` options, as the matcher already has. Reason: the issue requires the options, and this keeps the worker's defaults unchanged.
+- **Cost guard (Q2):** the run keeps a running total from a price table. If a run crosses the ceiling, it stops, writes partial results marked `aborted: budget`, and exits non-zero. Runs under $5 go ahead without asking.
+
+### Metrics (`src/eval/`, unit-tested by hand)
+- **Alignment (Q1):** within each message, one-to-one, greedy by bge cosine similarity of `title + summary`, cut-off **0.80**.
+  - Every pair and its score is saved, and pairs scoring 0.75–0.85 are flagged.
+  - The cut-off can be adjusted once after the first run, with the change recorded.
+
+  Reason: messages hold 1–3 requests, so the cut-off is low-stakes, and the flags make it checkable.
+- **Extraction:** missed-request rate, false-request rate and count accuracy, as in the PRD.
+- **Matching:** pairwise precision, recall and F1 over gold requests.
+  - Under `--stage all`, they're computed over aligned requests only (Q8).
+  - The headline comes from `--stage match`.
+- **Stability (Q7):**
+  - every metric as mean, min and max
+  - match agreement: the share of gold pairs with the same verdict in every run
+  - extraction agreement: the share of messages with the same request count in every run
+- **Signature leaks (Q10):** emails whose `clean_body` still holds a signature string, and requests that contain one. If there are leaks, the sign-off heuristic in `clean-email.ts` is extended test-first in this issue.
+- **Quote fidelity (Q11):** the share of quotes not found in `clean_body` after normalizing whitespace and case. Reported, with no target.
+- **Threshold evidence (Q9):** `Candidate` gains `distance`. Each matcher call records the top similarity, the decision and whether it was right. D-076 is decided from that distribution after the comparison.
+
+### Results (Q6)
+- **File:** `eval/results/<timestamp>.json` holds the config, prompt hashes, metrics, tokens, cost, p50/p95 latency and per-item detail (model output included).
+- **Terminal:** metrics, cost and the ids of messages with misses.
+- **Compare:** `pnpm eval:compare a b` diffs the metrics of two runs.
+
+Reason: model text in results is allowed only because the eval data is synthetic. The app's logging rule is unchanged.
+
+### Matcher comparison (Q14)
+`--stage match --runs 3` on Sonnet and on Haiku, both at effort `medium`. Matching switches to Haiku only if its mean F1 is within 0.02 of Sonnet's and its match agreement is no worse. Reason: Haiku costs about 20× less, and quality has to hold.
+
+### Snapshot and seed (Q12, Q13)
+- **`pnpm snapshot:export`:** writes `inbox_eval` → `seed/snapshot.json`.
+  - Tables: `organizations`, `people`, `messages`, `requests` and `suggestions`, with ids and embeddings kept.
+  - Timestamps are stored relative to export time.
+  - It refuses if any request has `model_id = 'gold'`, so only a real `--stage all` run becomes the seed.
+- **`pnpm seed`:** resets `inbox`, loads the snapshot in foreign-key order and shifts the timestamps to now, so the demo never looks stale. It makes no API calls.
+- **Identical-dashboard check:** a round-trip test on `inbox_test` (export, truncate, load) compares `listSuggestions` and `listNoRequestMessages`.
+
+### Files
+- **New:**
+  - `src/eval/` (dataset loader, alignment, metrics, cost, runner, results, compare)
+  - `src/seed/snapshot.ts`
+  - `scripts/eval.ts`, `scripts/eval-compare.ts`, `scripts/snapshot-export.ts`, `scripts/seed.ts`
+  - `src/pipeline/prompts/index.ts`
+  - `eval/dataset/`, `eval/results/`, `seed/snapshot.json`
+- **Changed:**
+  - `src/pipeline/haiku-extractor.ts` (options)
+  - `src/pipeline/candidates.ts` (`distance`)
+  - `package.json` (scripts)
+  - possibly `src/pipeline/clean-email.ts` (signatures)
+
 ## Outcome
 _Filled in by /finish-issue._

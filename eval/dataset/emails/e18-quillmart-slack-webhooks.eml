@@ -1,0 +1,19 @@
+From: "Jordan Ames" <jordan.ames@quillmart.example>
+To: feedback@routewise.example
+Subject: Notifications + integrations
+Message-ID: <e18-quillmart-slack-webhooks@eval.routewise.example>
+Date: Sat, 07 Nov 2026 15:00:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi Routewise,
+
+Two asks from the Quillmart ops team:
+
+Our dispatchers would like exceptions posted into a Slack channel as they happen.
+
+Our developers would like webhooks so our order system gets told when a shipment is delivered.
+
+Best,
+Jordan Ames
+Quillmart

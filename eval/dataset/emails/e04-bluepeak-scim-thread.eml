@@ -1,0 +1,22 @@
+From: "Tom Becker" <tom.becker@bluepeak.example>
+To: feedback@routewise.example
+Subject: Re: Offboarding question
+Message-ID: <e04-bluepeak-scim-thread@eval.routewise.example>
+In-Reply-To: <e04-bluepeak-scim-thread-parent@eval.routewise.example>
+Date: Tue, 10 Nov 2026 15:00:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Thanks for the quick answer. Manually removing people works but it's going to bite us. When someone leaves and we disable them in Azure AD, they should lose their Routewise account automatically too. Can you support automatic provisioning and deprovisioning from Azure AD?
+
+Tom Becker
+IT Systems Lead
+Bluepeak Retail
+45 Commerce Park, Columbus OH
+
+On Mon, Nov 9, 2026, 3:00 PM Routewise Support <support@routewise.example> wrote:
+> Hi Tom,
+>
+> Today an admin removes users under Settings > Team. Let me know if anything else comes up.
+>
+> Routewise Support

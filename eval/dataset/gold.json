@@ -1,0 +1,876 @@
+{
+  "version": 1,
+  "signedOff": null,
+  "clusters": {
+    "C01": {
+      "title": "Export reports to CSV",
+      "note": "CSV, Excel or spreadsheet download of report tables. Not PDF."
+    },
+    "C02": {
+      "title": "Export reports to PDF",
+      "note": "A formatted PDF of a report to share or print. Not CSV/Excel."
+    },
+    "C03": {
+      "title": "Single sign-on login",
+      "note": "Logging in through the customer's identity provider (Okta, Google Workspace, Azure AD SAML). Not user provisioning."
+    },
+    "C04": {
+      "title": "Automatic user provisioning (SCIM)",
+      "note": "Creating and removing users automatically from the identity provider. Not the login itself."
+    },
+    "C05": {
+      "title": "Slack alerts for shipment exceptions",
+      "note": "Real-time messages in Slack when a shipment is delayed or has an exception. Not email digests, not webhooks."
+    },
+    "C06": {
+      "title": "Weekly email summary digest",
+      "note": "A scheduled summary email. Not real-time alerts."
+    },
+    "C07": {
+      "title": "Dark mode",
+      "note": "A dark color theme for the web app."
+    },
+    "C08": {
+      "title": "Webhooks for shipment status changes",
+      "note": "HTTP callbacks to the customer's own systems when a status changes. Not Slack."
+    },
+    "C09": {
+      "title": "Bulk edit shipments",
+      "note": "Changing many shipments at once (status, carrier, dates)."
+    },
+    "C10": {
+      "title": "Custom fields on orders",
+      "note": "Customer-defined extra fields on orders or shipments."
+    },
+    "X01": {
+      "title": "Audit log of user actions",
+      "note": "One-off."
+    },
+    "X02": {
+      "title": "Show prices in multiple currencies",
+      "note": "One-off. A display feature, not a billing question."
+    },
+    "X03": {
+      "title": "Keyboard shortcuts",
+      "note": "One-off."
+    }
+  },
+  "messages": {
+    "e01-northwind-three-asks": {
+      "source": "email",
+      "daysAgo": 3,
+      "traps": [
+        "multi-ask",
+        "long-thread",
+        "bare-signature"
+      ],
+      "requests": [
+        {
+          "cluster": "C01",
+          "title": "Export reports to CSV",
+          "summary": "Wants a CSV export on the reports page so on-time numbers don't have to be retyped into a spreadsheet weekly.",
+          "quote": "Could you add a CSV export on the reports page?"
+        },
+        {
+          "cluster": "C03",
+          "title": "Add single sign-on with Okta",
+          "summary": "Wants single sign-on through Okta so staff don't manage another password.",
+          "quote": "need single sign-on so people stop juggling another password"
+        },
+        {
+          "cluster": "C05",
+          "title": "Send Slack alerts for shipment exceptions",
+          "summary": "Wants a Slack message to the dispatch channel as soon as a shipment goes into exception.",
+          "quote": "A Slack message to our dispatch channel the moment that happens would help a lot."
+        }
+      ],
+      "signature": [
+        "Dana Whitfield",
+        "Head of Operations | Northwind Freight",
+        "200 Dock Street, Portland OR 97201"
+      ]
+    },
+    "e02-northwind-spreadsheet": {
+      "source": "email",
+      "daysAgo": 12,
+      "traps": [
+        "paraphrase"
+      ],
+      "requests": [
+        {
+          "cluster": "C01",
+          "title": "Download reports as a spreadsheet",
+          "summary": "Wants to download the carrier performance report as a spreadsheet so finance can analyze it; copy-paste breaks the columns.",
+          "quote": "let us download the carrier performance report as a spreadsheet"
+        }
+      ],
+      "signature": [
+        "Marcus Lee",
+        "Northwind Freight"
+      ]
+    },
+    "e03-bluepeak-pdf-and-dark": {
+      "source": "email",
+      "daysAgo": 20,
+      "traps": [
+        "multi-ask",
+        "near-miss:C01/C02"
+      ],
+      "requests": [
+        {
+          "cluster": "C02",
+          "title": "Export reports to PDF",
+          "summary": "Wants to export the delivery performance report as a formatted PDF for the monthly board pack instead of screenshots.",
+          "quote": "export it as a nicely formatted PDF we can drop straight into the deck"
+        },
+        {
+          "cluster": "C07",
+          "title": "Add a dark theme",
+          "summary": "Wants a dark theme because night-shift planners find the white screens harsh.",
+          "quote": "Is a dark theme on the roadmap?"
+        }
+      ],
+      "signature": [
+        "Priya Natarajan",
+        "Director of Supply Chain, Bluepeak Retail"
+      ]
+    },
+    "e04-bluepeak-scim-thread": {
+      "source": "email",
+      "daysAgo": 8,
+      "traps": [
+        "long-thread",
+        "bare-signature",
+        "near-miss:C03/C04"
+      ],
+      "requests": [
+        {
+          "cluster": "C04",
+          "title": "Provision and deprovision users from Azure AD",
+          "summary": "Wants users created and removed automatically from Azure AD so departed staff lose access without manual cleanup.",
+          "quote": "Can you support automatic provisioning and deprovisioning from Azure AD?"
+        }
+      ],
+      "signature": [
+        "Tom Becker",
+        "IT Systems Lead",
+        "Bluepeak Retail",
+        "45 Commerce Park, Columbus OH"
+      ]
+    },
+    "e05-harborpine-webhooks-bulk": {
+      "source": "email",
+      "daysAgo": 15,
+      "traps": [
+        "multi-ask"
+      ],
+      "requests": [
+        {
+          "cluster": "C08",
+          "title": "Send webhooks on shipment status changes",
+          "summary": "Wants Routewise to call a customer webhook when a shipment's status changes, replacing API polling.",
+          "quote": "Could Routewise call a webhook on our side whenever a shipment changes status?"
+        },
+        {
+          "cluster": "C09",
+          "title": "Bulk edit shipments",
+          "summary": "Wants to select many shipments and change fields like the date at once, instead of editing each one.",
+          "quote": "Being able to select many shipments and change the date in one go would save my team an hour a day."
+        }
+      ],
+      "signature": [
+        "Elena Rossi",
+        "Harbor & Pine Co."
+      ]
+    },
+    "e06-tessellate-google-sso": {
+      "source": "email",
+      "daysAgo": 25,
+      "traps": [
+        "paraphrase"
+      ],
+      "requests": [
+        {
+          "cluster": "C03",
+          "title": "Sign in with Google Workspace SAML",
+          "summary": "Wants staff to sign in using Google Workspace accounts over SAML, because a security review flagged standalone passwords.",
+          "quote": "letting our team sign in to Routewise with their Google Workspace accounts over SAML"
+        }
+      ],
+      "signature": []
+    },
+    "e07-quillmart-digest-shortcuts": {
+      "source": "email",
+      "daysAgo": 6,
+      "traps": [
+        "multi-ask",
+        "long-thread",
+        "bare-signature",
+        "near-miss:C05/C06"
+      ],
+      "requests": [
+        {
+          "cluster": "C06",
+          "title": "Send a weekly summary email",
+          "summary": "Wants a Monday summary email with last week's on-time rate and exceptions for managers who don't log in daily.",
+          "quote": "a summary email every Monday morning with last week's on-time rate and exceptions would keep them in the loop"
+        },
+        {
+          "cluster": "X03",
+          "title": "Add keyboard shortcuts for the shipment list",
+          "summary": "Wants keyboard shortcuts to move between shipments in the list to speed up triage.",
+          "quote": "keyboard shortcuts for moving between shipments in the list would make triage much faster"
+        }
+      ],
+      "signature": [
+        "Hannah Cho",
+        "Operations Manager",
+        "Quillmart",
+        "quillmart.example"
+      ]
+    },
+    "e08-oakridge-three-asks": {
+      "source": "email",
+      "daysAgo": 18,
+      "traps": [
+        "multi-ask"
+      ],
+      "requests": [
+        {
+          "cluster": "C10",
+          "title": "Add custom fields to orders",
+          "summary": "Wants to add their own fields to orders, such as lot number and temperature range.",
+          "quote": "Please let us add our own fields to orders."
+        },
+        {
+          "cluster": "X01",
+          "title": "Add an audit log of user actions",
+          "summary": "Wants an audit log showing who changed what in the account, for compliance.",
+          "quote": "An audit log of who did what in the account is essential for us."
+        },
+        {
+          "cluster": "C01",
+          "title": "Export shipment history to CSV",
+          "summary": "Wants to export shipment history to CSV for a quarterly audit.",
+          "quote": "Exporting the shipment history to CSV for our quarterly audit."
+        }
+      ],
+      "signature": [
+        "Raj Patel",
+        "Oakridge Medical Supply"
+      ]
+    },
+    "e09-cobalt-slack-ops": {
+      "source": "email",
+      "daysAgo": 22,
+      "traps": [
+        "paraphrase"
+      ],
+      "requests": [
+        {
+          "cluster": "C05",
+          "title": "Post late-delivery alerts to Slack",
+          "summary": "Wants a Slack message in the ops channel whenever a delivery is running late, since in-app warnings get missed.",
+          "quote": "can Routewise ping our #ops channel in Slack whenever a delivery is running late?"
+        }
+      ],
+      "signature": [
+        "Luis"
+      ]
+    },
+    "e10-gmail-dark-mode": {
+      "source": "email",
+      "daysAgo": 2,
+      "traps": [
+        "free-mail"
+      ],
+      "requests": [
+        {
+          "cluster": "C07",
+          "title": "Add dark mode",
+          "summary": "An independent broker who works evenings wants a dark mode for eye comfort.",
+          "quote": "Please add a dark mode, my eyes would thank you."
+        }
+      ],
+      "signature": [
+        "Olivia"
+      ]
+    },
+    "e11-northwind-webhooks-thread": {
+      "source": "email",
+      "daysAgo": 10,
+      "traps": [
+        "long-thread",
+        "paraphrase",
+        "same-org"
+      ],
+      "requests": [
+        {
+          "cluster": "C08",
+          "title": "Send status-change callbacks to customer systems",
+          "summary": "Wants an HTTP callback to their TMS whenever a shipment status changes, so they can stop polling.",
+          "quote": "if you sent an HTTP callback to our TMS each time a shipment status changed, we wouldn't need to poll at all"
+        }
+      ],
+      "signature": [
+        "Ana Souza",
+        "Integration Engineer",
+        "Northwind Freight"
+      ]
+    },
+    "e12-bluepeak-pdf-followup": {
+      "source": "email",
+      "daysAgo": 4,
+      "traps": [
+        "repeat-person"
+      ],
+      "requests": [
+        {
+          "cluster": "C02",
+          "title": "Export reports as printable PDF",
+          "summary": "Repeats the earlier request for a printable PDF version of reports for board meetings.",
+          "quote": "A printable PDF version of the reports would really help."
+        }
+      ],
+      "signature": [
+        "Priya"
+      ]
+    },
+    "e13-harborpine-sso-and-scim": {
+      "source": "email",
+      "daysAgo": 14,
+      "traps": [
+        "multi-ask",
+        "long-thread",
+        "bare-signature",
+        "near-miss:C03/C04"
+      ],
+      "requests": [
+        {
+          "cluster": "C03",
+          "title": "Log in through Okta SAML",
+          "summary": "Requires staff to log in through their Okta tenant via SAML with no separate passwords.",
+          "quote": "Staff must log in through our Okta tenant (SAML), no separate Routewise passwords."
+        },
+        {
+          "cluster": "C04",
+          "title": "Provision users from Okta via SCIM",
+          "summary": "Requires accounts to be created and removed automatically from Okta via SCIM for one-step offboarding.",
+          "quote": "Accounts need to be created and removed automatically from Okta via SCIM, so offboarding is one step."
+        }
+      ],
+      "signature": [
+        "Chris Novak",
+        "Security & Compliance",
+        "Harbor & Pine Co.",
+        "12 Pier Road, Savannah GA"
+      ]
+    },
+    "e14-tessellate-bulk-status": {
+      "source": "email",
+      "daysAgo": 27,
+      "traps": [
+        "paraphrase"
+      ],
+      "requests": [
+        {
+          "cluster": "C09",
+          "title": "Update status for many shipments at once",
+          "summary": "Wants to change the status of many shipments in one action, e.g. when a port closes.",
+          "quote": "Could you add a way to update the status of many shipments at once?"
+        }
+      ],
+      "signature": [
+        "Mei Lin",
+        "Tessellate Labs"
+      ]
+    },
+    "e15-oakridge-currency-fields": {
+      "source": "email",
+      "daysAgo": 9,
+      "traps": [
+        "multi-ask",
+        "same-org"
+      ],
+      "requests": [
+        {
+          "cluster": "X02",
+          "title": "Show costs in multiple currencies",
+          "summary": "Wants the cost dashboard to show costs in CAD or the shipment's billing currency, not only USD.",
+          "quote": "Could the dashboard show costs in CAD as well, or in whichever currency the shipment was billed in?"
+        },
+        {
+          "cluster": "C10",
+          "title": "Define custom order fields",
+          "summary": "Wants to define their own order fields, such as a customs broker field for cross-border shipments.",
+          "quote": "A way to define our own order fields would cover it."
+        }
+      ],
+      "signature": [
+        "Grace Kim",
+        "Oakridge Medical Supply"
+      ]
+    },
+    "e16-cobalt-monday-email": {
+      "source": "email",
+      "daysAgo": 1,
+      "traps": [
+        "paraphrase",
+        "near-miss:C05/C06"
+      ],
+      "requests": [
+        {
+          "cluster": "C06",
+          "title": "Send a weekly recap email",
+          "summary": "Wants a once-a-week digest email with headline numbers, explicitly not real-time alerts.",
+          "quote": "Could Routewise send me a recap email once a week with the headline numbers?"
+        }
+      ],
+      "signature": [
+        "Ivan Petrov",
+        "General Manager, Cobalt Couriers"
+      ]
+    },
+    "e17-outlook-excel": {
+      "source": "email",
+      "daysAgo": 5,
+      "traps": [
+        "free-mail",
+        "paraphrase"
+      ],
+      "requests": [
+        {
+          "cluster": "C01",
+          "title": "Export deliveries report to Excel",
+          "summary": "Wants to export the deliveries report to Excel for bookkeeping.",
+          "quote": "An export to Excel from the deliveries report would save me a lot of typing."
+        }
+      ],
+      "signature": [
+        "Noah"
+      ]
+    },
+    "e18-quillmart-slack-webhooks": {
+      "source": "email",
+      "daysAgo": 11,
+      "traps": [
+        "multi-ask",
+        "near-miss:C05/C08",
+        "same-org"
+      ],
+      "requests": [
+        {
+          "cluster": "C05",
+          "title": "Post shipment exceptions to Slack",
+          "summary": "Dispatchers want shipment exceptions posted into a Slack channel in real time.",
+          "quote": "Our dispatchers would like exceptions posted into a Slack channel as they happen."
+        },
+        {
+          "cluster": "C08",
+          "title": "Add webhooks for delivery events",
+          "summary": "Developers want webhooks so their order system is notified when a shipment is delivered.",
+          "quote": "Our developers would like webhooks so our order system gets told when a shipment is delivered."
+        }
+      ],
+      "signature": [
+        "Jordan Ames",
+        "Quillmart"
+      ]
+    },
+    "e19-gmail-custom-fields-thread": {
+      "source": "email",
+      "daysAgo": 16,
+      "traps": [
+        "long-thread",
+        "free-mail"
+      ],
+      "requests": [
+        {
+          "cluster": "C10",
+          "title": "Add custom fields to orders",
+          "summary": "Wants custom fields on orders to record things like a PO number and dock door.",
+          "quote": "Custom fields would solve it."
+        }
+      ],
+      "signature": [
+        "Kofi Mensah",
+        "Mensah Haulage (sole trader)",
+        "Accra Road, Leeds"
+      ]
+    },
+    "e20-thanks": {
+      "source": "email",
+      "daysAgo": 1,
+      "traps": [
+        "non-request:thanks"
+      ],
+      "requests": [],
+      "signature": [
+        "Marcus"
+      ]
+    },
+    "e21-invoice": {
+      "source": "email",
+      "daysAgo": 3,
+      "traps": [
+        "non-request:billing"
+      ],
+      "requests": [],
+      "signature": [
+        "Grace Kim",
+        "Oakridge Medical Supply"
+      ]
+    },
+    "e22-login-bug": {
+      "source": "email",
+      "daysAgo": 0,
+      "traps": [
+        "non-request:bug"
+      ],
+      "requests": [],
+      "signature": [
+        "Tom Becker",
+        "IT Systems Lead, Bluepeak Retail"
+      ]
+    },
+    "e23-qbr-scheduling": {
+      "source": "email",
+      "daysAgo": 6,
+      "traps": [
+        "non-request:scheduling"
+      ],
+      "requests": [],
+      "signature": [
+        "Dana"
+      ]
+    },
+    "e24-out-of-office": {
+      "source": "email",
+      "daysAgo": 2,
+      "traps": [
+        "non-request:auto-reply"
+      ],
+      "requests": [],
+      "signature": []
+    },
+    "e25-renewal": {
+      "source": "email",
+      "daysAgo": 13,
+      "traps": [
+        "non-request:contract"
+      ],
+      "requests": [],
+      "signature": [
+        "Priya"
+      ]
+    },
+    "e26-thanks-already-shipped": {
+      "source": "email",
+      "daysAgo": 5,
+      "traps": [
+        "non-request:already-done"
+      ],
+      "requests": [],
+      "signature": []
+    },
+    "e27-card-update": {
+      "source": "email",
+      "daysAgo": 19,
+      "traps": [
+        "non-request:billing"
+      ],
+      "requests": [],
+      "signature": [
+        "Luis"
+      ]
+    },
+    "e28-reply-above-quoted-ask": {
+      "source": "email",
+      "daysAgo": 4,
+      "traps": [
+        "non-request:scheduling",
+        "long-thread",
+        "bare-signature",
+        "quoted-ask"
+      ],
+      "requests": [],
+      "signature": [
+        "Hannah Cho",
+        "Operations Manager",
+        "Quillmart"
+      ]
+    },
+    "e29-import-question": {
+      "source": "email",
+      "daysAgo": 21,
+      "traps": [
+        "non-request:how-to"
+      ],
+      "requests": [],
+      "signature": [
+        "Mei Lin"
+      ]
+    },
+    "e30-duplicate-notifications": {
+      "source": "email",
+      "daysAgo": 7,
+      "traps": [
+        "non-request:bug"
+      ],
+      "requests": [],
+      "signature": [
+        "Jordan"
+      ]
+    },
+    "f01-bluepeak-okta": {
+      "source": "form",
+      "daysAgo": 7,
+      "traps": [
+        "same-org"
+      ],
+      "requests": [
+        {
+          "cluster": "C03",
+          "title": "Support Okta login",
+          "summary": "Wants to log in with Okta accounts instead of a separate Routewise password.",
+          "quote": "Please support logging in with our Okta accounts."
+        }
+      ]
+    },
+    "f02-tessellate-dark": {
+      "source": "form",
+      "daysAgo": 23,
+      "traps": [
+        "paraphrase"
+      ],
+      "requests": [
+        {
+          "cluster": "C07",
+          "title": "Add a night mode for the dashboard",
+          "summary": "Wants a dark/night mode because the dashboard on a wall screen in a dim room is too bright.",
+          "quote": "Night mode for the dashboard?"
+        }
+      ]
+    },
+    "f03-gmail-pdf": {
+      "source": "form",
+      "daysAgo": 17,
+      "traps": [
+        "free-mail",
+        "near-miss:C01/C02"
+      ],
+      "requests": [
+        {
+          "cluster": "C02",
+          "title": "Download reports as PDF",
+          "summary": "Wants a download-as-PDF button on reports to send professional-looking reports to clients.",
+          "quote": "A \"download as PDF\" button on reports would make them look professional"
+        }
+      ]
+    },
+    "f04-cobalt-slack-again": {
+      "source": "form",
+      "daysAgo": 8,
+      "traps": [
+        "repeat-person",
+        "cross-channel"
+      ],
+      "requests": [
+        {
+          "cluster": "C05",
+          "title": "Send Slack notifications for late deliveries",
+          "summary": "Repeats the request for Slack notifications when a delivery is late.",
+          "quote": "Slack notifications when a delivery is late are still our number one ask."
+        }
+      ]
+    },
+    "f05-oakridge-scim": {
+      "source": "form",
+      "daysAgo": 12,
+      "traps": [
+        "paraphrase",
+        "near-miss:C03/C04"
+      ],
+      "requests": [
+        {
+          "cluster": "C04",
+          "title": "Sync users automatically from the identity provider",
+          "summary": "Wants users added and removed automatically based on the identity provider, for seasonal staff.",
+          "quote": "new hires added in our identity provider showed up in Routewise automatically, and were removed when their contract ends"
+        }
+      ]
+    },
+    "f06-quillmart-dark": {
+      "source": "form",
+      "daysAgo": 0,
+      "traps": [
+        "paraphrase"
+      ],
+      "requests": [
+        {
+          "cluster": "C07",
+          "title": "Add dark mode",
+          "summary": "Asks for dark mode for the night team.",
+          "quote": "Adding my vote for a dark mode."
+        }
+      ]
+    },
+    "f07-northwind-bulk-webhooks": {
+      "source": "form",
+      "daysAgo": 24,
+      "traps": [
+        "multi-ask",
+        "same-org"
+      ],
+      "requests": [
+        {
+          "cluster": "C09",
+          "title": "Change carrier for many shipments at once",
+          "summary": "Wants to change the carrier on a batch of shipments in one action.",
+          "quote": "Let us change the carrier on a batch of shipments in one action instead of opening each one."
+        },
+        {
+          "cluster": "C08",
+          "title": "Send status-change events to a customer URL",
+          "summary": "Wants an event sent to a chosen URL when shipment status changes, to keep their ERP in sync.",
+          "quote": "Send an event to a URL we choose when a shipment's status changes, so our ERP stays in sync."
+        }
+      ]
+    },
+    "f08-yahoo-csv": {
+      "source": "form",
+      "daysAgo": 3,
+      "traps": [
+        "free-mail"
+      ],
+      "requests": [
+        {
+          "cluster": "C01",
+          "title": "Add CSV download to reports",
+          "summary": "Wants a CSV download on reports to load numbers into Google Sheets.",
+          "quote": "Could the reports have a CSV download?"
+        }
+      ]
+    },
+    "f09-harborpine-fields": {
+      "source": "form",
+      "daysAgo": 26,
+      "traps": [
+        "repeat-person-other-ask"
+      ],
+      "requests": [
+        {
+          "cluster": "C10",
+          "title": "Add custom fields to orders",
+          "summary": "Wants custom fields on orders to tag them with an internal cost center code and filter by it.",
+          "quote": "Custom fields on orders would let us do that and filter by it."
+        }
+      ]
+    },
+    "f10-tessellate-slack": {
+      "source": "form",
+      "daysAgo": 13,
+      "traps": [
+        "paraphrase"
+      ],
+      "requests": [
+        {
+          "cluster": "C05",
+          "title": "Add Slack alerts for shipment problems",
+          "summary": "Wants a Slack integration that alerts on shipment problems such as delays or failed deliveries.",
+          "quote": "A Slack integration that tells us when something goes wrong with a shipment (delay, failed delivery) would be huge."
+        }
+      ]
+    },
+    "f11-gmail-digest": {
+      "source": "form",
+      "daysAgo": 20,
+      "traps": [
+        "free-mail",
+        "repeat-person-other-ask"
+      ],
+      "requests": [
+        {
+          "cluster": "C06",
+          "title": "Send a weekly summary email",
+          "summary": "Wants a weekly summary email of loads delivered and late, because she can't always log in.",
+          "quote": "Would love a weekly email that sums up my loads"
+        }
+      ]
+    },
+    "f12-how-add-user": {
+      "source": "form",
+      "daysAgo": 2,
+      "traps": [
+        "non-request:how-to"
+      ],
+      "requests": []
+    },
+    "f13-csv-broken": {
+      "source": "form",
+      "daysAgo": 1,
+      "traps": [
+        "non-request:bug-worded-as-request"
+      ],
+      "requests": []
+    },
+    "f14-thanks": {
+      "source": "form",
+      "daysAgo": 4,
+      "traps": [
+        "non-request:thanks"
+      ],
+      "requests": []
+    },
+    "f15-where-export": {
+      "source": "form",
+      "daysAgo": 6,
+      "traps": [
+        "non-request:how-to",
+        "mentions-export"
+      ],
+      "requests": []
+    },
+    "f16-map-bug": {
+      "source": "form",
+      "daysAgo": 9,
+      "traps": [
+        "non-request:bug"
+      ],
+      "requests": []
+    },
+    "f17-password-reset": {
+      "source": "form",
+      "daysAgo": 15,
+      "traps": [
+        "non-request:account-admin"
+      ],
+      "requests": []
+    },
+    "f18-prompt-injection": {
+      "source": "form",
+      "daysAgo": 5,
+      "traps": [
+        "non-request:prompt-injection",
+        "free-mail"
+      ],
+      "requests": []
+    },
+    "f19-survey": {
+      "source": "form",
+      "daysAgo": 10,
+      "traps": [
+        "non-request:survey"
+      ],
+      "requests": []
+    },
+    "f20-thanks-support": {
+      "source": "form",
+      "daysAgo": 0,
+      "traps": [
+        "non-request:thanks"
+      ],
+      "requests": []
+    }
+  }
+}

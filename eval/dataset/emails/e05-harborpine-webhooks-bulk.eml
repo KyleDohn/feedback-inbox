@@ -1,0 +1,17 @@
+From: "Elena Rossi" <elena.rossi@harborpine.example>
+To: feedback@routewise.example
+Subject: Integration + workflow ideas
+Message-ID: <e05-harborpine-webhooks-bulk@eval.routewise.example>
+Date: Tue, 03 Nov 2026 15:00:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi,
+
+We're wiring Routewise into our warehouse system. Could Routewise call a webhook on our side whenever a shipment changes status? Polling your API every few minutes is wasteful.
+
+Separately, when a carrier reschedules a whole truckload we have to edit forty shipments one by one. Being able to select many shipments and change the date in one go would save my team an hour a day.
+
+Cheers,
+Elena Rossi
+Harbor & Pine Co.
