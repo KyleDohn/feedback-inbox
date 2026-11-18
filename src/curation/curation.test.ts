@@ -7,7 +7,7 @@ import { getProducerBoss } from "@/queue/boss";
 import { bossJobQueue } from "@/queue/job-queue";
 import { listRequestsForSuggestion } from "@/queries/requests";
 import { getSuggestion, listSuggestions } from "@/queries/suggestions";
-import { mergeSuggestion } from "./curation";
+import { createSuggestionWithRequests, mergeSuggestion, moveRequests } from "./curation";
 
 async function bucket(title: string, extra: Partial<typeof suggestions.$inferInsert> = {}) {
   const [s] = await getDb()
@@ -65,5 +65,82 @@ describe("mergeSuggestion", () => {
     expect(await mergeSuggestion(getDb(), a, randomUUID())).toEqual({ outcome: "target_missing" });
     expect(await mergeSuggestion(getDb(), a, a)).toEqual({ outcome: "same" });
     expect(await getSuggestion(getDb(), a)).toMatchObject({ mentions: 1 });
+  });
+});
+
+describe("moveRequests", () => {
+  it("moves requests as PM-placed, keeps the source while it has requests, and updates rank counts", async () => {
+    const a = await bucket("A");
+    const b = await bucket("B");
+    const r1 = await mention("ada@acme.test", a);
+    await mention("bo@globex.test", a);
+
+    expect(await moveRequests(getDb(), [r1], b)).toEqual({ outcome: "moved", moved: 1, deleted: [] });
+
+    expect(await getSuggestion(getDb(), a)).toMatchObject({ mentions: 1 });
+    expect(await getSuggestion(getDb(), b)).toMatchObject({ mentions: 1 });
+    expect(await listRequestsForSuggestion(getDb(), b)).toMatchObject([{ id: r1, assignedBy: "pm", matchReason: "model said so" }]);
+  });
+
+  it("deletes a source it empties, and is a no-op when repeated", async () => {
+    const a = await bucket("A");
+    const b = await bucket("B");
+    const c = await bucket("C");
+    const r1 = await mention("ada@acme.test", a);
+    const r2 = await mention("bo@globex.test", b);
+    await mention("cy@initech.test", b);
+
+    expect(await moveRequests(getDb(), [r1, r2], c)).toEqual({ outcome: "moved", moved: 2, deleted: [a] });
+    expect(await moveRequests(getDb(), [r1, r2], c)).toEqual({ outcome: "moved", moved: 0, deleted: [] });
+
+    expect(await getSuggestion(getDb(), a)).toBeUndefined();
+    expect(await getSuggestion(getDb(), b)).toMatchObject({ mentions: 1 });
+    expect(await getSuggestion(getDb(), c)).toMatchObject({ mentions: 2 });
+  });
+
+  it("refuses a missing target or unknown request, changing nothing", async () => {
+    const a = await bucket("A");
+    const r1 = await mention("ada@acme.test", a);
+
+    expect(await moveRequests(getDb(), [r1], randomUUID())).toEqual({ outcome: "target_missing" });
+    expect(await moveRequests(getDb(), [r1, randomUUID()], a)).toEqual({ outcome: "request_missing" });
+    expect(await getSuggestion(getDb(), a)).toMatchObject({ mentions: 1 });
+  });
+});
+
+describe("createSuggestionWithRequests", () => {
+  it("creates a reviewed PM suggestion holding the requests, deleting a source it empties", async () => {
+    const a = await bucket("A");
+    const r1 = await mention("ada@acme.test", a);
+    const id = randomUUID();
+
+    expect(await createSuggestionWithRequests(getDb(), { id, title: "Webhooks", requestIds: [r1] })).toEqual({
+      outcome: "created",
+      moved: 1,
+      deleted: [a],
+    });
+
+    expect(await listSuggestions(getDb())).toMatchObject([{ id, title: "Webhooks", createdBy: "pm", mentions: 1 }]);
+    expect((await getSuggestion(getDb(), id))?.reviewedAt).not.toBeNull();
+  });
+
+  it("is a no-op when repeated with the same id", async () => {
+    const a = await bucket("A");
+    const r1 = await mention("ada@acme.test", a);
+    await mention("bo@globex.test", a);
+    const id = randomUUID();
+    await createSuggestionWithRequests(getDb(), { id, title: "Webhooks", requestIds: [r1] });
+
+    expect(await createSuggestionWithRequests(getDb(), { id, title: "Webhooks", requestIds: [r1] })).toEqual({
+      outcome: "exists",
+    });
+    expect(await getSuggestion(getDb(), id)).toMatchObject({ mentions: 1 });
+  });
+
+  it("refuses unknown requests without creating anything", async () => {
+    expect(
+      await createSuggestionWithRequests(getDb(), { id: randomUUID(), title: "X", requestIds: [randomUUID()] }),
+    ).toEqual({ outcome: "request_missing" });
+    expect(await listSuggestions(getDb())).toEqual([]);
   });
 });
