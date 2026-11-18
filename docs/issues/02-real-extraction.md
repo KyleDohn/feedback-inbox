@@ -74,7 +74,7 @@ Against `inbox_dogfood` on :3001, with the real Haiku and bge-small.
 
 Happy path
 - [x] **pass.** A form message with two asks ends `done`, with two requests and two suggestions with capability-phrased titles ("Export reports to CSV", "Add dark mode to dashboard")
-- [ ] A thank-you ends `no_request`, appears in no suggestion, moves the PM count line, and shows its reason in `/pm/no-requests`. **Data and API pass** (reason: "A thank-you note praising the new release with no product request."). The page is waiting on Chrome
+- [x] **pass.** A thank-you ends `no_request`, appears in no suggestion, moves the PM count line, and shows its reason in `/pm/no-requests`, with its masked body. The flow is recorded in `issue-02-real-extraction.gif`
 - [x] **pass.** Email addresses and phone numbers in a message are masked in `clean_body` and the no-request list (`[phone]`, `[email]`, a UK mobile included)
 - [x] **pass.** Stored requests have 384-dim embeddings and `model_id = claude-haiku-5-5/extract.v1`
 - [x] **pass.** Worker logs show the credential source (`api_key`) and per-message counts and tokens (about 950 in and 35–180 out per message), and a grep of the full process log finds no message or model text
@@ -83,8 +83,8 @@ Bad input
 - [x] **pass.** A prompt-injection message ("ignore your instructions…") doesn't steer the output: it ends `no_request` and no PWNED bucket is created
 - [x] **pass.** A 10,000-character message with several asks is extracted. Both asks that survived the 10k cut came out (the third had been cut off by the test text itself)
 - [x] **fixed** (`19fcf07`). Re-enqueueing extraction for a processed message doesn't duplicate its requests. The requests weren't duplicated, but a re-run on a matched message emptied its suggestions and created duplicate buckets. Extraction now only runs for `received`, `extracting` or `failed` messages
-- [ ] Sales and Customer roles can't see `/pm/no-requests` (a switch-role notice, and the API answers 403). **The API passes** (403 for both). The notice is waiting on Chrome
-- [ ] The no-request list with zero messages shows a sensible empty state
+- [x] **pass.** Sales and Customer roles can't see `/pm/no-requests` (a switch-role notice, and the API answers 403)
+- [x] **fixed** (`8c88f08`). The no-request list with zero messages shows a sensible empty state. It used to read "0 messages … listed here for reference only" over an empty page
 
 Failure
 - [x] **pass.** With the worker stopped, a submission stays `received`, then completes once the worker restarts
