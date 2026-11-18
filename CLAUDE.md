@@ -40,7 +40,7 @@ There are four databases, each with its own job:
   - Only cleaned, masked message text goes to the model.
   - Logs carry IDs, statuses, timings, token counts and error codes, never message text or model output.
   - Every dataset in the repo is synthetic.
-- **Model calls.** Load the `claude-api` skill before writing or changing one. Use `claude-haiku-5-5` for extraction and `claude-sonnet-5-5` for matching, with structured output through `output_config.format`. Set effort explicitly. Prompts live in versioned files (`extract.v1`, `match.v1`).
+- **Model calls.** Load the `claude-api` skill before writing or changing one. Use `claude-haiku-5-5` for extraction and for matching (D-099), with structured output through `output_config.format`. Set effort explicitly. Prompts live in versioned files (`extract.v1`, `match.v2`); once an eval has run on one, changes go in a new version.
 - **Tests.** Use the `tdd` skill for pipeline, matching, API and data logic. Claude and the embedder sit behind interfaces and are replaced by fakes in tests. The database is the real `inbox_test`. Keep UI tests light, since dogfooding covers the UI.
 - **Idempotency.** Every write path is safe to repeat. The PRD's idempotency table lists the keys.
 - **Docs.** Write all docs as product documentation for the team building and using this inbox.

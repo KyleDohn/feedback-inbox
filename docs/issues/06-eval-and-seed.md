@@ -146,7 +146,52 @@ Reason: model text in results is allowed only because the eval data is synthetic
   - possibly `src/pipeline/clean-email.ts` (signatures)
 
 ## Outcome
-_Filled in by /finish-issue._
+
+**Shipped**
+- **Dataset:** `eval/dataset/` holds 50 synthetic messages with PM-signed-off gold labels (D-089).
+- **`pnpm eval`:** runs in-process on `inbox_eval` (D-090) and covers:
+  - alignment at 0.75 (D-091)
+  - extraction, matching, stability, signature and quote metrics (D-092)
+  - a $5 cost ceiling (D-093)
+  - per-item results files (D-094)
+  - `pnpm eval:compare`
+- **Pipeline changes:**
+  - a prompt registry, plus model, effort and prompt options on the extractor (D-095)
+  - `Candidate.similarity` (D-096)
+  - bare-signature stripping (D-097)
+  - `match.v2` (D-098)
+  - Haiku as the matcher (D-099)
+- **Seed:** `pnpm snapshot:export` and `pnpm seed` (D-102). `seed/snapshot.json` comes from the final run: 13 suggestions, 41 requests, 50 messages.
+- **Results** (`eval/results/`):
+
+  | Run | Matching F1 | Cost |
+  |---|---|---|
+  | First full run, Sonnet `match.v1` | 0.810 | |
+  | `--stage match`, Sonnet v1 | 0.845 | |
+  | `--stage match`, Sonnet v2 | 1.000 | $0.57 |
+  | `--stage match`, Haiku v2 | 1.000 | $0.03 |
+  | Final full run, Haiku/Haiku v2 | 0.991 | $0.055 |
+
+  Every PRD target is met (D-101).
+
+**Acceptance criteria**
+- **PM sign-off:** the PM signed off with 0 edits (`gold.json` `signedOff`).
+- **One full run and one matcher comparison committed:** the results files above. The one missed target (v1 F1 0.845) is written up in D-098.
+- **`pnpm seed` gives the same dashboard as the eval:** a round-trip test in `src/seed/snapshot.test.ts`, plus a manual comparison of `inbox` and `inbox_eval`, plus dogfood.
+- **Metric code is unit-tested against hand-worked examples:** `src/eval/*.test.ts`.
+
+`pnpm check`: 242 tests pass. Dogfood: 10 of 10 pass.
+
+**Deviations from the plan**
+- The alignment threshold dropped from 0.80 to 0.75, the one adjustment the plan allowed (D-091).
+- The plan's `Candidate.distance` shipped as `similarity` (D-096).
+- `clean-email.ts` changed, because the first run found leaks (D-097).
+- `match.v2` and the switch to Haiku came out of the eval (D-098, D-099).
+- A failing test was committed once (`90edf91`) and fixed in the next commit (`e3f490d`).
+
+**Follow-ups**
+- The detail page shows `created_at` instead of `received_at`, and model titles can be narrow. Both are filed in issue 08.
+- A holdout set for `match.v2` and the saturated model comparison are filed in issue 09.
 
 ## Dogfood
 
