@@ -242,3 +242,52 @@ Why: Dogfood found a message that failed one match attempt and then succeeded, e
 
 **D-064 `ensureQueues` applies the retry policy, heartbeat and dead-letter queue with `updateQueue` every time it runs**, so queues created by an earlier version pick them up. The retry policy is a worker option.
 Why: Existing dogfood and demo databases already have the queues. Tests pass a short delay this way.
+
+## 2026-11-17: Issue 04, email ingestion
+
+**D-065 [change: PRD] Contract for `POST /api/inbound/email`.** The request body is the raw `.eml`, sent as `message/rfc822` or `text/plain`. The responses:
+- `201 {message_id, status}` for a new email, and `200` with the original id for a repeated Message-ID.
+- `400 {error: "malformed_email", detail}`, with nothing stored.
+- `413` over 1 MB.
+- `415` for any other content type.
+
+Why: This is the shape the PRD describes. Fixtures post unchanged with `curl --data-binary`, and there's no provider metadata that would need a JSON envelope. A real provider would get a small adapter in front of `ingestEmail`.
+
+**D-066 Ingest parses only the headers. The pipeline cleans the body.** Ingest reads Message-ID, From and Subject with `mailparser` and stores the whole `.eml` in `raw_body`. The extract stage runs `cleanEmail` for an email and `cleanText` for a form.
+Why: Ingest stays fast, `raw_body` stays truly raw for the retention policy, and all cleaning happens in PRD step 1.
+
+**D-067 What counts as malformed:**
+- the email doesn't parse
+- there's no Message-ID (there's no hash fallback)
+- there's no From address, or it's invalid
+- the body is empty
+
+An empty request body, or text with neither From nor Message-ID, gets a plain explanation (found in dogfood).
+Why: This is the minimum needed to deduplicate and attribute a message. `mailparser` is lenient enough that it almost never throws on its own.
+
+**D-068 Stripping runs in this order:**
+1. `email-reply-parser` removes quoted replies and signatures that start with `-- `.
+2. A sign-off heuristic runs over the last 10 lines. A line that is only a sign-off ("Thanks", "Best regards", "Cheers" and similar) is dropped, along with everything after it.
+3. Masking runs last.
+
+Attachments are ignored. An HTML-only email uses the text `mailparser` derives from the HTML.
+Why: The library misses the common "Best,\nName\nTitle\nAddress" signature, and that's exactly where titles, addresses and phone numbers sit. "Thanks, and could you also add X" doesn't match, so the ask survives.
+
+**D-069 An email that's empty after cleaning ends `no_request` without a model call.** The reason is "Nothing left after removing quoted text and signatures", and the outcome logs no tokens.
+Why: There's nothing to read, so nothing is spent, and the acceptance criterion asks for exactly this.
+
+**D-070 People and orgs from email.** The name is the From display name. Without one, a new person is named after the address's local part, and a known person keeps their name. Orgs follow D-030 (the domain, with free-mail meaning no org). The upserts moved to `src/ingest/upsert.ts` and are shared with the form.
+Why: There's one rule for both channels, and a bare address shouldn't overwrite a name we already know.
+
+**D-071 The Send as email panel (Customer view)** has three editable templates: single ask, several asks with a signature and quoted thread, and a thank-you.
+- From is prefilled with the acting-as email.
+- Each template load, or a click on "New Message-ID", gets a fresh Message-ID, so a re-send shows "Already received".
+- A note warns when From isn't the acting-as email.
+
+Why: It demos deduplication and stripping without a mailbox, and the note explains why such an email won't appear in your list.
+
+**D-072 [change: API] `/api/my/messages` returns `preview` instead of `body`.** The preview is the subject, or the cleaned text. A form message falls back to its own text. An email never shows `raw_body`, and neither does the Needs attention preview.
+Why: An email's `raw_body` holds headers and the quoted thread, which are noise to the customer and leak the thread.
+
+**D-073 Email dependencies are pinned exactly to versions released at least a week ago:** `mailparser@3.14.3` (3.14.5 was a day old), `email-reply-parser@3.0.0` and `@types/mailparser@3.9.0`.
+Why: It guards against the supply chain on the parsing path that handles untrusted input.

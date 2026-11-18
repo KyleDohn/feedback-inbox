@@ -74,4 +74,23 @@ Run on 2026-11-17 against `inbox_dogfood` with real Haiku. The GIF is `issue-04-
 - [x] **pass:** `FAULT_INJECT=extract:auth` → the customer sees `delayed`, and Needs attention shows "Worker down test" with the credentials explanation. Restarting without the fault and clicking Retry → `done`.
 
 ## Outcome
-_Filled in by /finish-issue._
+
+**Shipped**
+- `POST /api/inbound/email`: a raw `.eml` body, deduplicated on Message-ID, with `400 malformed_email`, `413` and `415`.
+- `cleanEmail` in the extract stage strips quoted replies, `-- ` signatures, sign-off signatures and attachments, then masks.
+- An email that's empty after cleaning ends `no_request` without a model call.
+- People and orgs come from the From header, through upserts shared with the form.
+- The Send as email panel has three templates.
+- Customer and Needs attention previews never show an email's raw body.
+- Seven synthetic fixtures in `fixtures/email/`.
+- 158 tests (28 new). Dogfood: 12 items, all passing after one fix.
+
+**Deviations from the plan**
+- `/api/my/messages` returns `preview` instead of `body` (D-072).
+- The webhook answers `415` for other content types.
+- Empty and garbage bodies get their own plain explanations (dogfood).
+- The panel has a "New Message-ID" button.
+
+**Follow-ups**
+- A signature with no sign-off line (for example, a bare name and title) isn't stripped. Masking still catches phone numbers. Filed into issue 06, so the eval measures it.
+- A provider-specific adapter (Postmark or SendGrid JSON) is out of scope by the PRD's "Not doing". If it's ever needed, it goes in front of `ingestEmail`.

@@ -25,7 +25,7 @@ Product requests reach the company scattered across customer email and a feedbac
 
 ### Ingest
 
-- **Email:** `POST /api/inbound/email` receives raw RFC822 (`.eml`) text, the way an email provider's inbound webhook would deliver it. It's intended for all customer email, not a dedicated feedback address. It deduplicates on the `Message-ID` header.
+- **Email:** `POST /api/inbound/email` receives raw RFC822 (`.eml`) text, the way an email provider's inbound webhook would deliver it. It's intended for all customer email, not a dedicated feedback address. It deduplicates on the `Message-ID` header. The body is the raw `.eml` (`message/rfc822` or `text/plain`, at most 1 MB). It answers `201 {message_id, status}` for a new email, `200` with the original id for a repeated Message-ID, and `400 {error: "malformed_email", detail}` when there's no Message-ID, no valid From, or no body (D-065, D-067).
 - **Form:** `POST /api/inbound/form` receives `{name, email, company?, body, idempotency_key}`. The client generates the key. It answers `201 {message_id, status}` for a new message, `200` with the original id for a repeated key, and `400 {error: "validation", fields}` for bad input. The limits are name 1–200, company ≤200 and body 1–10,000 characters (D-031).
 - Both endpoints write a row to `messages`, plus its first job, in one transaction. People are upserted by email. Organizations come from the email domain (free-mail domains map to the person alone), and the form's company field overrides it.
 

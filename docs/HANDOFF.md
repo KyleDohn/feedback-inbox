@@ -4,7 +4,7 @@ Read this first every session, and update it at the end. `/finish-issue` does th
 
 ## Next up
 
-**Issue 04: Email ingestion** (`docs/issues/04-email-ingestion.md`). Start it with `/next-issue`.
+**Issue 05: Matching and ranking** (`docs/issues/05-matching.md`). Start it with `/next-issue` once issue 04 is merged.
 
 ## Issue status
 
@@ -15,7 +15,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 | 01 | Walking skeleton | done | `issue/01-walking-skeleton` |
 | 02 | Real extraction and embeddings | done | `issue/02-real-extraction` |
 | 03 | Failures, retries, Needs attention | done | `issue/03-failures-and-retries` |
-| 04 | Email ingestion | in-progress | `issue/04-email-ingestion` |
+| 04 | Email ingestion | in-review | `issue/04-email-ingestion` |
 | 05 | Matching and ranking | todo | |
 | 06 | Eval harness and seed data | todo | |
 | 07 | Design system and theme | todo | |
@@ -41,6 +41,7 @@ The must-haves are 01–06. If time runs short, cut voting first, then the sales
 | `pnpm db:generate` | Generate a Drizzle migration from `src/db/schema.ts` |
 | `pnpm test` | Vitest against `inbox_test` (global setup migrates it, and each test truncates it) |
 | `pnpm check` | Typecheck, lint and test |
+| `curl -H 'content-type: message/rfc822' --data-binary @fixtures/email/single-ask.eml localhost:3001/api/inbound/email` | Post a synthetic email to the webhook (dogfood port). The fixtures live in `fixtures/email/` |
 | `pnpm eval` / `pnpm seed` | Issue 06 |
 
 Environment variables (see `.env.example`):
@@ -68,24 +69,22 @@ Next.js reads `.env`, but `pnpm worker`, `pnpm dogfood` and the `db:*` scripts d
 - A killed worker's job retries about 20s after the worker restarts, once its heartbeat lapses (D-058). If the last attempt is the one that dies, the message ends `failed`/`stalled`.
 - Retry backoff is 5–10s and then 10–20s. Restarting the worker while a job waits to retry swaps in the new worker's fault setting.
 - The project is pinned to ESLint 9 and TypeScript 6.0 (D-033). Don't bump them until `eslint-config-next` and `typescript-eslint` support the newer versions.
+- An email's `raw_body` is the whole `.eml`, with headers and the quoted thread. Show `subject` or `clean_body` to people, never `raw_body` (D-072).
+- `mailparser` and `email-reply-parser` are pinned exactly (D-073). Bump them deliberately, to a version that's at least a week old.
+- The sign-off heuristic (D-068) only catches signatures that start with a sign-off line such as "Thanks," or "Best,". A bare name and title block gets through. Issue 06 measures this.
 - `next build` and `next dev` rewrite `tsconfig.json` (formatting and type include paths). That's expected, so commit it.
 
 ## Last session
 
-**2026-11-17, issue 03: failures, retries and Needs attention** (merged to `main`).
-- Grilled 10 questions:
-  - 3 attempts with backoff.
-  - The handler fails messages, with a dead-letter backup.
-  - A 10s heartbeat.
-  - The error-code table.
-  - A 2-minute startup sweep.
-  - Retry works out the stage from whether requests exist.
-  - The customer sees `delayed`.
-  - `FAULT_INJECT` and `--no-worker`.
-  - The Needs attention strip.
-  - `attempts` is cumulative (D-052 to D-064).
-- Built with 130 tests. The new ones cover classification, worker retries, retry, sweep, stalled, the extract guard, the second schema call, fault injection and the routes.
-- Dogfood ran on real Haiku with 3 fixes:
-  - A succeeding stage clears `error_code`.
-  - Heartbeat checks run every 10s, so kill recovery takes about 23s instead of about 74s.
-  - The strip shows refresh errors.
+**2026-11-17, issue 04: email ingestion** (in review on `issue/04-email-ingestion`).
+- Grilled 8 questions:
+  - A raw `message/rfc822` body.
+  - Parse headers at ingest and clean in the extract stage.
+  - Minimal malformed rules.
+  - `email-reply-parser` plus a sign-off heuristic.
+  - An empty cleaned body skips the model.
+  - From gives people and orgs, through upserts shared with the form.
+  - The panel design.
+  - Exact dependency pins (D-065 to D-073).
+- Built with 158 tests (28 new). They cover `cleanEmail`, `ingestEmail`, the extract stage for email, the webhook route and the preview.
+- Dogfood ran on real Haiku: 12 items, and one fix (plain errors for empty and garbage bodies).
