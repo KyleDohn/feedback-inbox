@@ -1,0 +1,21 @@
+From: Ada Park <ada@acme.test>
+To: feedback@inbox.test
+Subject: Screenshot of the report
+Message-ID: <attachment-007@acme.test>
+Date: Tue, 17 Nov 2026 16:00:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b1"
+
+--b1
+Content-Type: text/plain; charset=utf-8
+
+Please let us filter reports by region. Screenshot attached.
+
+--b1
+Content-Type: text/plain; name="notes.txt"
+Content-Disposition: attachment; filename="notes.txt"
+Content-Transfer-Encoding: base64
+
+U0VDUkVUIGF0dGFjaG1lbnQgdGV4dA==
+
+--b1--
