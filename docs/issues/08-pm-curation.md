@@ -111,4 +111,32 @@ Run against `inbox_dogfood` loaded from `seed/snapshot.json`. The recording is `
 - [x] F2. Worker stopped: curation still works, since it doesn't depend on the worker. **pass**. A rename with the worker stopped (`--no-worker`) answered 200.
 
 ## Outcome
-_Filled in by /finish-issue._
+
+**Shipped**
+- **Curation logic** (`src/curation/`): move, create-with-requests, merge, rename/status with roadmap positions, review and roadmap order. Each is one transaction under a fixed lock order (D-128).
+- **Endpoints:**
+  - `POST /api/requests/move`
+  - `POST /api/suggestions`
+  - `PATCH /api/suggestions/:id`
+  - `POST /api/suggestions/:id/merge`
+  - `POST /api/suggestions/:id/review`
+  - `GET /api/suggestions/nearest`
+  - `GET` and `PUT /api/roadmap`
+
+  All are PM only. The detail `GET` adds sender, org, channel and `received_at`.
+- **Matcher:** it now re-matches once when the PM deletes its chosen suggestion mid-match (D-128).
+- **UI:**
+  - The detail page gets row checkboxes and a selection bar, per-row Move, Merge into…, a status `Listbox`, rename and sorting.
+  - Move and merge open in drawers, with Suggested, search, "New suggestion…" and a merge confirm.
+  - A new `/pm/roadmap` page, linked as "Roadmap (N)" from the list.
+  - `usePoll` gains `refresh()`.
+- **Tests:** 309 pass (255 before). Dogfood: 19 of 19 marked, with 4 UI fixes. The recording is `issue-08-pm-curation.gif`.
+
+**Deviations from the plan**
+- **Matcher race:** the plan said to catch the foreign-key violation. Instead the matcher locks its target `FOR SHARE` and retries when the row is gone, which waits for the PM's transaction rather than failing (D-128).
+- **Picker while searching:** it shows one merged list instead of Suggested plus All (dogfood, D-119).
+- **Detail layout:** the selection bar is always shown, and Rename moved out of the heading (dogfood, D-131).
+
+**Follow-ups**
+- **Filed in 09:** a `pnpm seed dogfood` target, and using the seed's narrow titles in demo step 5.
+- **Not filed:** `suggestions.description` is still unused. Nothing needs it yet.

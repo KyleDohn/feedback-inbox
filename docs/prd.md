@@ -60,7 +60,7 @@ Product requests reach the company scattered across customer email and a feedbac
 | Job enqueue | pg-boss `singletonKey = <stage>:<message_id>` on `exclusive`-policy queues, which is the only way pg-boss enforces it (D-027) |
 | Extraction write | Replaces that message's requests in one transaction. Runs only while the message is `received`, `extracting` or `failed`, so placed requests are never replaced (D-050) |
 | Match | Skipped if `requests.suggestion_id` is already set |
-| PM actions | Set-to-target operations ("move to B", "merge A into B"). Repeating one is a no-op |
+| PM actions | Set-to-target operations ("move to B", "merge A into B", "this roadmap order"). Repeating one is a no-op. Create is keyed by a client-generated suggestion id |
 
 ## Data model
 
@@ -77,9 +77,13 @@ Rank is computed by query, never stored. For each suggestion it counts **people*
 
 - Suggestion list: title, people, orgs, mentions, status and a "New" badge (model-created and not yet reviewed). Sortable by each count and by newest.
 - Suggestion detail: its requests, each with the quote, sender, org, channel, date and the model's match reason. Sortable.
-- Actions: **move** a request to another suggestion, **merge** A into B, **rename**, **create**, set status **open / roadmap / passed**, and **reorder** the roadmap.
-  - When an action empties a suggestion, it's deleted automatically.
-  - A request the PM has placed (`assigned_by = pm`) is never reassigned by the model.
+- Actions: **move** one or more requests to another suggestion or into a new one, **merge** A into B, **rename**, set status **open / roadmap / passed**, and **reorder** the roadmap.
+  - **Creating:** a suggestion is created only by moving requests into it, so empty suggestions never exist (D-121).
+  - **Move picker:** lists the nearest suggestions by embedding first, without scores, then a title search over all of them (D-119).
+  - **Emptied suggestions:** when an action empties a suggestion, it's deleted automatically.
+  - **PM placements stick:** a request the PM has placed (`assigned_by = pm`) is never reassigned by the model.
+  - **Review:** opening a suggestion marks it reviewed, which clears its "New" badge.
+- **Roadmap** page (`/pm/roadmap`): roadmap suggestions in order, with up/down to reorder them.
 - **Needs attention** strip for failed messages, with Retry.
 - A quiet count of messages with no product request in the last 7 days, linking to a read-only list.
 - A role switcher at the top (PM / Sales-support / Customer).
