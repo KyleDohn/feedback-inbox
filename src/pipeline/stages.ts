@@ -89,6 +89,36 @@ export type MatchOutcome = {
   usage: TokenUsage;
 };
 
+/**
+ * Writes one match decision. Locks an existing target `FOR SHARE`, which waits for any PM action
+ * holding it, and answers false when that action deleted it, so the caller can match again.
+ */
+async function placeRequest(db: Db, requestId: string, decision: MatchDecision): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    let suggestionId: string;
+    if (decision.decision === "new") {
+      const [created] = await tx
+        .insert(suggestions)
+        .values({ title: decision.newTitle, createdBy: "model" })
+        .returning({ id: suggestions.id });
+      suggestionId = created.id;
+    } else {
+      const [target] = await tx
+        .select({ id: suggestions.id })
+        .from(suggestions)
+        .where(eq(suggestions.id, decision.suggestionId))
+        .for("share");
+      if (!target) return false;
+      suggestionId = target.id;
+    }
+    await tx
+      .update(requests)
+      .set({ suggestionId, assignedBy: "model", matchReason: decision.reason })
+      .where(and(eq(requests.id, requestId), isNull(requests.suggestionId)));
+    return true;
+  });
+}
+
 const NO_CANDIDATES_REASON = "No similar suggestion yet, so this started a new one.";
 
 /**
@@ -116,41 +146,34 @@ export async function runMatch({ db, matcher }: StageDeps, messageId: string): P
 
   const outcome: MatchOutcome = { joined: 0, created: 0, createdWithoutModel: 0, usage: { inputTokens: 0, outputTokens: 0 } };
   for (const { id, embedding, ...request } of unplaced) {
-    const candidates = embedding ? await findCandidates(db, embedding) : [];
-    let decision: MatchDecision;
-    if (candidates.length === 0) {
-      // Nothing to compare with, so there's nothing for the model to decide.
-      decision = { decision: "new", newTitle: request.title, reason: NO_CANDIDATES_REASON };
-      outcome.createdWithoutModel++;
-    } else {
-      const answer = await matcher.match(request, candidates);
-      outcome.usage.inputTokens += answer.usage.inputTokens;
-      outcome.usage.outputTokens += answer.usage.outputTokens;
-      // The matcher may only pick a suggestion it was shown.
-      if (answer.decision === "existing" && !candidates.some((c) => c.suggestionId === answer.suggestionId)) {
-        throw new ModelAnswerError("schema_invalid");
-      }
-      decision = answer;
-      if (answer.decision === "existing") outcome.joined++;
-      else outcome.created++;
-    }
-
-    await db.transaction(async (tx) => {
-      let suggestionId: string;
-      if (decision.decision === "new") {
-        const [created] = await tx
-          .insert(suggestions)
-          .values({ title: decision.newTitle, createdBy: "model" })
-          .returning({ id: suggestions.id });
-        suggestionId = created.id;
+    // A PM merge or move can delete the chosen suggestion between the answer and the write.
+    // Then the request is matched again against fresh candidates, once.
+    for (let attempt = 1; ; attempt++) {
+      const candidates = embedding ? await findCandidates(db, embedding) : [];
+      let decision: MatchDecision;
+      if (candidates.length === 0) {
+        // Nothing to compare with, so there's nothing for the model to decide.
+        decision = { decision: "new", newTitle: request.title, reason: NO_CANDIDATES_REASON };
       } else {
-        suggestionId = decision.suggestionId;
+        const answer = await matcher.match(request, candidates);
+        outcome.usage.inputTokens += answer.usage.inputTokens;
+        outcome.usage.outputTokens += answer.usage.outputTokens;
+        // The matcher may only pick a suggestion it was shown.
+        if (answer.decision === "existing" && !candidates.some((c) => c.suggestionId === answer.suggestionId)) {
+          throw new ModelAnswerError("schema_invalid");
+        }
+        decision = answer;
       }
-      await tx
-        .update(requests)
-        .set({ suggestionId, assignedBy: "model", matchReason: decision.reason })
-        .where(and(eq(requests.id, id), isNull(requests.suggestionId)));
-    });
+
+      const placed = await placeRequest(db, id, decision);
+      if (placed) {
+        if (candidates.length === 0) outcome.createdWithoutModel++;
+        else if (decision.decision === "existing") outcome.joined++;
+        else outcome.created++;
+        break;
+      }
+      if (attempt === 2) throw new Error("chosen suggestion was deleted twice during matching");
+    }
   }
 
   await db.update(messages).set({ status: "done", errorCode: null, updatedAt: new Date() }).where(eq(messages.id, messageId));
