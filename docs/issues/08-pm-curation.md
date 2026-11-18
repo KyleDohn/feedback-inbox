@@ -83,32 +83,32 @@ Every action that touches a suggestion sets `reviewed_at` the same way. Curation
 
 ## Dogfood
 
-Run against `inbox_dogfood` loaded from `seed/snapshot.json`.
+Run against `inbox_dogfood` loaded from `seed/snapshot.json`. The recording is `issue-08-pm-curation.gif`.
 
 **Happy path**
-- [ ] D1. The detail page shows each request's quote, then sender · org (or "personal email") · channel, with the message's received date.
-- [ ] D2. Sort: newest, oldest, by sender and by org each reorder the rows.
-- [ ] D3. Opening a suggestion with a New badge clears the badge on the list.
-- [ ] D4. Rename: the new title shows on the detail page and in the list.
-- [ ] D5. Status: Roadmap adds the suggestion to the end of `/pm/roadmap`, and "Roadmap (N)" updates. Passed and Open take it off the roadmap.
-- [ ] D6. Move one request: the drawer shows Suggested (no scores), then All suggestions. After the move, the counts update on both suggestions.
-- [ ] D7. Move several selected requests into "New suggestion…": the new suggestion has them, and the source keeps the rest.
-- [ ] D8. Move every request out: the view goes to `/pm`, with the "was empty and has been removed" toast.
-- [ ] D9. Merge: the confirm step names both suggestions, then the view goes to the target, which holds every request. The source is gone from the list.
-- [ ] D10. Roadmap: up and down reorder the list, and the order holds after a reload.
-- [ ] D11. A moved request reads "Placed by the PM" under "Why it's here".
+- [x] D1. The detail page shows each request's quote, then sender · org (or "personal email") · channel, with the message's received date. **pass**. Dates now vary by message (Oct 24 to Nov 15), not all today. Fixed on the way: duplicate drawer keys logged React errors on every poll (`b5b31f7`).
+- [x] D2. Sort: newest, oldest, by sender and by org each reorder the rows. **pass**. Newest and By org were clicked. Oldest and By sender run through the same client sort (`sortRequests`).
+- [x] D3. Opening a suggestion with a New badge clears the badge on the list. **pass**. Opening "Add single sign-on…" cleared its New badge on return.
+- [x] D4. Rename: the new title shows on the detail page and in the list. **fixed** (`0c3bad0`). The Rename button sat inside the `<h1>`, so the heading read "…deliveryRename". It now sits in the header, and the form replaces the heading while editing.
+- [x] D5. Status: Roadmap adds the suggestion to the end of `/pm/roadmap`, and "Roadmap (N)" updates. Passed and Open take it off the roadmap. **pass**. "Added to the end of the roadmap" toast, and "Roadmap (N)" updates. Passing the first roadmap item renumbered the rest 1, 2.
+- [x] D6. Move one request: the drawer shows Suggested (no scores), then All suggestions. After the move, the counts update on both suggestions. **pass**. Suggested list shown with no scores, and counts went from 4/3 to 3/2 at once.
+- [x] D7. Move several selected requests into "New suggestion…": the new suggestion has them, and the source keeps the rest. **pass**. Two requests moved into "Webhook callbacks for status changes", and the source kept one. Fixed: the selection bar pushed the list down when it appeared, so it's now always there with a hint (`ca3386b`).
+- [x] D8. Move every request out: the view goes to `/pm`, with the "was empty and has been removed" toast. **pass**. Redirected to `/pm` with the "was empty and has been removed" toast. The roadmap count dropped, since the deleted suggestion was on it.
+- [x] D9. Merge: the confirm step names both suggestions, then the view goes to the target, which holds every request. The source is gone from the list. **pass**. Confirm step named both suggestions, then landed on the target with 2 requests. The source URL shows "doesn't exist".
+- [x] D10. Roadmap: up and down reorder the list, and the order holds after a reload. **pass**. Moved down, and the order held after a reload. Fixed: disabled arrows showed a border (`ca3386b`).
+- [x] D11. A moved request reads "Placed by the PM" under "Why it's here". **pass**
 
 **Bad input**
-- [ ] B1. Rename to blank or whitespace: Save is disabled. A 200-character limit is enforced.
-- [ ] B2. "New suggestion…" with no title: the move button is disabled.
-- [ ] B3. A search with no matches shows "No matching suggestions".
-- [ ] B4. Double-click Move or Merge: the action happens once, with no error.
-- [ ] B5. Viewing as Sales or Customer: the detail and roadmap pages show the role error, and the curation APIs answer 403.
-- [ ] B6. A merged-away suggestion's old URL shows "This suggestion doesn't exist".
+- [x] B1. Rename to blank or whitespace: Save is disabled. A 200-character limit is enforced. **fixed** (`ca3386b`). Save is disabled for whitespace and `maxLength` is 200, but the rename field was narrower than the title, so it now fills the row.
+- [x] B2. "New suggestion…" with no title: the move button is disabled. **pass**
+- [x] B3. A search with no matches shows "No matching suggestions". **fixed** (`ca3386b`). While searching, a match showed under Suggested while "Matching suggestions" said there were none. Searching now shows one list.
+- [x] B4. Double-click Move or Merge: the action happens once, with no error. **pass**. A double-click on Move and on Merge each sent one request (server log).
+- [x] B5. Viewing as Sales or Customer: the detail and roadmap pages show the role error, and the curation APIs answer 403. **pass**. Both pages show the role error. Move, PATCH, roadmap and review answered 403 for Sales and Customer.
+- [x] B6. A merged-away suggestion's old URL shows "This suggestion doesn't exist". **pass**
 
 **Failure**
-- [ ] F1. Web server stopped mid-action: the drawer shows "Can't reach the server, so nothing was changed", and the drawer stays open.
-- [ ] F2. Worker stopped: curation still works, since it doesn't depend on the worker.
+- [x] F1. Web server stopped mid-action: the drawer shows "Can't reach the server, so nothing was changed", and the drawer stays open. **pass**. A network failure on move showed "Can't reach the server, so nothing was changed", and the drawer kept its choice. Simulated in the tab, since `pnpm dogfood` stops web and worker together.
+- [x] F2. Worker stopped: curation still works, since it doesn't depend on the worker. **pass**. A rename with the worker stopped (`--no-worker`) answered 200.
 
 ## Outcome
 _Filled in by /finish-issue._
