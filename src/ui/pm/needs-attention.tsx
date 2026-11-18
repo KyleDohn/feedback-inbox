@@ -34,7 +34,7 @@ function WarningIcon() {
  * failed. A retried message leaves the strip at the next poll.
  */
 export function NeedsAttention({ role }: { role: string }) {
-  const { data, error } = usePoll(
+  const { data, error, forbidden } = usePoll(
     () => apiFetch("/api/messages/failed").then((r) => jsonOrThrow<{ messages: FailedMessage[] }>(r)),
     [role],
   );
@@ -57,6 +57,8 @@ export function NeedsAttention({ role }: { role: string }) {
     }
   }
 
+  // The page shows the role error once. This strip stays out of the way.
+  if (forbidden) return null;
   if (error && !data) return <ErrorState>Couldn&apos;t load messages that need attention: {error}</ErrorState>;
   if (!data || data.messages.length === 0) return null;
 

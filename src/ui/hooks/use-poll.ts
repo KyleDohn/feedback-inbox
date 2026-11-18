@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 
-type State<T> = { data?: T; error?: string };
 
 /** Calls `load` now and then every `intervalMs` (2s by default, D-024). */
 export function usePoll<T>(load: () => Promise<T>, deps: unknown[], intervalMs = 2000): State<T> {
@@ -14,7 +13,7 @@ export function usePoll<T>(load: () => Promise<T>, deps: unknown[], intervalMs =
         const data = await load();
         if (alive) setState({ data });
       } catch (err) {
-        if (alive) setState((s) => ({ ...s, error: (err as Error).message }));
+        if (alive) setState((s) => ({ ...s, error: (err as Error).message, forbidden: err instanceof ForbiddenError }));
       }
     };
     tick();
@@ -28,8 +27,17 @@ export function usePoll<T>(load: () => Promise<T>, deps: unknown[], intervalMs =
   return state;
 }
 
+/** The current role isn't allowed to see this data. */
+export class ForbiddenError extends Error {
+  constructor() {
+    super("This role can't see this page. Switch role under Viewing as.");
+  }
+}
+
+type State<T> = { data?: T; error?: string; forbidden?: boolean };
+
 export async function jsonOrThrow<T>(res: Response): Promise<T> {
-  if (res.status === 403) throw new Error("This role can't see this page. Switch role above.");
+  if (res.status === 403) throw new ForbiddenError();
   if (!res.ok) throw new Error(`Request failed (${res.status})`);
   return res.json() as Promise<T>;
 }
