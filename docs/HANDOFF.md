@@ -14,7 +14,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 |---|---|---|---|
 | 01 | Walking skeleton | done | `issue/01-walking-skeleton` |
 | 02 | Real extraction and embeddings | done | `issue/02-real-extraction` |
-| 03 | Failures, retries, Needs attention | todo | |
+| 03 | Failures, retries, Needs attention | in-progress | `issue/03-failures-and-retries` |
 | 04 | Email ingestion | todo | |
 | 05 | Matching and ranking | todo | |
 | 06 | Eval harness and seed data | todo | |

@@ -28,5 +28,48 @@ No message is ever stranded. Transient errors retry with backoff, permanent ones
 - The stuck-message threshold.
 - Whether the Customer view shows "failed" or a softer "delayed" to the customer.
 
+## Plan
+
+Agreed in grilling on 2026-11-17. Keep it demo-sized: one handler-side classification path, with a small dead-letter backup.
+
+### Approach
+- **Retry policy:** 3 attempts in total (`retryLimit: 2`), exponential backoff from 5s (5s, then 10s), capped at 60s. The test worker uses a 1s delay. *Why: matches the issue, and the PRD wording changes to "3 attempts".*
+- **Who fails a message:** the stage handler classifies the error. A non-retryable error, or a retryable one on the last attempt, sets the message to `failed` with `error_code`, and the job completes normally. Otherwise the handler records `error_code` and rethrows, so pg-boss retries. *Why: the status column stays the source of truth.*
+- **Backup:** both stage queues send to a `failed` dead-letter queue. Its handler sets a still in-flight message to `failed` with `stalled`. It only fires when the last attempt never reached the handler, for example when the worker died. *Why: no message is stranded, even if the worker dies on the last attempt.*
+- **Dead worker:** `heartbeatSeconds: 10` on the stage queues, applied to existing queues through `updateQueue` in `ensureQueues`. *Why: a killed worker's job retries in about 10–20s instead of after the 15-minute default expiry.*
+- **Error codes** (`src/pipeline/errors.ts`):
+
+  | code | source | retryable |
+  |---|---|---|
+  | `rate_limited` | 429 | yes |
+  | `model_unavailable` | 5xx, 529 | yes |
+  | `network` | connection error | yes |
+  | `timeout` | SDK timeout | yes |
+  | `auth` | 401, 403 | no |
+  | `bad_request` | other 4xx | no |
+  | `model_refusal` | `ExtractionError` | no |
+  | `truncated` | `ExtractionError` | no |
+  | `schema_invalid` | `ExtractionError`, after the extractor's own second call | no |
+  | `stalled` | dead-letter queue | no |
+  | `internal` | anything else | yes |
+
+  The Claude client uses `maxRetries: 0` and a 60s timeout. *Why: pg-boss is the only retry layer, so each attempt is one model call.*
+- **Startup sweep:** re-enqueues `received` and `extracting` messages to `extract`, and `matching` messages to `match`, once their `updated_at` is more than 2 minutes old. It never touches `done`, `no_request` or `failed`. *Why: `exclusive` queues make a re-enqueue of a live job a no-op, so the threshold only keeps the log quiet.*
+- **Retry** (`POST /api/messages/:id/retry`, PM only): in one transaction, sets a `failed` message to `matching` if it has requests, otherwise to `received`. It clears `error_code` and enqueues the matching stage. A message that isn't `failed` answers 200 with its status unchanged. `runExtract` no longer accepts a `failed` message that has requests. *Why: the failed stage is inferred from the data, with no schema change, and this closes the D-050 gap.*
+- **`attempts`:** incremented on every stage run, extract and match alike. It's cumulative and never reset.
+- **Customer view:** `/api/my/messages` maps `failed` to `delayed` and never returns `error_code`. *Why: a softer, more professional message for the customer.*
+- **`FAULT_INJECT=<extract|embed|match>[:<code>]`:** the code defaults to `model_unavailable`. `main.ts` wraps the matching dependency, so the fault goes through real classification. Restarting the worker without it clears it. `pnpm dogfood --no-worker` runs web only.
+- **Needs attention:** a PM-only `GET /api/messages/failed` returns the date, sender, org, channel, subject or the start of the cleaned body, attempts, `error_code` and a plain-language explanation. The strip sits above the suggestions table and is hidden when nothing has failed. Retry shows "Retrying…" and is disabled while the request is in flight. *Note: in production this would go to the dev team, not the PM.*
+
+### Files
+- `src/pipeline/errors.ts` (new): classification and plain-language text.
+- `src/pipeline/fault-inject.ts` (new): parses `FAULT_INJECT` and wraps the dependency.
+- `src/pipeline/stages.ts`: guard and `attempts`, plus `retryMessage` and `sweepStuck` (or `src/pipeline/recovery.ts`).
+- `src/worker/worker.ts`, `src/worker/main.ts`, `src/queue/boss.ts`: queue options, dead-letter queue, failure handling, sweep at startup.
+- `src/pipeline/claude-client.ts`, `src/pipeline/haiku-extractor.ts`: `maxRetries`, timeout, second call on `schema_invalid`.
+- `src/queries/messages.ts`, `src/app/api/messages/failed/route.ts`, `src/app/api/messages/[id]/retry/route.ts`, `src/app/api/my/messages/route.ts`.
+- `src/app/pm/page.tsx`: Needs attention strip.
+- `scripts/dogfood.ts`: `--no-worker`.
+
 ## Outcome
 _Filled in by /finish-issue._
