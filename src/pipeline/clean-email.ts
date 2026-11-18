@@ -11,7 +11,7 @@ export async function cleanEmail(raw: string): Promise<string> {
   const parsed = await simpleParser(raw, { skipImageLinks: true, skipTextLinks: true });
   const text = parsed.text ?? "";
   const visible = new EmailReplyParser().parseReply(text.replace(/\r\n?/g, "\n"));
-  return cleanText(dropSignOff(visible));
+  return cleanText(dropNameBlock(dropSignOff(visible), parsed.from?.value[0]?.name ?? ""));
 }
 
 // A line that is only a sign-off, such as "Thanks," or "Best regards". Anything after it is
@@ -27,4 +27,22 @@ function dropSignOff(text: string): string {
     if (SIGN_OFF.test(lines[i].trim())) return lines.slice(0, i).join("\n");
   }
   return lines.join("\n");
+}
+
+/**
+ * A signature with no sign-off line: a final paragraph whose first line is the sender's own name
+ * (full or first) from the From header, followed by a title, company or address. Issue 06's eval
+ * found these left in every such email, which sent names and titles to the model. A final
+ * paragraph that only mentions the name in a sentence is kept, and so is a message that is
+ * nothing but the name block.
+ */
+function dropNameBlock(text: string, senderName: string): string {
+  const name = senderName.trim().toLowerCase();
+  if (!name) return text;
+  const paragraphs = text.trimEnd().split(/\n\s*\n/);
+  if (paragraphs.length < 2) return text;
+  const firstLine = paragraphs[paragraphs.length - 1].split("\n")[0].trim().toLowerCase();
+  const firstName = name.split(/\s+/)[0];
+  if (firstLine !== name && firstLine !== firstName) return text;
+  return paragraphs.slice(0, -1).join("\n\n");
 }

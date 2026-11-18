@@ -1,0 +1,15 @@
+From: "Mei Lin" <mei.lin@tessellate.example>
+To: feedback@routewise.example
+Subject: Mass update
+Message-ID: <e14-tessellate-bulk-status@eval.routewise.example>
+Date: Thu, 22 Oct 2026 15:00:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi team,
+
+When a port closes we need to mark dozens of shipments as delayed. Could you add a way to update the status of many shipments at once?
+
+Thank you,
+Mei Lin
+Tessellate Labs

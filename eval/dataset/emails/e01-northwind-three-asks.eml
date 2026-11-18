@@ -1,0 +1,33 @@
+From: "Dana Whitfield" <dana.whitfield@northwind.example>
+To: feedback@routewise.example
+Subject: Re: Quarterly check-in follow-ups
+Message-ID: <e01-northwind-three-asks@eval.routewise.example>
+In-Reply-To: <e01-northwind-three-asks-parent@eval.routewise.example>
+Date: Sun, 15 Nov 2026 15:00:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi Routewise team,
+
+Following up on our call, here's the list we promised.
+
+First, we need to get report tables out of Routewise. Could you add a CSV export on the reports page? Right now someone retypes the on-time numbers into a spreadsheet every Friday.
+
+Second, we're rolling Okta out company-wide this quarter and need single sign-on so people stop juggling another password.
+
+Third, when a shipment goes into exception we only find out when we open the dashboard. A Slack message to our dispatch channel the moment that happens would help a lot.
+
+That's everything for now.
+
+Dana Whitfield
+Head of Operations | Northwind Freight
+200 Dock Street, Portland OR 97201
+Direct: +1 (503) 555-0172
+
+On Fri, Nov 13, 2026, 3:00 PM Routewise Success <success@routewise.example> wrote:
+> Hi Dana,
+>
+> Thanks for the time today. Could you send over the list of improvements your team mentioned?
+>
+> Thanks,
+> Routewise Success

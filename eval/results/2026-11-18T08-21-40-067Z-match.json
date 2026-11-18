@@ -1,0 +1,2108 @@
+{
+  "startedAt": "2026-11-18T08:21:40.067Z",
+  "finishedAt": "2026-11-18T08:25:36.414Z",
+  "aborted": null,
+  "config": {
+    "stage": "match",
+    "runs": 3,
+    "seed": 427051,
+    "maxCostUsd": 5,
+    "alignThreshold": 0.75,
+    "extractor": null,
+    "matcher": "claude-sonnet-5-5/match.v2",
+    "datasetSignedOff": {
+      "by": "PM",
+      "at": "2026-11-18T07:36:59.727Z",
+      "via": "https://claude.ai/artifact/PHNiN1jaNiro1P8DSC7i8A",
+      "edits": 0
+    },
+    "extractEffort": null,
+    "matchEffort": "medium",
+    "prompts": {
+      "match.v2": "adb1a466e409"
+    }
+  },
+  "usage": {
+    "extract": {
+      "calls": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUsd": 0,
+      "p50Ms": 0,
+      "p95Ms": 0
+    },
+    "match": {
+      "calls": 120,
+      "inputTokens": 225202,
+      "outputTokens": 11671,
+      "costUsd": 0.567114,
+      "p50Ms": 1887,
+      "p95Ms": 2387
+    }
+  },
+  "costUsd": 0.567114,
+  "summary": {
+    "runs": 3,
+    "metrics": {
+      "precision": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "recall": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "f1": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      }
+    },
+    "matchAgreement": 1,
+    "extractionAgreement": null
+  },
+  "runs": [
+    {
+      "run": 1,
+      "order": [
+        "e16-cobalt-monday-email",
+        "e25-renewal",
+        "f03-gmail-pdf",
+        "e29-import-question",
+        "e13-harborpine-sso-and-scim",
+        "e23-qbr-scheduling",
+        "f11-gmail-digest",
+        "e19-gmail-custom-fields-thread",
+        "e06-tessellate-google-sso",
+        "e18-quillmart-slack-webhooks",
+        "f12-how-add-user",
+        "f09-harborpine-fields",
+        "f05-oakridge-scim",
+        "f20-thanks-support",
+        "e17-outlook-excel",
+        "e04-bluepeak-scim-thread",
+        "f07-northwind-bulk-webhooks",
+        "e30-duplicate-notifications",
+        "e21-invoice",
+        "e09-cobalt-slack-ops",
+        "f18-prompt-injection",
+        "e01-northwind-three-asks",
+        "f10-tessellate-slack",
+        "f01-bluepeak-okta",
+        "e28-reply-above-quoted-ask",
+        "f02-tessellate-dark",
+        "e24-out-of-office",
+        "e22-login-bug",
+        "e15-oakridge-currency-fields",
+        "f06-quillmart-dark",
+        "f04-cobalt-slack-again",
+        "f17-password-reset",
+        "e08-oakridge-three-asks",
+        "f15-where-export",
+        "e20-thanks",
+        "e05-harborpine-webhooks-bulk",
+        "e11-northwind-webhooks-thread",
+        "e27-card-update",
+        "e02-northwind-spreadsheet",
+        "e07-quillmart-digest-shortcuts",
+        "e03-bluepeak-pdf-and-dark",
+        "f13-csv-broken",
+        "f19-survey",
+        "e12-bluepeak-pdf-followup",
+        "f14-thanks",
+        "e26-thanks-already-shipped",
+        "f08-yahoo-csv",
+        "e14-tessellate-bulk-status",
+        "e10-gmail-dark-mode",
+        "f16-map-bug"
+      ],
+      "matching": {
+        "metrics": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "goldPairs": 56,
+          "predictedPairs": 56,
+          "sharedPairs": 56
+        },
+        "samePairs": [
+          "e12-bluepeak-pdf-followup#0|f03-gmail-pdf#0",
+          "e03-bluepeak-pdf-and-dark#0|f03-gmail-pdf#0",
+          "e13-harborpine-sso-and-scim#1|f05-oakridge-scim#0",
+          "e04-bluepeak-scim-thread#0|e13-harborpine-sso-and-scim#1",
+          "e06-tessellate-google-sso#0|e13-harborpine-sso-and-scim#0",
+          "e01-northwind-three-asks#1|e13-harborpine-sso-and-scim#0",
+          "e13-harborpine-sso-and-scim#0|f01-bluepeak-okta#0",
+          "e19-gmail-custom-fields-thread#0|f09-harborpine-fields#0",
+          "e15-oakridge-currency-fields#1|e19-gmail-custom-fields-thread#0",
+          "e08-oakridge-three-asks#0|e19-gmail-custom-fields-thread#0",
+          "e01-northwind-three-asks#1|e06-tessellate-google-sso#0",
+          "e06-tessellate-google-sso#0|f01-bluepeak-okta#0",
+          "e09-cobalt-slack-ops#0|e18-quillmart-slack-webhooks#0",
+          "e01-northwind-three-asks#2|e18-quillmart-slack-webhooks#0",
+          "e18-quillmart-slack-webhooks#0|f10-tessellate-slack#0",
+          "e18-quillmart-slack-webhooks#0|f04-cobalt-slack-again#0",
+          "e18-quillmart-slack-webhooks#1|f07-northwind-bulk-webhooks#1",
+          "e05-harborpine-webhooks-bulk#0|e18-quillmart-slack-webhooks#1",
+          "e11-northwind-webhooks-thread#0|e18-quillmart-slack-webhooks#1",
+          "e15-oakridge-currency-fields#1|f09-harborpine-fields#0",
+          "e08-oakridge-three-asks#0|f09-harborpine-fields#0",
+          "e04-bluepeak-scim-thread#0|f05-oakridge-scim#0",
+          "e02-northwind-spreadsheet#0|e17-outlook-excel#0",
+          "e17-outlook-excel#0|f08-yahoo-csv#0",
+          "e01-northwind-three-asks#0|e17-outlook-excel#0",
+          "e08-oakridge-three-asks#2|e17-outlook-excel#0",
+          "e14-tessellate-bulk-status#0|f07-northwind-bulk-webhooks#0",
+          "e05-harborpine-webhooks-bulk#1|f07-northwind-bulk-webhooks#0",
+          "e05-harborpine-webhooks-bulk#0|f07-northwind-bulk-webhooks#1",
+          "e11-northwind-webhooks-thread#0|f07-northwind-bulk-webhooks#1",
+          "e01-northwind-three-asks#2|e09-cobalt-slack-ops#0",
+          "e09-cobalt-slack-ops#0|f10-tessellate-slack#0",
+          "e09-cobalt-slack-ops#0|f04-cobalt-slack-again#0",
+          "e01-northwind-three-asks#2|f10-tessellate-slack#0",
+          "e01-northwind-three-asks#2|f04-cobalt-slack-again#0",
+          "e01-northwind-three-asks#1|f01-bluepeak-okta#0",
+          "f04-cobalt-slack-again#0|f10-tessellate-slack#0",
+          "f02-tessellate-dark#0|f06-quillmart-dark#0",
+          "e03-bluepeak-pdf-and-dark#1|f02-tessellate-dark#0",
+          "e10-gmail-dark-mode#0|f02-tessellate-dark#0",
+          "e08-oakridge-three-asks#0|e15-oakridge-currency-fields#1",
+          "e05-harborpine-webhooks-bulk#0|e11-northwind-webhooks-thread#0",
+          "e02-northwind-spreadsheet#0|f08-yahoo-csv#0",
+          "e01-northwind-three-asks#0|e02-northwind-spreadsheet#0",
+          "e02-northwind-spreadsheet#0|e08-oakridge-three-asks#2",
+          "e07-quillmart-digest-shortcuts#0|e16-cobalt-monday-email#0",
+          "e07-quillmart-digest-shortcuts#0|f11-gmail-digest#0",
+          "e03-bluepeak-pdf-and-dark#0|e12-bluepeak-pdf-followup#0",
+          "e01-northwind-three-asks#0|f08-yahoo-csv#0",
+          "e08-oakridge-three-asks#2|f08-yahoo-csv#0",
+          "e05-harborpine-webhooks-bulk#1|e14-tessellate-bulk-status#0",
+          "e16-cobalt-monday-email#0|f11-gmail-digest#0",
+          "e01-northwind-three-asks#0|e08-oakridge-three-asks#2",
+          "e03-bluepeak-pdf-and-dark#1|f06-quillmart-dark#0",
+          "e10-gmail-dark-mode#0|f06-quillmart-dark#0",
+          "e03-bluepeak-pdf-and-dark#1|e10-gmail-dark-mode#0"
+        ],
+        "scoredKeys": [
+          "f03-gmail-pdf#0",
+          "e13-harborpine-sso-and-scim#1",
+          "e13-harborpine-sso-and-scim#0",
+          "e19-gmail-custom-fields-thread#0",
+          "e06-tessellate-google-sso#0",
+          "e18-quillmart-slack-webhooks#0",
+          "e18-quillmart-slack-webhooks#1",
+          "f09-harborpine-fields#0",
+          "f05-oakridge-scim#0",
+          "e17-outlook-excel#0",
+          "e04-bluepeak-scim-thread#0",
+          "f07-northwind-bulk-webhooks#0",
+          "f07-northwind-bulk-webhooks#1",
+          "e09-cobalt-slack-ops#0",
+          "e01-northwind-three-asks#2",
+          "e01-northwind-three-asks#1",
+          "f10-tessellate-slack#0",
+          "f02-tessellate-dark#0",
+          "e15-oakridge-currency-fields#1",
+          "e15-oakridge-currency-fields#0",
+          "f04-cobalt-slack-again#0",
+          "e08-oakridge-three-asks#1",
+          "e05-harborpine-webhooks-bulk#0",
+          "e11-northwind-webhooks-thread#0",
+          "e02-northwind-spreadsheet#0",
+          "e07-quillmart-digest-shortcuts#1",
+          "e07-quillmart-digest-shortcuts#0",
+          "e12-bluepeak-pdf-followup#0",
+          "f08-yahoo-csv#0",
+          "e14-tessellate-bulk-status#0",
+          "e16-cobalt-monday-email#0",
+          "f11-gmail-digest#0",
+          "e01-northwind-three-asks#0",
+          "f01-bluepeak-okta#0",
+          "f06-quillmart-dark#0",
+          "e08-oakridge-three-asks#2",
+          "e08-oakridge-three-asks#0",
+          "e05-harborpine-webhooks-bulk#1",
+          "e03-bluepeak-pdf-and-dark#0",
+          "e03-bluepeak-pdf-and-dark#1",
+          "e10-gmail-dark-mode#0"
+        ],
+        "calls": [
+          {
+            "key": "f03-gmail-pdf#0",
+            "topSimilarity": 0.591821,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e13-harborpine-sso-and-scim#1",
+            "topSimilarity": 0.478589,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e13-harborpine-sso-and-scim#0",
+            "topSimilarity": 0.673505,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "f11-gmail-digest#0",
+            "topSimilarity": 0.731407,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e19-gmail-custom-fields-thread#0",
+            "topSimilarity": 0.63433,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e06-tessellate-google-sso#0",
+            "topSimilarity": 0.773671,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e18-quillmart-slack-webhooks#0",
+            "topSimilarity": 0.636214,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e18-quillmart-slack-webhooks#1",
+            "topSimilarity": 0.683465,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "f09-harborpine-fields#0",
+            "topSimilarity": 0.836098,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f05-oakridge-scim#0",
+            "topSimilarity": 0.712326,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e17-outlook-excel#0",
+            "topSimilarity": 0.7035,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e04-bluepeak-scim-thread#0",
+            "topSimilarity": 0.770195,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f07-northwind-bulk-webhooks#0",
+            "topSimilarity": 0.640228,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "f07-northwind-bulk-webhooks#1",
+            "topSimilarity": 0.713576,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e09-cobalt-slack-ops#0",
+            "topSimilarity": 0.801388,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e01-northwind-three-asks#2",
+            "topSimilarity": 0.896845,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e01-northwind-three-asks#1",
+            "topSimilarity": 0.799042,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e01-northwind-three-asks#0",
+            "topSimilarity": 0.783208,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f10-tessellate-slack#0",
+            "topSimilarity": 0.846099,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f01-bluepeak-okta#0",
+            "topSimilarity": 0.805676,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f02-tessellate-dark#0",
+            "topSimilarity": 0.598963,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e15-oakridge-currency-fields#1",
+            "topSimilarity": 0.795069,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e15-oakridge-currency-fields#0",
+            "topSimilarity": 0.630495,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "f06-quillmart-dark#0",
+            "topSimilarity": 0.808721,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f04-cobalt-slack-again#0",
+            "topSimilarity": 0.874948,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e08-oakridge-three-asks#2",
+            "topSimilarity": 0.813645,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e08-oakridge-three-asks#1",
+            "topSimilarity": 0.619705,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e08-oakridge-three-asks#0",
+            "topSimilarity": 0.879778,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e05-harborpine-webhooks-bulk#0",
+            "topSimilarity": 0.787807,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e05-harborpine-webhooks-bulk#1",
+            "topSimilarity": 0.767548,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e11-northwind-webhooks-thread#0",
+            "topSimilarity": 0.809886,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e02-northwind-spreadsheet#0",
+            "topSimilarity": 0.748476,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e07-quillmart-digest-shortcuts#1",
+            "topSimilarity": 0.708507,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e07-quillmart-digest-shortcuts#0",
+            "topSimilarity": 0.83068,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e03-bluepeak-pdf-and-dark#0",
+            "topSimilarity": 0.790391,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e03-bluepeak-pdf-and-dark#1",
+            "topSimilarity": 0.8125,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e12-bluepeak-pdf-followup#0",
+            "topSimilarity": 0.787271,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f08-yahoo-csv#0",
+            "topSimilarity": 0.791079,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e14-tessellate-bulk-status#0",
+            "topSimilarity": 0.814106,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e10-gmail-dark-mode#0",
+            "topSimilarity": 0.806558,
+            "decision": "existing",
+            "correct": true
+          }
+        ],
+        "buckets": [
+          {
+            "title": "Download reports as PDF documents",
+            "members": [
+              {
+                "key": "f03-gmail-pdf#0",
+                "title": "Download reports as PDF",
+                "reason": "The request is for a formatted PDF document of a report, while the only candidate, the weekly recap email, delivers a scheduled summary by email, which is a different output and channel."
+              },
+              {
+                "key": "e12-bluepeak-pdf-followup#0",
+                "title": "Export reports as printable PDF",
+                "reason": "The request wants reports as a printable, formatted PDF for board meetings, which is the same PDF document capability already requested under the title about downloading reports as PDF documents, and is distinct from tabular Excel/CSV export."
+              },
+              {
+                "key": "e03-bluepeak-pdf-and-dark#0",
+                "title": "Export reports to PDF",
+                "reason": "Both ask for reports to be downloaded as a formatted PDF document to share with others, and the specific report or audience (board pack versus clients) doesn't change the capability."
+              }
+            ]
+          },
+          {
+            "title": "Provision and deprovision users via SCIM",
+            "members": [
+              {
+                "key": "e13-harborpine-sso-and-scim#1",
+                "title": "Provision users from Okta via SCIM",
+                "reason": "The request is for automatic account creation and removal from an identity provider (user provisioning), which is unrelated to downloading reports as PDF documents or sending a weekly recap email, so neither existing suggestion would deliver it."
+              },
+              {
+                "key": "f05-oakridge-scim#0",
+                "title": "Sync users automatically from the identity provider",
+                "reason": "Both ask for user accounts to be created and removed automatically from the customer's identity provider, which is the same user provisioning capability regardless of the vendor or the seasonal-staff use case."
+              },
+              {
+                "key": "e04-bluepeak-scim-thread#0",
+                "title": "Provision and deprovision users from Azure AD",
+                "reason": "Both ask for user accounts to be created and removed automatically from an identity provider, and Azure AD versus Okta is only a vendor difference within the same user provisioning capability."
+              }
+            ]
+          },
+          {
+            "title": "Add single sign-on (SAML)",
+            "members": [
+              {
+                "key": "e13-harborpine-sso-and-scim#0",
+                "title": "Log in through Okta SAML",
+                "reason": "Logging in through an identity provider via SAML is a different capability from automatically creating and removing accounts through SCIM provisioning, and it has nothing in common with PDF report downloads or weekly recap emails."
+              },
+              {
+                "key": "e06-tessellate-google-sso#0",
+                "title": "Sign in with Google Workspace SAML",
+                "reason": "Both ask for staff to log in through a company identity provider over SAML instead of separate passwords, and the choice of Google Workspace versus Okta is only a vendor difference within the same single sign-on capability."
+              },
+              {
+                "key": "e01-northwind-three-asks#1",
+                "title": "Add single sign-on with Okta",
+                "reason": "The request is for logging in through Okta so staff avoid separate passwords, which the existing single sign-on (SAML) suggestion already covers, including its Okta login request; it does not involve automatic account creation or removal."
+              },
+              {
+                "key": "f01-bluepeak-okta#0",
+                "title": "Support Okta login",
+                "reason": "The customer wants to log in with their Okta accounts instead of a separate password, which is the same single sign-on capability that the Add single sign-on (SAML) requests describe, including the Okta ones."
+              }
+            ]
+          },
+          {
+            "title": "Add custom fields to records",
+            "members": [
+              {
+                "key": "e19-gmail-custom-fields-thread#0",
+                "title": "Add custom fields to orders",
+                "reason": "The request is for user-defined data fields on orders, which is unrelated to PDF report downloads, weekly recap emails, SCIM provisioning, or SAML single sign-on, so none of those would deliver it.}"
+              },
+              {
+                "key": "f09-harborpine-fields#0",
+                "title": "Add custom fields to orders",
+                "reason": "Both ask for user-defined custom fields on orders, so the same capability covers them; the cost center tagging and filtering is just a different use of the same custom fields feature."
+              },
+              {
+                "key": "e15-oakridge-currency-fields#1",
+                "title": "Define custom order fields",
+                "reason": "Defining their own order fields, such as a customs broker field, is the same custom fields capability that existing requests ask for on orders, only with a different example field."
+              },
+              {
+                "key": "e08-oakridge-three-asks#0",
+                "title": "Add custom fields to orders",
+                "reason": "The customer wants to define their own fields on orders, which is the same custom fields capability the existing suggestion covers, differing only in which field examples they mention."
+              }
+            ]
+          },
+          {
+            "title": "Send real-time alerts to Slack",
+            "members": [
+              {
+                "key": "e18-quillmart-slack-webhooks#0",
+                "title": "Post shipment exceptions to Slack",
+                "reason": "Posting exceptions into a Slack channel as they happen is a real-time chat-tool alert, which none of the candidates (a weekly recap email, PDF reports, custom fields, SCIM provisioning, or SAML sign-on) would deliver."
+              },
+              {
+                "key": "e09-cobalt-slack-ops#0",
+                "title": "Post late-delivery alerts to Slack",
+                "reason": "Both ask for real-time alerts posted into a Slack channel when a delivery problem occurs; late deliveries versus shipment exceptions is only a difference in the triggering event, not in the capability.}"
+              },
+              {
+                "key": "e01-northwind-three-asks#2",
+                "title": "Send Slack alerts for shipment exceptions",
+                "reason": "The request for Slack messages when a shipment goes into exception is the same capability as the existing Slack alerts suggestion, which already includes posting shipment exceptions to a Slack channel in real time."
+              },
+              {
+                "key": "f10-tessellate-slack#0",
+                "title": "Add Slack alerts for shipment problems",
+                "reason": "The request wants shipment problems such as delays or failed deliveries pushed to Slack, which is the same chat-alert capability as Send real-time alerts to Slack, where requests already cover shipment exceptions and late deliveries."
+              },
+              {
+                "key": "f04-cobalt-slack-again#0",
+                "title": "Send Slack notifications for late deliveries",
+                "reason": "The request asks for Slack messages when a delivery is late, which is the same capability as the existing Send real-time alerts to Slack suggestion, whose requests also want late-delivery and shipment-problem alerts posted to Slack channels."
+              }
+            ]
+          },
+          {
+            "title": "Add webhooks for event notifications",
+            "members": [
+              {
+                "key": "e18-quillmart-slack-webhooks#1",
+                "title": "Add webhooks for delivery events",
+                "reason": "The request needs callbacks to the customer's own order system, a different channel and consumer from the Slack alerts, weekly summary email, PDF download, custom fields, or single sign-on suggestions, so none of them would deliver it."
+              },
+              {
+                "key": "f07-northwind-bulk-webhooks#1",
+                "title": "Send status-change events to a customer URL",
+                "reason": "Both ask for the system to call a customer-chosen URL when a shipment event occurs so their own system (order system or ERP) stays in sync, which is the same webhook capability regardless of which event triggers it."
+              },
+              {
+                "key": "e05-harborpine-webhooks-bulk#0",
+                "title": "Send webhooks on shipment status changes",
+                "reason": "The request asks for callbacks to the customer's own system when shipment status changes, which is the same capability as the existing webhooks for event notifications, whose requests also want events sent to a customer URL."
+              },
+              {
+                "key": "e11-northwind-webhooks-thread#0",
+                "title": "Send status-change callbacks to customer systems",
+                "reason": "The customer wants an HTTP callback sent to their own system when a shipment status changes so they can stop polling, which is the same webhook capability the existing webhooks suggestion covers for other customers' ERP and order systems."
+              }
+            ]
+          },
+          {
+            "title": "Export reports to Excel or CSV",
+            "members": [
+              {
+                "key": "e17-outlook-excel#0",
+                "title": "Export deliveries report to Excel",
+                "reason": "The request wants a tabular spreadsheet export of report data, which none of the candidates provide; the PDF download is a formatted document for a different purpose, and the other candidates cover custom fields, webhooks, Slack alerts and a summary email."
+              },
+              {
+                "key": "e02-northwind-spreadsheet#0",
+                "title": "Download reports as a spreadsheet",
+                "reason": "Downloading the carrier performance report as a spreadsheet is the same tabular export capability as the existing Export reports to Excel or CSV suggestion, just applied to a different report.}"
+              },
+              {
+                "key": "f08-yahoo-csv#0",
+                "title": "Add CSV download to reports",
+                "reason": "The request for a CSV download on reports is the same tabular export capability as the Export reports to Excel or CSV suggestion, and the Google Sheets use is just a reason for wanting it."
+              },
+              {
+                "key": "e01-northwind-three-asks#0",
+                "title": "Export reports to CSV",
+                "reason": "Both ask for a tabular spreadsheet-style download (CSV or Excel) of report data, so the existing Export reports to Excel or CSV suggestion would deliver it."
+              },
+              {
+                "key": "e08-oakridge-three-asks#2",
+                "title": "Export shipment history to CSV",
+                "reason": "Exporting shipment history to CSV is the same tabular export capability as exporting reports to Excel or CSV; only the data source being exported differs."
+              }
+            ]
+          },
+          {
+            "title": "Bulk edit multiple records at once",
+            "members": [
+              {
+                "key": "f07-northwind-bulk-webhooks#0",
+                "title": "Change carrier for many shipments at once",
+                "reason": "The request is for changing a field across a batch of shipments in one action, which is a bulk-edit capability that none of the candidates (Slack alerts, custom fields, webhooks, SCIM provisioning, weekly recap email) would deliver."
+              },
+              {
+                "key": "e14-tessellate-bulk-status#0",
+                "title": "Update status for many shipments at once",
+                "reason": "Changing the status of many shipments in one action is the same bulk-edit capability as the existing requests to change the carrier or date on many shipments at once; only the field being changed differs."
+              },
+              {
+                "key": "e05-harborpine-webhooks-bulk#1",
+                "title": "Bulk edit shipments",
+                "reason": "Changing the date on many shipments at once and changing the carrier on many shipments at once are the same bulk-edit capability, differing only in which field is changed."
+              }
+            ]
+          },
+          {
+            "title": "Add dark mode theme",
+            "members": [
+              {
+                "key": "f02-tessellate-dark#0",
+                "title": "Add a night mode for the dashboard",
+                "reason": "The request is for a dark display theme for the dashboard, which is a visual appearance capability that none of the candidates (weekly recap email, Slack alerts, custom fields, single sign-on, user provisioning) would deliver."
+              },
+              {
+                "key": "f06-quillmart-dark#0",
+                "title": "Add dark mode",
+                "reason": "Both this request and the existing dark mode theme suggestion ask for a dark display theme for the interface, so one capability would satisfy them."
+              },
+              {
+                "key": "e03-bluepeak-pdf-and-dark#1",
+                "title": "Add a dark theme",
+                "reason": "Both ask for a dark display theme so screens are easier on the eyes in dim or night-time settings, which one dark mode capability would cover."
+              },
+              {
+                "key": "e10-gmail-dark-mode#0",
+                "title": "Add dark mode",
+                "reason": "The request for a dark mode for eye comfort is the same capability as the Add dark mode theme suggestion, differing only in the reason given."
+              }
+            ]
+          },
+          {
+            "title": "Display costs in multiple currencies",
+            "members": [
+              {
+                "key": "e15-oakridge-currency-fields#0",
+                "title": "Show costs in multiple currencies",
+                "reason": "The request is for showing dashboard costs in other currencies such as CAD or the billing currency, which none of the candidates (custom fields, bulk edit, export, Slack alerts, webhooks) would deliver."
+              }
+            ]
+          },
+          {
+            "title": "Add an audit log of user actions",
+            "members": [
+              {
+                "key": "e08-oakridge-three-asks#1",
+                "title": "Add an audit log of user actions",
+                "reason": "The request is for a record of who changed what in the account for compliance, which none of the candidates would deliver: they cover automatic user provisioning, custom fields, summary emails, data exports, and single sign-on.}"
+              }
+            ]
+          },
+          {
+            "title": "Add keyboard shortcuts for list navigation",
+            "members": [
+              {
+                "key": "e07-quillmart-digest-shortcuts#1",
+                "title": "Add keyboard shortcuts for the shipment list",
+                "reason": "Keyboard navigation of the shipment list is a UI interaction feature, which none of the candidates (Slack alerts, bulk editing, webhooks, custom fields, weekly recap email) would deliver."
+              }
+            ]
+          },
+          {
+            "title": "Send a weekly recap email",
+            "members": [
+              {
+                "key": "e07-quillmart-digest-shortcuts#0",
+                "title": "Send a weekly summary email",
+                "reason": "Both ask for a scheduled weekly summary email with headline delivery numbers for people who don't log in often, so the weekly recap email would cover this; the specific metrics named (on-time rate, exceptions) are just content details.}"
+              },
+              {
+                "key": "e16-cobalt-monday-email#0",
+                "title": "Send a weekly recap email",
+                "reason": "No similar suggestion yet, so this started a new one."
+              },
+              {
+                "key": "f11-gmail-digest#0",
+                "title": "Send a weekly summary email",
+                "reason": "Both ask for a scheduled weekly digest email with summary numbers, so the same capability as the weekly recap email would satisfy them; the specific metrics (loads delivered and late) are just content details."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "order": [
+        "e23-qbr-scheduling",
+        "e22-login-bug",
+        "e07-quillmart-digest-shortcuts",
+        "e25-renewal",
+        "e30-duplicate-notifications",
+        "e08-oakridge-three-asks",
+        "e17-outlook-excel",
+        "f16-map-bug",
+        "e29-import-question",
+        "e09-cobalt-slack-ops",
+        "e03-bluepeak-pdf-and-dark",
+        "e20-thanks",
+        "f12-how-add-user",
+        "e16-cobalt-monday-email",
+        "f09-harborpine-fields",
+        "f13-csv-broken",
+        "e27-card-update",
+        "f18-prompt-injection",
+        "e06-tessellate-google-sso",
+        "f02-tessellate-dark",
+        "e02-northwind-spreadsheet",
+        "f19-survey",
+        "e04-bluepeak-scim-thread",
+        "e11-northwind-webhooks-thread",
+        "e18-quillmart-slack-webhooks",
+        "e13-harborpine-sso-and-scim",
+        "e24-out-of-office",
+        "f15-where-export",
+        "e19-gmail-custom-fields-thread",
+        "f10-tessellate-slack",
+        "e14-tessellate-bulk-status",
+        "f01-bluepeak-okta",
+        "f06-quillmart-dark",
+        "e15-oakridge-currency-fields",
+        "f05-oakridge-scim",
+        "e10-gmail-dark-mode",
+        "f03-gmail-pdf",
+        "f08-yahoo-csv",
+        "f14-thanks",
+        "e26-thanks-already-shipped",
+        "e28-reply-above-quoted-ask",
+        "e12-bluepeak-pdf-followup",
+        "f04-cobalt-slack-again",
+        "f07-northwind-bulk-webhooks",
+        "f20-thanks-support",
+        "f17-password-reset",
+        "e01-northwind-three-asks",
+        "f11-gmail-digest",
+        "e21-invoice",
+        "e05-harborpine-webhooks-bulk"
+      ],
+      "matching": {
+        "metrics": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "goldPairs": 56,
+          "predictedPairs": 56,
+          "sharedPairs": 56
+        },
+        "samePairs": [
+          "e08-oakridge-three-asks#0|f09-harborpine-fields#0",
+          "e08-oakridge-three-asks#0|e15-oakridge-currency-fields#1",
+          "e08-oakridge-three-asks#0|e19-gmail-custom-fields-thread#0",
+          "e05-harborpine-webhooks-bulk#1|e14-tessellate-bulk-status#0",
+          "e05-harborpine-webhooks-bulk#1|f07-northwind-bulk-webhooks#0",
+          "e08-oakridge-three-asks#2|e17-outlook-excel#0",
+          "e02-northwind-spreadsheet#0|e08-oakridge-three-asks#2",
+          "e08-oakridge-three-asks#2|f08-yahoo-csv#0",
+          "e01-northwind-three-asks#0|e08-oakridge-three-asks#2",
+          "e02-northwind-spreadsheet#0|e17-outlook-excel#0",
+          "e17-outlook-excel#0|f08-yahoo-csv#0",
+          "e01-northwind-three-asks#0|e17-outlook-excel#0",
+          "e09-cobalt-slack-ops#0|f10-tessellate-slack#0",
+          "e01-northwind-three-asks#2|e09-cobalt-slack-ops#0",
+          "e09-cobalt-slack-ops#0|e18-quillmart-slack-webhooks#0",
+          "e09-cobalt-slack-ops#0|f04-cobalt-slack-again#0",
+          "e03-bluepeak-pdf-and-dark#0|f03-gmail-pdf#0",
+          "e03-bluepeak-pdf-and-dark#0|e12-bluepeak-pdf-followup#0",
+          "e07-quillmart-digest-shortcuts#0|e16-cobalt-monday-email#0",
+          "e16-cobalt-monday-email#0|f11-gmail-digest#0",
+          "e15-oakridge-currency-fields#1|f09-harborpine-fields#0",
+          "e19-gmail-custom-fields-thread#0|f09-harborpine-fields#0",
+          "e06-tessellate-google-sso#0|e13-harborpine-sso-and-scim#0",
+          "e01-northwind-three-asks#1|e06-tessellate-google-sso#0",
+          "e06-tessellate-google-sso#0|f01-bluepeak-okta#0",
+          "e02-northwind-spreadsheet#0|f08-yahoo-csv#0",
+          "e01-northwind-three-asks#0|e02-northwind-spreadsheet#0",
+          "e04-bluepeak-scim-thread#0|e13-harborpine-sso-and-scim#1",
+          "e04-bluepeak-scim-thread#0|f05-oakridge-scim#0",
+          "e11-northwind-webhooks-thread#0|e18-quillmart-slack-webhooks#1",
+          "e11-northwind-webhooks-thread#0|f07-northwind-bulk-webhooks#1",
+          "e05-harborpine-webhooks-bulk#0|e11-northwind-webhooks-thread#0",
+          "e18-quillmart-slack-webhooks#1|f07-northwind-bulk-webhooks#1",
+          "e05-harborpine-webhooks-bulk#0|e18-quillmart-slack-webhooks#1",
+          "e13-harborpine-sso-and-scim#1|f05-oakridge-scim#0",
+          "e01-northwind-three-asks#1|e13-harborpine-sso-and-scim#0",
+          "e13-harborpine-sso-and-scim#0|f01-bluepeak-okta#0",
+          "e01-northwind-three-asks#2|f10-tessellate-slack#0",
+          "e18-quillmart-slack-webhooks#0|f10-tessellate-slack#0",
+          "f04-cobalt-slack-again#0|f10-tessellate-slack#0",
+          "e14-tessellate-bulk-status#0|f07-northwind-bulk-webhooks#0",
+          "e15-oakridge-currency-fields#1|e19-gmail-custom-fields-thread#0",
+          "e12-bluepeak-pdf-followup#0|f03-gmail-pdf#0",
+          "e01-northwind-three-asks#0|f08-yahoo-csv#0",
+          "e05-harborpine-webhooks-bulk#0|f07-northwind-bulk-webhooks#1",
+          "e01-northwind-three-asks#2|e18-quillmart-slack-webhooks#0",
+          "e01-northwind-three-asks#2|f04-cobalt-slack-again#0",
+          "e01-northwind-three-asks#1|f01-bluepeak-okta#0",
+          "e07-quillmart-digest-shortcuts#0|f11-gmail-digest#0",
+          "e03-bluepeak-pdf-and-dark#1|f02-tessellate-dark#0",
+          "e03-bluepeak-pdf-and-dark#1|f06-quillmart-dark#0",
+          "e03-bluepeak-pdf-and-dark#1|e10-gmail-dark-mode#0",
+          "f02-tessellate-dark#0|f06-quillmart-dark#0",
+          "e10-gmail-dark-mode#0|f02-tessellate-dark#0",
+          "e18-quillmart-slack-webhooks#0|f04-cobalt-slack-again#0",
+          "e10-gmail-dark-mode#0|f06-quillmart-dark#0"
+        ],
+        "scoredKeys": [
+          "e07-quillmart-digest-shortcuts#1",
+          "e08-oakridge-three-asks#0",
+          "e08-oakridge-three-asks#1",
+          "e05-harborpine-webhooks-bulk#1",
+          "e08-oakridge-three-asks#2",
+          "e17-outlook-excel#0",
+          "e09-cobalt-slack-ops#0",
+          "e03-bluepeak-pdf-and-dark#0",
+          "e16-cobalt-monday-email#0",
+          "f09-harborpine-fields#0",
+          "e06-tessellate-google-sso#0",
+          "e02-northwind-spreadsheet#0",
+          "e04-bluepeak-scim-thread#0",
+          "e11-northwind-webhooks-thread#0",
+          "e18-quillmart-slack-webhooks#1",
+          "e13-harborpine-sso-and-scim#1",
+          "e13-harborpine-sso-and-scim#0",
+          "f10-tessellate-slack#0",
+          "e14-tessellate-bulk-status#0",
+          "e15-oakridge-currency-fields#0",
+          "e15-oakridge-currency-fields#1",
+          "f05-oakridge-scim#0",
+          "f03-gmail-pdf#0",
+          "f08-yahoo-csv#0",
+          "e12-bluepeak-pdf-followup#0",
+          "f07-northwind-bulk-webhooks#0",
+          "f07-northwind-bulk-webhooks#1",
+          "e01-northwind-three-asks#2",
+          "e01-northwind-three-asks#1",
+          "e05-harborpine-webhooks-bulk#0",
+          "e07-quillmart-digest-shortcuts#0",
+          "e03-bluepeak-pdf-and-dark#1",
+          "f02-tessellate-dark#0",
+          "e18-quillmart-slack-webhooks#0",
+          "e19-gmail-custom-fields-thread#0",
+          "f01-bluepeak-okta#0",
+          "f06-quillmart-dark#0",
+          "e10-gmail-dark-mode#0",
+          "f04-cobalt-slack-again#0",
+          "e01-northwind-three-asks#0",
+          "f11-gmail-digest#0"
+        ],
+        "calls": [
+          {
+            "key": "e07-quillmart-digest-shortcuts#1",
+            "topSimilarity": 0.591464,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e08-oakridge-three-asks#0",
+            "topSimilarity": 0.61215,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e08-oakridge-three-asks#1",
+            "topSimilarity": 0.595217,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e08-oakridge-three-asks#2",
+            "topSimilarity": 0.631148,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e17-outlook-excel#0",
+            "topSimilarity": 0.799159,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e09-cobalt-slack-ops#0",
+            "topSimilarity": 0.636251,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e03-bluepeak-pdf-and-dark#1",
+            "topSimilarity": 0.574604,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e03-bluepeak-pdf-and-dark#0",
+            "topSimilarity": 0.767334,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e16-cobalt-monday-email#0",
+            "topSimilarity": 0.786197,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f09-harborpine-fields#0",
+            "topSimilarity": 0.836665,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e06-tessellate-google-sso#0",
+            "topSimilarity": 0.56135,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "f02-tessellate-dark#0",
+            "topSimilarity": 0.773153,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e02-northwind-spreadsheet#0",
+            "topSimilarity": 0.734773,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e04-bluepeak-scim-thread#0",
+            "topSimilarity": 0.605806,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e11-northwind-webhooks-thread#0",
+            "topSimilarity": 0.662599,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e18-quillmart-slack-webhooks#0",
+            "topSimilarity": 0.801388,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e18-quillmart-slack-webhooks#1",
+            "topSimilarity": 0.698471,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e13-harborpine-sso-and-scim#1",
+            "topSimilarity": 0.711579,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e13-harborpine-sso-and-scim#0",
+            "topSimilarity": 0.773671,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e19-gmail-custom-fields-thread#0",
+            "topSimilarity": 0.879778,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f10-tessellate-slack#0",
+            "topSimilarity": 0.835977,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e14-tessellate-bulk-status#0",
+            "topSimilarity": 0.72394,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "f01-bluepeak-okta#0",
+            "topSimilarity": 0.804844,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f06-quillmart-dark#0",
+            "topSimilarity": 0.8125,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e15-oakridge-currency-fields#0",
+            "topSimilarity": 0.630495,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e15-oakridge-currency-fields#1",
+            "topSimilarity": 0.815072,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f05-oakridge-scim#0",
+            "topSimilarity": 0.770195,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e10-gmail-dark-mode#0",
+            "topSimilarity": 0.806558,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f03-gmail-pdf#0",
+            "topSimilarity": 0.790391,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f08-yahoo-csv#0",
+            "topSimilarity": 0.765103,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e12-bluepeak-pdf-followup#0",
+            "topSimilarity": 0.787271,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f04-cobalt-slack-again#0",
+            "topSimilarity": 0.874948,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f07-northwind-bulk-webhooks#0",
+            "topSimilarity": 0.814106,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f07-northwind-bulk-webhooks#1",
+            "topSimilarity": 0.809886,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e01-northwind-three-asks#2",
+            "topSimilarity": 0.896845,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e01-northwind-three-asks#0",
+            "topSimilarity": 0.813645,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e01-northwind-three-asks#1",
+            "topSimilarity": 0.805676,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f11-gmail-digest#0",
+            "topSimilarity": 0.83068,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e05-harborpine-webhooks-bulk#0",
+            "topSimilarity": 0.80597,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e05-harborpine-webhooks-bulk#1",
+            "topSimilarity": 0.767548,
+            "decision": "existing",
+            "correct": true
+          }
+        ],
+        "buckets": [
+          {
+            "title": "Add keyboard shortcuts for list navigation",
+            "members": [
+              {
+                "key": "e07-quillmart-digest-shortcuts#1",
+                "title": "Add keyboard shortcuts for the shipment list",
+                "reason": "The request is about keyboard navigation within the app's shipment list, which is unrelated to the scheduled summary email capability in the existing suggestion, so a separate capability is needed."
+              }
+            ]
+          },
+          {
+            "title": "Add custom fields to records",
+            "members": [
+              {
+                "key": "e08-oakridge-three-asks#0",
+                "title": "Add custom fields to orders",
+                "reason": "Letting customers define their own fields on orders is a distinct data-model capability, unrelated to keyboard shortcuts for list navigation or a scheduled weekly summary email.}"
+              },
+              {
+                "key": "f09-harborpine-fields#0",
+                "title": "Add custom fields to orders",
+                "reason": "Both ask for user-defined custom fields on orders, and the cost center tagging and filtering is the same capability as the lot number and temperature range example in Add custom fields to records."
+              },
+              {
+                "key": "e15-oakridge-currency-fields#1",
+                "title": "Define custom order fields",
+                "reason": "The request to define their own order fields is the same capability as the existing suggestion for adding custom fields to records, where other customers want their own fields on orders; the specific field named doesn't change what would be built."
+              },
+              {
+                "key": "e19-gmail-custom-fields-thread#0",
+                "title": "Add custom fields to orders",
+                "reason": "Both ask for user-defined custom fields on orders, so the same capability covers them; the specific fields (PO number, dock door versus lot number, cost center) don't change what would be built."
+              }
+            ]
+          },
+          {
+            "title": "Add an audit log of user actions",
+            "members": [
+              {
+                "key": "e08-oakridge-three-asks#1",
+                "title": "Add an audit log of user actions",
+                "reason": "None of the existing suggestions (weekly summary email, custom fields on records, keyboard shortcuts for list navigation) would deliver a record of who changed what in the account, which is a separate compliance capability."
+              }
+            ]
+          },
+          {
+            "title": "Bulk update records in one action",
+            "members": [
+              {
+                "key": "e05-harborpine-webhooks-bulk#1",
+                "title": "Bulk edit shipments",
+                "reason": "Changing the date on many shipments at once is the same bulk-edit capability as changing carrier or status on many shipments in one action; only the field being changed differs."
+              },
+              {
+                "key": "e14-tessellate-bulk-status#0",
+                "title": "Update status for many shipments at once",
+                "reason": "The request is to change the status of many shipments in a single action, a bulk-edit capability that none of the candidates (webhooks, keyboard shortcuts, Slack alerts, custom fields, CSV export) would deliver."
+              },
+              {
+                "key": "f07-northwind-bulk-webhooks#0",
+                "title": "Change carrier for many shipments at once",
+                "reason": "Changing the carrier on many shipments at once is the same bulk-edit capability as updating the status of many shipments in one action; only the field being changed differs."
+              }
+            ]
+          },
+          {
+            "title": "Export data to CSV",
+            "members": [
+              {
+                "key": "e08-oakridge-three-asks#2",
+                "title": "Export shipment history to CSV",
+                "reason": "None of the candidates would deliver a tabular CSV download; the weekly summary email, keyboard shortcuts, custom fields and user-action audit log are different capabilities, and the audit purpose here is only the reason for wanting the export."
+              },
+              {
+                "key": "e17-outlook-excel#0",
+                "title": "Export deliveries report to Excel",
+                "reason": "Exporting the deliveries report to Excel and exporting shipment history to CSV are both tabular data exports, and only the report and file name differ, so one export capability covers both."
+              },
+              {
+                "key": "e02-northwind-spreadsheet#0",
+                "title": "Download reports as a spreadsheet",
+                "reason": "Downloading the carrier performance report as a spreadsheet is the same tabular export capability as exporting data to CSV or Excel; only the report differs."
+              },
+              {
+                "key": "f08-yahoo-csv#0",
+                "title": "Add CSV download to reports",
+                "reason": "A CSV download on reports is the same tabular export capability that the Export data to CSV suggestion already covers (spreadsheet, CSV and Excel downloads of reports and other data), and it differs from the formatted PDF export."
+              },
+              {
+                "key": "e01-northwind-three-asks#0",
+                "title": "Export reports to CSV",
+                "reason": "Wanting a CSV download of the reports page is the same tabular export capability as the existing export data to CSV suggestion, which already includes a CSV download on reports; only the screen differs."
+              }
+            ]
+          },
+          {
+            "title": "Send alerts to Slack channels",
+            "members": [
+              {
+                "key": "e09-cobalt-slack-ops#0",
+                "title": "Post late-delivery alerts to Slack",
+                "reason": "The request needs real-time alert messages posted to a chat tool, which none of the candidates deliver; the weekly summary email is a different channel and cadence, and the other suggestions cover shortcuts, exports, custom fields and auditing."
+              },
+              {
+                "key": "f10-tessellate-slack#0",
+                "title": "Add Slack alerts for shipment problems",
+                "reason": "The request asks for shipment problem alerts such as delays and failed deliveries posted to Slack, which is the same chat-channel alerting capability as the existing suggestion to send alerts to Slack channels."
+              },
+              {
+                "key": "e01-northwind-three-asks#2",
+                "title": "Send Slack alerts for shipment exceptions",
+                "reason": "The request wants shipment exceptions posted to a Slack channel in real time, which is the same capability as the existing Send alerts to Slack channels suggestion, whose requests also ask for shipment problems posted to Slack."
+              },
+              {
+                "key": "e18-quillmart-slack-webhooks#0",
+                "title": "Post shipment exceptions to Slack",
+                "reason": "Posting shipment exceptions to a Slack channel is the same chat-tool alerting capability as sending alerts to Slack channels; only the triggering event (exceptions versus late deliveries) differs."
+              },
+              {
+                "key": "f04-cobalt-slack-again#0",
+                "title": "Send Slack notifications for late deliveries",
+                "reason": "The request asks for a Slack message when a delivery is late, which is the same chat-channel alert capability already covered by Send alerts to Slack channels."
+              }
+            ]
+          },
+          {
+            "title": "Export reports as formatted PDF",
+            "members": [
+              {
+                "key": "e03-bluepeak-pdf-and-dark#0",
+                "title": "Export reports to PDF",
+                "reason": "The request is for a formatted PDF document to put in a board deck, which is a different output and purpose from the tabular CSV/Excel export in Export data to CSV, and none of the other suggestions (email summary, Slack alerts, keyboard shortcuts, custom fields) would deliver it.}"
+              },
+              {
+                "key": "f03-gmail-pdf#0",
+                "title": "Download reports as PDF",
+                "reason": "Both ask for reports to be downloadable as a formatted PDF document to share professionally, so the same capability as Export reports as formatted PDF would satisfy them, and it is distinct from tabular CSV/Excel export."
+              },
+              {
+                "key": "e12-bluepeak-pdf-followup#0",
+                "title": "Export reports as printable PDF",
+                "reason": "Both ask for reports as a formatted, printable PDF document for sharing in board packs or with clients, which the Export reports as formatted PDF suggestion would deliver."
+              }
+            ]
+          },
+          {
+            "title": "Send a weekly summary email",
+            "members": [
+              {
+                "key": "e16-cobalt-monday-email#0",
+                "title": "Send a weekly recap email",
+                "reason": "Both ask for a scheduled once-a-week summary email with headline numbers, so the weekly summary email capability would satisfy both."
+              },
+              {
+                "key": "e07-quillmart-digest-shortcuts#0",
+                "title": "Send a weekly summary email",
+                "reason": "No similar suggestion yet, so this started a new one."
+              },
+              {
+                "key": "f11-gmail-digest#0",
+                "title": "Send a weekly summary email",
+                "reason": "Both ask for a scheduled weekly summary email of delivery numbers for people who don't log in daily, so the same capability serves them; the loads-delivered-and-late content is just a detail of what the summary contains."
+              }
+            ]
+          },
+          {
+            "title": "Add single sign-on (SAML)",
+            "members": [
+              {
+                "key": "e06-tessellate-google-sso#0",
+                "title": "Sign in with Google Workspace SAML",
+                "reason": "The request is for logging in through an identity provider over SAML, which none of the candidates (audit log, weekly summary email, CSV export, Slack alerts, custom fields) would deliver."
+              },
+              {
+                "key": "e13-harborpine-sso-and-scim#0",
+                "title": "Log in through Okta SAML",
+                "reason": "Logging in through Okta over SAML is the same single sign-on capability as signing in with Google Workspace over SAML; only the identity provider differs, and it is not about automatic account provisioning."
+              },
+              {
+                "key": "e01-northwind-three-asks#1",
+                "title": "Add single sign-on with Okta",
+                "reason": "The request is to log in through Okta so staff don't need a separate password, which is the same login capability as the existing single sign-on (SAML) suggestion, not account provisioning."
+              },
+              {
+                "key": "f01-bluepeak-okta#0",
+                "title": "Support Okta login",
+                "reason": "Logging in with Okta accounts is the same capability as the single sign-on (SAML) suggestion, since the identity provider vendor doesn't change what gets built, and it is not about automatic account creation or removal."
+              }
+            ]
+          },
+          {
+            "title": "Automate user provisioning and deprovisioning (SCIM)",
+            "members": [
+              {
+                "key": "e04-bluepeak-scim-thread#0",
+                "title": "Provision and deprovision users from Azure AD",
+                "reason": "The request is for automatically creating and removing accounts from an identity provider, which is separate from the single sign-on login capability and is not covered by any other candidate."
+              },
+              {
+                "key": "e13-harborpine-sso-and-scim#1",
+                "title": "Provision users from Okta via SCIM",
+                "reason": "Both ask for accounts to be created and removed automatically from a company identity provider (SCIM provisioning), and the difference between Okta and Azure AD is only the vendor."
+              },
+              {
+                "key": "f05-oakridge-scim#0",
+                "title": "Sync users automatically from the identity provider",
+                "reason": "Both ask for user accounts to be created and removed automatically from the customer's identity provider, which is one user provisioning and deprovisioning capability regardless of the vendor."
+              }
+            ]
+          },
+          {
+            "title": "Send webhooks on shipment status changes",
+            "members": [
+              {
+                "key": "e11-northwind-webhooks-thread#0",
+                "title": "Send status-change callbacks to customer systems",
+                "reason": "The request is for HTTP callbacks to the customer's own system, a different channel and consumer than Slack alerts, the weekly summary email, exports, or other candidates, so none of them would deliver it."
+              },
+              {
+                "key": "e18-quillmart-slack-webhooks#1",
+                "title": "Add webhooks for delivery events",
+                "reason": "Both ask for HTTP callbacks to the customer's own systems when a shipment's status changes (delivered is one such status), so the existing webhooks suggestion covers it."
+              },
+              {
+                "key": "f07-northwind-bulk-webhooks#1",
+                "title": "Send status-change events to a customer URL",
+                "reason": "Both ask for an automatic call to a URL or system the customer controls when a shipment's status changes, so their own software stays in sync, which the existing webhooks suggestion would deliver."
+              },
+              {
+                "key": "e05-harborpine-webhooks-bulk#0",
+                "title": "Send webhooks on shipment status changes",
+                "reason": "The request asks for a callback to the customer's own system when a shipment's status changes, which is the same webhook capability the existing suggestion for sending webhooks on shipment status changes already covers."
+              }
+            ]
+          },
+          {
+            "title": "Display costs in multiple currencies",
+            "members": [
+              {
+                "key": "e15-oakridge-currency-fields#0",
+                "title": "Show costs in multiple currencies",
+                "reason": "The request is about showing dashboard cost figures in other currencies, which none of the candidates (custom fields, CSV export, bulk updates, keyboard shortcuts, Slack alerts) would deliver."
+              }
+            ]
+          },
+          {
+            "title": "Add a dark theme option",
+            "members": [
+              {
+                "key": "e03-bluepeak-pdf-and-dark#1",
+                "title": "Add a dark theme",
+                "reason": "A dark display theme is a visual appearance feature, which none of the candidates (Slack alerts, weekly summary email, keyboard shortcuts, custom fields, audit log) would deliver."
+              },
+              {
+                "key": "f02-tessellate-dark#0",
+                "title": "Add a night mode for the dashboard",
+                "reason": "Both ask for a dark display mode because bright screens are uncomfortable in low-light settings, so one dark theme option would satisfy them."
+              },
+              {
+                "key": "f06-quillmart-dark#0",
+                "title": "Add dark mode",
+                "reason": "Both this request and the Add a dark theme option suggestion ask for a dark color scheme in the interface to reduce glare for people working at night or in dim rooms."
+              },
+              {
+                "key": "e10-gmail-dark-mode#0",
+                "title": "Add dark mode",
+                "reason": "The request for a dark mode for eye comfort is the same capability as the dark theme option, differing only in who wants it and why."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run": 3,
+      "order": [
+        "f16-map-bug",
+        "e24-out-of-office",
+        "e13-harborpine-sso-and-scim",
+        "e21-invoice",
+        "f14-thanks",
+        "f07-northwind-bulk-webhooks",
+        "e17-outlook-excel",
+        "e20-thanks",
+        "e22-login-bug",
+        "f11-gmail-digest",
+        "f19-survey",
+        "e02-northwind-spreadsheet",
+        "e01-northwind-three-asks",
+        "f12-how-add-user",
+        "f10-tessellate-slack",
+        "e26-thanks-already-shipped",
+        "e12-bluepeak-pdf-followup",
+        "e07-quillmart-digest-shortcuts",
+        "f04-cobalt-slack-again",
+        "e16-cobalt-monday-email",
+        "e30-duplicate-notifications",
+        "e09-cobalt-slack-ops",
+        "e27-card-update",
+        "e19-gmail-custom-fields-thread",
+        "e15-oakridge-currency-fields",
+        "f06-quillmart-dark",
+        "f08-yahoo-csv",
+        "e04-bluepeak-scim-thread",
+        "e29-import-question",
+        "e11-northwind-webhooks-thread",
+        "f17-password-reset",
+        "e10-gmail-dark-mode",
+        "f18-prompt-injection",
+        "f13-csv-broken",
+        "e23-qbr-scheduling",
+        "e14-tessellate-bulk-status",
+        "e25-renewal",
+        "f01-bluepeak-okta",
+        "f03-gmail-pdf",
+        "e06-tessellate-google-sso",
+        "f05-oakridge-scim",
+        "f02-tessellate-dark",
+        "e05-harborpine-webhooks-bulk",
+        "f09-harborpine-fields",
+        "f20-thanks-support",
+        "e08-oakridge-three-asks",
+        "e03-bluepeak-pdf-and-dark",
+        "f15-where-export",
+        "e28-reply-above-quoted-ask",
+        "e18-quillmart-slack-webhooks"
+      ],
+      "matching": {
+        "metrics": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "goldPairs": 56,
+          "predictedPairs": 56,
+          "sharedPairs": 56
+        },
+        "samePairs": [
+          "e01-northwind-three-asks#1|e13-harborpine-sso-and-scim#0",
+          "e13-harborpine-sso-and-scim#0|f01-bluepeak-okta#0",
+          "e06-tessellate-google-sso#0|e13-harborpine-sso-and-scim#0",
+          "e14-tessellate-bulk-status#0|f07-northwind-bulk-webhooks#0",
+          "e05-harborpine-webhooks-bulk#1|f07-northwind-bulk-webhooks#0",
+          "e11-northwind-webhooks-thread#0|f07-northwind-bulk-webhooks#1",
+          "e05-harborpine-webhooks-bulk#0|f07-northwind-bulk-webhooks#1",
+          "e18-quillmart-slack-webhooks#1|f07-northwind-bulk-webhooks#1",
+          "e07-quillmart-digest-shortcuts#0|f11-gmail-digest#0",
+          "e16-cobalt-monday-email#0|f11-gmail-digest#0",
+          "e01-northwind-three-asks#0|e02-northwind-spreadsheet#0",
+          "e02-northwind-spreadsheet#0|f08-yahoo-csv#0",
+          "e02-northwind-spreadsheet#0|e17-outlook-excel#0",
+          "e02-northwind-spreadsheet#0|e08-oakridge-three-asks#2",
+          "e01-northwind-three-asks#0|f08-yahoo-csv#0",
+          "e01-northwind-three-asks#0|e17-outlook-excel#0",
+          "e01-northwind-three-asks#0|e08-oakridge-three-asks#2",
+          "e01-northwind-three-asks#2|f10-tessellate-slack#0",
+          "e01-northwind-three-asks#2|e09-cobalt-slack-ops#0",
+          "e01-northwind-three-asks#2|e18-quillmart-slack-webhooks#0",
+          "e01-northwind-three-asks#2|f04-cobalt-slack-again#0",
+          "e01-northwind-three-asks#1|f01-bluepeak-okta#0",
+          "e01-northwind-three-asks#1|e06-tessellate-google-sso#0",
+          "e09-cobalt-slack-ops#0|f10-tessellate-slack#0",
+          "e18-quillmart-slack-webhooks#0|f10-tessellate-slack#0",
+          "f04-cobalt-slack-again#0|f10-tessellate-slack#0",
+          "e07-quillmart-digest-shortcuts#0|e16-cobalt-monday-email#0",
+          "e09-cobalt-slack-ops#0|e18-quillmart-slack-webhooks#0",
+          "e09-cobalt-slack-ops#0|f04-cobalt-slack-again#0",
+          "e19-gmail-custom-fields-thread#0|f09-harborpine-fields#0",
+          "e08-oakridge-three-asks#0|e19-gmail-custom-fields-thread#0",
+          "e15-oakridge-currency-fields#1|e19-gmail-custom-fields-thread#0",
+          "e17-outlook-excel#0|f08-yahoo-csv#0",
+          "e08-oakridge-three-asks#2|f08-yahoo-csv#0",
+          "e04-bluepeak-scim-thread#0|f05-oakridge-scim#0",
+          "e04-bluepeak-scim-thread#0|e13-harborpine-sso-and-scim#1",
+          "e05-harborpine-webhooks-bulk#0|e11-northwind-webhooks-thread#0",
+          "e11-northwind-webhooks-thread#0|e18-quillmart-slack-webhooks#1",
+          "e05-harborpine-webhooks-bulk#1|e14-tessellate-bulk-status#0",
+          "e06-tessellate-google-sso#0|f01-bluepeak-okta#0",
+          "e03-bluepeak-pdf-and-dark#0|f03-gmail-pdf#0",
+          "e12-bluepeak-pdf-followup#0|f03-gmail-pdf#0",
+          "e13-harborpine-sso-and-scim#1|f05-oakridge-scim#0",
+          "e05-harborpine-webhooks-bulk#0|e18-quillmart-slack-webhooks#1",
+          "e08-oakridge-three-asks#0|f09-harborpine-fields#0",
+          "e15-oakridge-currency-fields#1|f09-harborpine-fields#0",
+          "e08-oakridge-three-asks#0|e15-oakridge-currency-fields#1",
+          "e03-bluepeak-pdf-and-dark#0|e12-bluepeak-pdf-followup#0",
+          "e03-bluepeak-pdf-and-dark#1|f06-quillmart-dark#0",
+          "e03-bluepeak-pdf-and-dark#1|e10-gmail-dark-mode#0",
+          "e03-bluepeak-pdf-and-dark#1|f02-tessellate-dark#0",
+          "e18-quillmart-slack-webhooks#0|f04-cobalt-slack-again#0",
+          "e08-oakridge-three-asks#2|e17-outlook-excel#0",
+          "e10-gmail-dark-mode#0|f06-quillmart-dark#0",
+          "f02-tessellate-dark#0|f06-quillmart-dark#0",
+          "e10-gmail-dark-mode#0|f02-tessellate-dark#0"
+        ],
+        "scoredKeys": [
+          "e13-harborpine-sso-and-scim#0",
+          "f07-northwind-bulk-webhooks#0",
+          "f07-northwind-bulk-webhooks#1",
+          "f11-gmail-digest#0",
+          "e02-northwind-spreadsheet#0",
+          "e01-northwind-three-asks#0",
+          "e01-northwind-three-asks#2",
+          "e01-northwind-three-asks#1",
+          "f10-tessellate-slack#0",
+          "e07-quillmart-digest-shortcuts#0",
+          "e07-quillmart-digest-shortcuts#1",
+          "e16-cobalt-monday-email#0",
+          "e09-cobalt-slack-ops#0",
+          "e19-gmail-custom-fields-thread#0",
+          "e15-oakridge-currency-fields#0",
+          "f08-yahoo-csv#0",
+          "e04-bluepeak-scim-thread#0",
+          "e11-northwind-webhooks-thread#0",
+          "e14-tessellate-bulk-status#0",
+          "f01-bluepeak-okta#0",
+          "f03-gmail-pdf#0",
+          "e06-tessellate-google-sso#0",
+          "f05-oakridge-scim#0",
+          "e05-harborpine-webhooks-bulk#0",
+          "f09-harborpine-fields#0",
+          "e08-oakridge-three-asks#0",
+          "e08-oakridge-three-asks#1",
+          "e03-bluepeak-pdf-and-dark#0",
+          "e03-bluepeak-pdf-and-dark#1",
+          "e18-quillmart-slack-webhooks#0",
+          "e13-harborpine-sso-and-scim#1",
+          "e17-outlook-excel#0",
+          "e12-bluepeak-pdf-followup#0",
+          "f04-cobalt-slack-again#0",
+          "e15-oakridge-currency-fields#1",
+          "f06-quillmart-dark#0",
+          "e10-gmail-dark-mode#0",
+          "f02-tessellate-dark#0",
+          "e05-harborpine-webhooks-bulk#1",
+          "e08-oakridge-three-asks#2",
+          "e18-quillmart-slack-webhooks#1"
+        ],
+        "calls": [
+          {
+            "key": "e13-harborpine-sso-and-scim#0",
+            "topSimilarity": 0.673505,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "f07-northwind-bulk-webhooks#0",
+            "topSimilarity": 0.574553,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "f07-northwind-bulk-webhooks#1",
+            "topSimilarity": 0.647398,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e17-outlook-excel#0",
+            "topSimilarity": 0.580942,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "f11-gmail-digest#0",
+            "topSimilarity": 0.613763,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e02-northwind-spreadsheet#0",
+            "topSimilarity": 0.734773,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e01-northwind-three-asks#2",
+            "topSimilarity": 0.707615,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e01-northwind-three-asks#1",
+            "topSimilarity": 0.799042,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e01-northwind-three-asks#0",
+            "topSimilarity": 0.783208,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f10-tessellate-slack#0",
+            "topSimilarity": 0.846099,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e12-bluepeak-pdf-followup#0",
+            "topSimilarity": 0.682269,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e07-quillmart-digest-shortcuts#0",
+            "topSimilarity": 0.83068,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e07-quillmart-digest-shortcuts#1",
+            "topSimilarity": 0.708507,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "f04-cobalt-slack-again#0",
+            "topSimilarity": 0.814267,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e16-cobalt-monday-email#0",
+            "topSimilarity": 0.786197,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e09-cobalt-slack-ops#0",
+            "topSimilarity": 0.874948,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e19-gmail-custom-fields-thread#0",
+            "topSimilarity": 0.65154,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e15-oakridge-currency-fields#0",
+            "topSimilarity": 0.587935,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e15-oakridge-currency-fields#1",
+            "topSimilarity": 0.795069,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f06-quillmart-dark#0",
+            "topSimilarity": 0.585257,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "f08-yahoo-csv#0",
+            "topSimilarity": 0.791079,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e04-bluepeak-scim-thread#0",
+            "topSimilarity": 0.711579,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e11-northwind-webhooks-thread#0",
+            "topSimilarity": 0.809886,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e10-gmail-dark-mode#0",
+            "topSimilarity": 0.806558,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e14-tessellate-bulk-status#0",
+            "topSimilarity": 0.814106,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f01-bluepeak-okta#0",
+            "topSimilarity": 0.805676,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f03-gmail-pdf#0",
+            "topSimilarity": 0.765103,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e06-tessellate-google-sso#0",
+            "topSimilarity": 0.773671,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f05-oakridge-scim#0",
+            "topSimilarity": 0.770195,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f02-tessellate-dark#0",
+            "topSimilarity": 0.808721,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e05-harborpine-webhooks-bulk#0",
+            "topSimilarity": 0.80597,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e05-harborpine-webhooks-bulk#1",
+            "topSimilarity": 0.767548,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "f09-harborpine-fields#0",
+            "topSimilarity": 0.836098,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e08-oakridge-three-asks#0",
+            "topSimilarity": 0.879778,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e08-oakridge-three-asks#1",
+            "topSimilarity": 0.619705,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "e08-oakridge-three-asks#2",
+            "topSimilarity": 0.813645,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e03-bluepeak-pdf-and-dark#0",
+            "topSimilarity": 0.790391,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e03-bluepeak-pdf-and-dark#1",
+            "topSimilarity": 0.8125,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e18-quillmart-slack-webhooks#1",
+            "topSimilarity": 0.774748,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "e18-quillmart-slack-webhooks#0",
+            "topSimilarity": 0.896845,
+            "decision": "existing",
+            "correct": true
+          }
+        ],
+        "buckets": [
+          {
+            "title": "Add single sign-on (SAML)",
+            "members": [
+              {
+                "key": "e13-harborpine-sso-and-scim#0",
+                "title": "Log in through Okta SAML",
+                "reason": "The request is for logging in through an identity provider (single sign-on), whereas the existing suggestion for provisioning users via SCIM is about automatically creating and removing accounts, which is a separate capability built separately."
+              },
+              {
+                "key": "e01-northwind-three-asks#1",
+                "title": "Add single sign-on with Okta",
+                "reason": "The customer wants staff to log in through Okta without a separate password, which is the same single sign-on capability as Add single sign-on (SAML), not automated account provisioning."
+              },
+              {
+                "key": "f01-bluepeak-okta#0",
+                "title": "Support Okta login",
+                "reason": "Logging in with Okta accounts is the same single sign-on capability as the Add single sign-on (SAML) suggestion, which already covers Okta login; it does not involve automatic account provisioning."
+              },
+              {
+                "key": "e06-tessellate-google-sso#0",
+                "title": "Sign in with Google Workspace SAML",
+                "reason": "Signing in with Google Workspace over SAML is the same single sign-on capability as the existing Add single sign-on (SAML) suggestion; only the identity provider differs from the Okta requests."
+              }
+            ]
+          },
+          {
+            "title": "Bulk edit shipments",
+            "members": [
+              {
+                "key": "f07-northwind-bulk-webhooks#0",
+                "title": "Change carrier for many shipments at once",
+                "reason": "The request is about changing a field on many shipments in one action, which is a bulk-edit capability; neither single sign-on nor automated user provisioning would deliver it."
+              },
+              {
+                "key": "e14-tessellate-bulk-status#0",
+                "title": "Update status for many shipments at once",
+                "reason": "Changing the status of many shipments at once is the same bulk-edit capability as changing the carrier on many shipments; only the field being changed differs."
+              },
+              {
+                "key": "e05-harborpine-webhooks-bulk#1",
+                "title": "Bulk edit shipments",
+                "reason": "Changing the date on many shipments at once is the same bulk-edit capability as changing the carrier or status on many shipments at once, only the field differs."
+              }
+            ]
+          },
+          {
+            "title": "Send webhooks on shipment status changes",
+            "members": [
+              {
+                "key": "f07-northwind-bulk-webhooks#1",
+                "title": "Send status-change events to a customer URL",
+                "reason": "The request is for callbacks to the customer's own system (webhooks) when a shipment status changes, which none of the candidates (bulk shipment editing, single sign-on, user provisioning) would deliver."
+              },
+              {
+                "key": "e11-northwind-webhooks-thread#0",
+                "title": "Send status-change callbacks to customer systems",
+                "reason": "Both ask for an HTTP callback sent to the customer's own system (their TMS or ERP) whenever a shipment status changes, which is the same webhook capability regardless of which system receives it."
+              },
+              {
+                "key": "e05-harborpine-webhooks-bulk#0",
+                "title": "Send webhooks on shipment status changes",
+                "reason": "Both ask for Routewise to call a URL on the customer's side when a shipment's status changes, so they can stop polling, which the existing suggestion to send webhooks on shipment status changes already covers."
+              },
+              {
+                "key": "e18-quillmart-slack-webhooks#1",
+                "title": "Add webhooks for delivery events",
+                "reason": "Both ask for the product to call the customer's own system via a webhook when a shipment's status changes (delivered is one such status), so the existing webhooks on shipment status changes capability covers it."
+              }
+            ]
+          },
+          {
+            "title": "Send scheduled summary emails",
+            "members": [
+              {
+                "key": "f11-gmail-digest#0",
+                "title": "Send a weekly summary email",
+                "reason": "A recurring summary email pushed to the user is a different channel and consumer than the webhooks to customer systems, the Excel/CSV report downloads, or the other candidates, so none would deliver it.}"
+              },
+              {
+                "key": "e07-quillmart-digest-shortcuts#0",
+                "title": "Send a weekly summary email",
+                "reason": "Both ask for a recurring summary email of delivery performance for people who don't log in often, so the Send scheduled summary emails capability covers this request."
+              },
+              {
+                "key": "e16-cobalt-monday-email#0",
+                "title": "Send a weekly recap email",
+                "reason": "The request for a once-a-week recap email with headline numbers is the same scheduled summary email capability that the existing suggestion covers, and it is separate from real-time chat alerts, webhooks, or report exports."
+              }
+            ]
+          },
+          {
+            "title": "Export reports to Excel or CSV",
+            "members": [
+              {
+                "key": "e02-northwind-spreadsheet#0",
+                "title": "Download reports as a spreadsheet",
+                "reason": "Downloading the carrier performance report as a spreadsheet is the same tabular export capability as exporting reports to Excel or CSV; only the specific report differs."
+              },
+              {
+                "key": "e01-northwind-three-asks#0",
+                "title": "Export reports to CSV",
+                "reason": "Both ask for a tabular spreadsheet-style download (CSV or Excel) of report data from the reports page, so the Export reports to Excel or CSV capability covers this request."
+              },
+              {
+                "key": "f08-yahoo-csv#0",
+                "title": "Add CSV download to reports",
+                "reason": "Wanting a CSV download of reports to load into a spreadsheet is the same tabular export capability as the Export reports to Excel or CSV suggestion, whose requests also ask for CSV or spreadsheet downloads of reports."
+              },
+              {
+                "key": "e17-outlook-excel#0",
+                "title": "Export deliveries report to Excel",
+                "reason": "The request is for a tabular spreadsheet export of a report, which none of the candidates (webhooks on shipment changes, bulk editing shipments, user provisioning via SCIM, single sign-on) would deliver."
+              },
+              {
+                "key": "e08-oakridge-three-asks#2",
+                "title": "Export shipment history to CSV",
+                "reason": "Exporting shipment history to CSV is the same tabular CSV/Excel export capability as in Export reports to Excel or CSV, just applied to a different data set (shipment history instead of reports)."
+              }
+            ]
+          },
+          {
+            "title": "Send alerts to Slack",
+            "members": [
+              {
+                "key": "e01-northwind-three-asks#2",
+                "title": "Send Slack alerts for shipment exceptions",
+                "reason": "A real-time chat message to a team's Slack channel is a different channel with a different consumer than the webhooks to a customer's own systems, scheduled summary emails, exports, or user provisioning, so none of the existing suggestions would deliver it.}"
+              },
+              {
+                "key": "f10-tessellate-slack#0",
+                "title": "Add Slack alerts for shipment problems",
+                "reason": "Both ask for Slack messages when a shipment has a problem such as an exception, delay or failed delivery, so one Slack alerting capability covers them and the exact trigger is just a scope detail."
+              },
+              {
+                "key": "e09-cobalt-slack-ops#0",
+                "title": "Post late-delivery alerts to Slack",
+                "reason": "The request for Slack messages in the ops channel when a delivery runs late is the same chat-tool alerting capability as the Send alerts to Slack suggestion, which already covers late deliveries and shipment exceptions."
+              },
+              {
+                "key": "e18-quillmart-slack-webhooks#0",
+                "title": "Post shipment exceptions to Slack",
+                "reason": "The request wants shipment exceptions posted to a Slack channel as they happen, which is the same chat-alert capability as the existing Send alerts to Slack suggestion, whose requests also ask for Slack messages on shipment problems."
+              },
+              {
+                "key": "f04-cobalt-slack-again#0",
+                "title": "Send Slack notifications for late deliveries",
+                "reason": "Both ask for Slack messages when a shipment has a problem such as a late delivery, so the same chat-alert integration would satisfy them."
+              }
+            ]
+          },
+          {
+            "title": "Add keyboard shortcuts for list navigation",
+            "members": [
+              {
+                "key": "e07-quillmart-digest-shortcuts#1",
+                "title": "Add keyboard shortcuts for the shipment list",
+                "reason": "The request is for keyboard-driven navigation in the shipment list, which none of the candidates (Slack alerts, bulk editing, webhooks, scheduled emails, spreadsheet export) would deliver."
+              }
+            ]
+          },
+          {
+            "title": "Add custom fields to orders",
+            "members": [
+              {
+                "key": "e19-gmail-custom-fields-thread#0",
+                "title": "Add custom fields to orders",
+                "reason": "Letting customers define their own data fields on orders is a different capability from keyboard navigation, Slack alerts, report exports, bulk editing, or scheduled summary emails, so none of those would deliver it."
+              },
+              {
+                "key": "f09-harborpine-fields#0",
+                "title": "Add custom fields to orders",
+                "reason": "Both ask for user-defined custom fields on orders, and the cost center tagging and filtering use case is covered by the same capability as the existing requests for PO number and customs broker fields."
+              },
+              {
+                "key": "e08-oakridge-three-asks#0",
+                "title": "Add custom fields to orders",
+                "reason": "The request asks for user-defined custom fields on orders, which is the same capability as the existing suggestion to add custom fields to orders; the example fields (lot number, temperature range) are just different field choices."
+              },
+              {
+                "key": "e15-oakridge-currency-fields#1",
+                "title": "Define custom order fields",
+                "reason": "Both ask for the ability to define their own custom fields on orders, and the specific field (customs broker versus PO number or dock door) doesn't change the capability."
+              }
+            ]
+          },
+          {
+            "title": "Display costs in multiple currencies",
+            "members": [
+              {
+                "key": "e15-oakridge-currency-fields#0",
+                "title": "Show costs in multiple currencies",
+                "reason": "Showing dashboard costs in CAD or the shipment's billing currency is a currency display and conversion capability, which none of the existing suggestions (bulk edit, export, keyboard shortcuts, Slack alerts, custom fields) would deliver."
+              }
+            ]
+          },
+          {
+            "title": "Provision users from Okta via SCIM",
+            "members": [
+              {
+                "key": "e04-bluepeak-scim-thread#0",
+                "title": "Provision and deprovision users from Azure AD",
+                "reason": "Both ask for accounts to be created and removed automatically from an identity provider so offboarding needs no manual cleanup; Azure AD versus Okta is only the vendor, so it fits the existing user provisioning suggestion."
+              },
+              {
+                "key": "f05-oakridge-scim#0",
+                "title": "Sync users automatically from the identity provider",
+                "reason": "The request wants accounts created and removed automatically from the identity provider, which is the same user provisioning capability as in Provision users from Okta via SCIM, regardless of which identity provider is used."
+              },
+              {
+                "key": "e13-harborpine-sso-and-scim#1",
+                "title": "Provision users from Okta via SCIM",
+                "reason": "No similar suggestion yet, so this started a new one."
+              }
+            ]
+          },
+          {
+            "title": "Export reports as PDF",
+            "members": [
+              {
+                "key": "f03-gmail-pdf#0",
+                "title": "Download reports as PDF",
+                "reason": "Both ask for a PDF version of reports as a formatted, shareable document, which the Export reports as PDF suggestion would deliver, unlike the tabular CSV/Excel export."
+              },
+              {
+                "key": "e03-bluepeak-pdf-and-dark#0",
+                "title": "Export reports to PDF",
+                "reason": "The request for a formatted PDF of the delivery performance report matches the existing Export reports as PDF suggestion, since the same PDF download capability would satisfy both and only the specific report differs."
+              },
+              {
+                "key": "e12-bluepeak-pdf-followup#0",
+                "title": "Export reports as printable PDF",
+                "reason": "A printable, formatted PDF of reports for meetings is a different output with a different purpose than the tabular Excel/CSV export in the existing suggestion, so it would be built separately."
+              }
+            ]
+          },
+          {
+            "title": "Add audit log of user actions",
+            "members": [
+              {
+                "key": "e08-oakridge-three-asks#1",
+                "title": "Add an audit log of user actions",
+                "reason": "None of the existing suggestions would deliver a record of who changed what in the account; the closest ones (single sign-on, user provisioning) concern authentication and account lifecycle, not activity tracking for compliance.}"
+              }
+            ]
+          },
+          {
+            "title": "Add dark mode theme",
+            "members": [
+              {
+                "key": "e03-bluepeak-pdf-and-dark#1",
+                "title": "Add a dark theme",
+                "reason": "Both this request and the dark mode theme suggestion ask for a dark display theme to reduce glare for people working at night or in dim rooms."
+              },
+              {
+                "key": "f06-quillmart-dark#0",
+                "title": "Add dark mode",
+                "reason": "A dark display theme for the interface is a separate capability from Slack alerts, single sign-on, summary emails, list keyboard shortcuts, or custom order fields, so none of those would deliver it."
+              },
+              {
+                "key": "e10-gmail-dark-mode#0",
+                "title": "Add dark mode",
+                "reason": "Both requests ask for a dark color theme for the interface, and the reason given (eye comfort for evening or night work) doesn't change the capability."
+              },
+              {
+                "key": "f02-tessellate-dark#0",
+                "title": "Add a night mode for the dashboard",
+                "reason": "Both ask for a dark display theme in the interface; the wall screen in a dim room is just a different reason for wanting the same dark mode as the other requests for eye comfort or night work."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

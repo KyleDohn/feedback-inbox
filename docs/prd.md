@@ -34,7 +34,7 @@ Product requests reach the company scattered across customer email and a feedbac
 1. **Clean:** parse the MIME. Strip headers, quoted replies, signatures and attachments. Mask email addresses and phone numbers in the text. The result is stored as `clean_body`.
 2. **Extract** (`claude-haiku-5-5`, structured output): returns 0..n feature/improvement requests, each `{title, summary, quote}`, where `title` is a short capability phrase and `quote` is the customer's own words. Each request records the model and prompt version in `model_id` (D-039). Zero requests gives the message status `no_request` with a one-line reason.
 3. **Embed** (local, transformers.js `bge-small-en-v1.5`, 384 dims): embeds each request's `title + summary` into pgvector.
-4. **Match** (`claude-sonnet-5-5`, structured output; Haiku is evaluated as an alternative):
+4. **Match** (`claude-haiku-5-5` with the `match.v2` prompt, effort `medium`, structured output). Haiku tied Sonnet in the issue 06 eval at about 1/19 of the cost (D-099):
    - Find the nearest request embeddings, group the hits by bucket, and send the top 5 distinct buckets to the model, each with its title and 2–3 member summaries.
    - The model returns `{decision: existing|new, suggestion_id?, new_title?, reason}`.
    - Match jobs run one at a time, so two duplicates arriving together can't each create a bucket.

@@ -1,0 +1,21 @@
+From: "Raj Patel" <raj.patel@oakridge.example>
+To: feedback@routewise.example
+Subject: Feature wishlist
+Message-ID: <e08-oakridge-three-asks@eval.routewise.example>
+Date: Sat, 31 Oct 2026 15:00:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi Routewise,
+
+Our wishlist, in order of pain:
+
+1. We need to track a lot number and a temperature range on every order. Please let us add our own fields to orders.
+2. Compliance asked who changed a delivery address last week and we couldn't tell. An audit log of who did what in the account is essential for us.
+3. Exporting the shipment history to CSV for our quarterly audit.
+
+Thanks for considering these.
+
+Regards,
+Raj Patel
+Oakridge Medical Supply

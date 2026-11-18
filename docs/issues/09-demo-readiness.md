@@ -15,5 +15,9 @@ A rehearsed, reliable live demo.
 - A clean run-through of `docs/demo.md` from `docker compose down -v`, then up, then seed.
 - Each demo step's expected result is observed.
 
+## Follow-ups from earlier issues
+- From 06: `match.v2` was tuned on the eval set (D-098), so its F1 of 1.0 is optimistic. Add a small holdout set (about 15 new synthetic messages, PM-reviewed) and run `pnpm eval` on it before quoting quality numbers in the demo.
+- From 06: the Sonnet-vs-Haiku comparison is saturated (both scored 1.0, D-099). The holdout set is also where the two can be told apart.
+
 ## Outcome
 _Filled in by /finish-issue._

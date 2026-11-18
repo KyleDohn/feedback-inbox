@@ -4,7 +4,7 @@ Read this first every session, and update it at the end. `/finish-issue` does th
 
 ## Next up
 
-**Issue 06: Eval harness and seed data** (`docs/issues/06-eval-and-seed.md`). Start it with `/next-issue`.
+**Issue 07: Design system and theme** (`docs/issues/07-design-system.md`). Start it with `/next-issue`.
 
 ## Issue status
 
@@ -17,7 +17,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 | 03 | Failures, retries, Needs attention | done | `issue/03-failures-and-retries` |
 | 04 | Email ingestion | done | `issue/04-email-ingestion` |
 | 05 | Matching and ranking | done | `issue/05-matching` |
-| 06 | Eval harness and seed data | todo | |
+| 06 | Eval harness and seed data | done | `issue/06-eval-and-seed` |
 | 07 | Design system and theme | todo | |
 | 08 | PM curation | todo | |
 | 09 | Demo readiness | todo | |
@@ -42,7 +42,10 @@ The must-haves are 01–06. If time runs short, cut voting first, then the sales
 | `pnpm test` | Vitest against `inbox_test` (global setup migrates it, and each test truncates it) |
 | `pnpm check` | Typecheck, lint and test |
 | `curl -H 'content-type: message/rfc822' --data-binary @fixtures/email/single-ask.eml localhost:3001/api/inbound/email` | Post a synthetic email to the webhook (dogfood port). The fixtures live in `fixtures/email/` |
-| `pnpm eval` / `pnpm seed` | Issue 06 |
+| `pnpm eval [--stage extract\|match\|all] [--runs N] [--extract-model M] [--match-model M] [--effort E] [--extract-effort E] [--prompt extract.v1,match.v2] [--max-cost USD] [--seed N]` | Run the eval on `inbox_eval` with real API calls (it needs the credential exported). Writes `eval/results/<ts>-<stage>.json` and prints a summary. Exits 2 if the cost ceiling stopped it |
+| `pnpm eval:compare <a.json> <b.json>` | Diff the metrics and config of two results files |
+| `pnpm snapshot:export` | Write `inbox_eval` (after a `--stage all` run) to `seed/snapshot.json` |
+| `pnpm seed` | Reset `inbox` from `seed/snapshot.json`, with dates moved to now and no API calls |
 
 Environment variables (see `.env.example`):
 - `DATABASE_URL`.
@@ -57,7 +60,7 @@ Next.js reads `.env`, but `pnpm worker`, `pnpm dogfood` and the `db:*` scripts d
 
 - `inbox` holds the seeded demo data. Tests use `inbox_test`, dogfooding uses `inbox_dogfood`, and the eval uses `inbox_eval`.
 - The first embedding call downloads the `bge-small` model (about 130 MB) into `MODEL_CACHE_DIR` (a docker volume in compose, `.cache/models` locally, which is gitignored).
-- `pnpm worker` makes real Haiku calls for extraction and real Sonnet calls for matching. There are no pass-through stages any more (D-040, D-088). Without a credential, messages fail on the first attempt as `auth` and show in Needs attention.
+- `pnpm worker` makes real Haiku calls for both extraction and matching (`match.v2`, D-099). There are no pass-through stages any more (D-040, D-088). Without a credential, messages fail on the first attempt as `auth` and show in Needs attention.
 - The first message into an empty inbox never calls the matcher (D-074), so `FAULT_INJECT=match` only takes effect once a suggestion exists.
 - An `ANTHROPIC_AUTH_TOKEN` is short-lived and isn't refreshed. For long runs, use an API key or an `ant auth login` profile.
 - Don't use a Claude subscription token (`claude setup-token`) for the app (D-046).
@@ -72,32 +75,25 @@ Next.js reads `.env`, but `pnpm worker`, `pnpm dogfood` and the `db:*` scripts d
 - The project is pinned to ESLint 9 and TypeScript 6.0 (D-033). Don't bump them until `eslint-config-next` and `typescript-eslint` support the newer versions.
 - An email's `raw_body` is the whole `.eml`, with headers and the quoted thread. Show `subject` or `clean_body` to people, never `raw_body` (D-072).
 - `mailparser` and `email-reply-parser` are pinned exactly (D-073). Bump them deliberately, to a version that's at least a week old.
-- The sign-off heuristic (D-068) only catches signatures that start with a sign-off line such as "Thanks," or "Best,". A bare name and title block gets through. Issue 06 measures this.
+- Signatures are stripped when they start with a sign-off line (D-068) or with the sender's display name (D-097). A signature that starts with anything else still gets through.
 - For a dynamic page (`[id]`), read `params` in a server `page.tsx` and pass them to a client view. A client page that calls `use(params)` made every `/pm` page reload in a loop under `next dev` (D-087).
-- Prompts are versioned files (`extract.v1`, `match.v1`). Once an eval has run on one, wording changes go in a new version.
+- Prompts are versioned files in `src/pipeline/prompts/` (`extract.v1`, `match.v2`), registered in `index.ts`. Once an eval has run on one, wording changes go in a new version.
 - To stop a worker started with `pnpm worker`, kill its PIDs. `pkill -f "tsx src/worker/main.ts"` doesn't match: the process runs as `node …/tsx/dist/cli.mjs src/worker/main.ts`.
+- The eval's `--stage match` writes gold requests (`model_id = 'gold'`) into `inbox_eval`, and `snapshot:export` refuses them. Run `--stage all` again before exporting a new seed.
+- Eval results files contain model output. That's allowed only because the eval data is synthetic (D-094). Never point `pnpm eval` at real messages.
+- `match.v2` was tuned on the eval set, so treat its F1 of 1.0 as optimistic until a holdout set exists (issue 09).
+- `pnpm eval` and `pnpm seed` don't read `.env`. Run `set -a && . ./.env && set +a` first.
 - `next build` and `next dev` rewrite `tsconfig.json` (formatting and type include paths). That's expected, so commit it.
 
 ## Last session
 
-**2026-11-18, issue 05: matching and ranking** (merged to `main`).
-- Grilled 14 questions:
-  - The search lives in the stage.
-  - No threshold.
-  - Free-mail counts as its own org.
-  - A minimal detail page and sorting on the server.
-  - Model and effort as options.
-  - Every status is a candidate.
-  - `S1`–`S5` labels.
-  - The quote and nearest members go to the model.
-  - An exact top-50 scan.
-  - Unusable answers are `schema_invalid`.
-  - The model titles new buckets.
-  - Effort `medium`.
-  - Mentions count distinct messages.
-
-  These are D-074 to D-088.
-- Built with 199 tests (41 new) and a sensitivity check on the duplicate-messages test (it fails at concurrency 2).
-- Dogfood ran on real Sonnet: 18 items and 2 fixes (a reload loop on `/pm` pages, and `S1` labels in reasons). The recording is `issue-05-matching.gif`.
-- The Sonnet refusal fallback (D-078) was added after the grilling and raised with the user.
-- The `finish-issue` walkthrough now opens with a data-flow diagram and a step-by-step journey, and shows each file's imports among the changed files.
+**2026-11-18, issue 06: eval harness and seed data** (merged to `main`).
+- Grilled Q1–Q20, recorded as D-089 to D-102. The PM reviewed and signed off the gold labels on an interactive artifact.
+- Built test-first: metrics, alignment, runner, snapshot and seed. 242 tests pass.
+- Eval findings:
+  - The first run found bare-signature leaks, now fixed (D-097).
+  - `match.v1` split capabilities by scope. `match.v2` fixed it (F1 0.845 → 1.0, D-098).
+  - Haiku tied Sonnet at about 1/19 of the cost, so it's now the matcher (D-099).
+  - No similarity threshold is needed (D-100).
+  - The final run met every target, with F1 0.991 (D-101).
+- Dogfood: 10 of 10 pass on the seeded snapshot, including a Retry after `FAULT_INJECT=match`. The recording is `issue-06-eval-and-seed.gif`. Follow-ups were filed in issues 08 and 09.

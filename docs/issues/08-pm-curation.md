@@ -32,5 +32,9 @@ The PM can inspect any suggestion and correct the model's grouping, and the corr
 - The move target picker: search by title, or the nearest suggestions by embedding?
 - Undo: is it needed for the demo?
 
+## Follow-ups from earlier issues
+- From 06: the detail page's date column shows the request's `created_at`, so every seeded request reads as today. Show the message's `received_at` instead.
+- From 06: titles the model gives new suggestions can be narrower than the capability (for example "Send webhooks on shipment delivery"). Renaming is the PM's fix here. A prompt revision would be a new `match.v3`.
+
 ## Outcome
 _Filled in by /finish-issue._

@@ -1,0 +1,27 @@
+From: "Chris Novak" <chris.novak@harborpine.example>
+To: feedback@routewise.example
+Subject: Re: Security questionnaire
+Message-ID: <e13-harborpine-sso-and-scim@eval.routewise.example>
+In-Reply-To: <e13-harborpine-sso-and-scim-parent@eval.routewise.example>
+Date: Wed, 04 Nov 2026 15:00:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Attached answers are back from our security team. The two blockers for a wider rollout:
+
+- Staff must log in through our Okta tenant (SAML), no separate Routewise passwords.
+- Accounts need to be created and removed automatically from Okta via SCIM, so offboarding is one step.
+
+Everything else on the questionnaire was fine.
+
+Chris Novak
+Security & Compliance
+Harbor & Pine Co.
+12 Pier Road, Savannah GA
+
+On Mon, Nov 2, 2026, 3:00 PM Routewise Sales <sales@routewise.example> wrote:
+> Hi Chris,
+>
+> Here's the security questionnaire you asked for. Happy to jump on a call.
+>
+> Routewise Sales

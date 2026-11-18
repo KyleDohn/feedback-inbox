@@ -1,0 +1,19 @@
+From: "Grace Kim" <grace.kim@oakridge.example>
+To: feedback@routewise.example
+Subject: Canada expansion
+Message-ID: <e15-oakridge-currency-fields@eval.routewise.example>
+Date: Mon, 09 Nov 2026 15:00:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hello,
+
+We're opening a Toronto warehouse. Two things would make that smoother:
+
+Freight costs in the cost dashboard are only shown in USD. Could the dashboard show costs in CAD as well, or in whichever currency the shipment was billed in?
+
+We also need a "customs broker" field on each order for cross-border shipments. A way to define our own order fields would cover it.
+
+Kind regards,
+Grace Kim
+Oakridge Medical Supply
