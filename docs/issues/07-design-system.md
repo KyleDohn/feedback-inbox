@@ -107,13 +107,18 @@ Against `inbox_dogfood` loaded from `seed/snapshot.json`, with web on :3001 and 
 
 **Shipped**
 - The "sorting office" theme (D-103): Tailwind v4 tokens in `src/app/globals.css` with the default palette switched off (D-104), Plex Sans and Serif self-hosted (D-107), and light and dark with a System/Light/Dark toggle and a no-flash `<head>` script (D-106).
-- Base components in `src/ui/components`: Button, Badge and Tag, CustomerWords, Field/Input/Textarea/Select, Panel, Table/SortHeader, the Loading/Empty/ErrorState states, Toast, Drawer, AppShell and the page header.
+- Base components in `src/ui/components`: Button, Badge and Tag, CustomerWords, Field/Input/Textarea, Listbox, Panel, Table/SortHeader, the Loading/Empty/ErrorState states, Toast, Drawer, AppShell and the page header.
 - `src/ui` split into components, hooks, identity, theme, pm and customer (D-108). `src/app` holds only thin routes.
 - Every view restyled: the PM list with people bars (D-113), suggestion detail (D-112), the no-request list, Needs attention, the customer form and email panel side by side with My submissions (D-111), and the Sales placeholder.
 - Customer status labels (D-109), toasts for notices (D-110), and plain errors for a role mismatch and an unreachable server (D-114).
 - Lint bans inline styles and raw values (D-105). No `style=` and no hex values remain in `src/app` or `src/ui`.
 
 `pnpm check`: 255 tests pass, 13 of them new (status labels, theme, people bar, drawer and toast smoke). Dogfood: 15 of 15 in light and dark, 6 fixed along the way. The recording is `issue-07-design-system.gif`.
+
+**Changed after the PM clicked through (before signoff)**
+- The native `<select>` is replaced by a hand-rolled `Listbox`, with the chevron beside the text and keyboard support (D-115).
+- The theme switcher is an icon button with a small menu (D-116).
+- "Acting as" picks from six seeded sample customers, which prefill Name and Company, or "Other email…" (D-117). It was checked in the browser: keyboard picking, outside click, a first visit defaulting to Marcus Lee, and the email's From line following the chosen customer.
 
 **Deviations from the plan**
 - The mockup put sender, org and channel under each quote on the detail page. The API doesn't return them yet, so issue 08 adds them.

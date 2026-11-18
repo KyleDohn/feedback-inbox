@@ -435,3 +435,12 @@ Why: The ranking reads before the numbers do.
 
 **D-114 Polling errors are worded for people.** A 403 throws `ForbiddenError`. The page shows the role error once, and the Needs attention strip hides itself. A network failure (fetch's `TypeError`) reads "Can't reach the server. Trying again every few seconds, so what's shown may be out of date." Data that has already loaded stays on screen. Both were found in dogfood.
 Why: The browser's "Failed to fetch" and a doubled role error looked unintentional.
+
+**D-115 [change] Dropdowns are a hand-rolled `Listbox`, not the native `<select>` (PM feedback at signoff).** A button opens a `role="listbox"` popover. Arrow keys, Home and End move, Enter or Space picks, and Escape, Tab or a click outside closes it. The chevron sits beside the text, and `inline` sizes the button to its content. It's used for the role switcher, the acting-as picker and the email template. The native `Select` component is removed.
+Why: The native control's chevron sat far from the text and looked out of place in both themes.
+
+**D-116 [change] The theme switcher is one icon button (monitor, sun or moon for the current mode) that opens a small System/Light/Dark menu (PM feedback at signoff).** It replaces the three-button segmented control. It's the icon form of `Listbox`.
+Why: The PM wanted it lower profile.
+
+**D-117 [change: PRD] The customer page's "Acting as" is a dropdown of six seeded customers (`src/ui/customer/personas.ts`) plus "Other email…" (PM feedback at signoff).** A first visit starts as the first sample customer, so the form shows straight away. Picking a customer prefills Name and Company and shows their seeded submissions. "Other email…" shows a free-text address field.
+Why: For a demo, nobody knew which address to type, and the form stayed hidden until they did. The list is hard-coded rather than served by a new API, so no API contract changes and no customer list is exposed to the Customer role. The people are synthetic and taken from the committed snapshot.

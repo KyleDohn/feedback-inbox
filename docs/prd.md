@@ -86,7 +86,7 @@ Rank is computed by query, never stored. For each suggestion it counts **people*
 
 ## Customer view (demo)
 
-- Feedback form and a **Send as email** panel that posts a realistic `.eml`.
+- An **Acting as** picker of sample seeded customers (or any email), a feedback form, and a **Send as email** panel that posts a realistic `.eml` (D-117).
 - The list of their own submissions with live status (polling every 2s), in plain labels: Received, Being read, Read by the team, and Taking longer than usual for a failed (`delayed`) message. The customer never sees error codes, or whether their message had a product request (D-109).
 
 ## Access
