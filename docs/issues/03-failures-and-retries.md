@@ -35,7 +35,7 @@ Agreed in grilling on 2026-11-17. Keep it demo-sized: one handler-side classific
 ### Approach
 - **Retry policy:** 3 attempts in total (`retryLimit: 2`), exponential backoff from 5s (5s, then 10s), capped at 60s. The test worker uses a 1s delay. *Why: matches the issue, and the PRD wording changes to "3 attempts".*
 - **Who fails a message:** the stage handler classifies the error. A non-retryable error, or a retryable one on the last attempt, sets the message to `failed` with `error_code`, and the job completes normally. Otherwise the handler records `error_code` and rethrows, so pg-boss retries. *Why: the status column stays the source of truth.*
-- **Backup:** both stage queues send to a `failed` dead-letter queue. Its handler sets a still in-flight message to `failed` with `stalled`. It only fires when the last attempt never reached the handler, for example when the worker died. *Why: no message is stranded, even if the worker dies on the last attempt.*
+- **Backup:** both stage queues send to a `dead_letter` queue. Its handler sets a still in-flight message to `failed` with `stalled`. It only fires when the last attempt never reached the handler, for example when the worker died. *Why: no message is stranded, even if the worker dies on the last attempt.*
 - **Dead worker:** `heartbeatSeconds: 10` on the stage queues, applied to existing queues through `updateQueue` in `ensureQueues`. *Why: a killed worker's job retries in about 10–20s instead of after the 15-minute default expiry.*
 - **Error codes** (`src/pipeline/errors.ts`):
 

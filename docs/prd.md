@@ -41,14 +41,15 @@ Product requests reach the company scattered across customer email and a feedbac
 
 ### Message lifecycle
 
-`received → extracting → matching → done`, with branches to `no_request` and `failed`. The status column is the source of truth, and pg-boss is only the scheduler. When the worker starts, it re-enqueues messages that have been stuck in a non-terminal state for too long.
+`received → extracting → matching → done`, with branches to `no_request` and `failed`. The status column is the source of truth, and pg-boss is only the scheduler. When the worker starts, it re-enqueues messages that have been stuck in `received`, `extracting` or `matching` for more than 2 minutes.
 
 ### Failures
 
-- **Retryable** (429, 5xx, network, timeout): 3 retries with exponential backoff.
+- **Retryable** (429, 5xx, network, timeout): 3 attempts in total, with exponential backoff (about 5s, then 10s). A job whose worker dies is retried after a 10s heartbeat lapses. If its last attempt dies too, a dead-letter queue fails the message as `stalled`.
 - **Non-retryable** (400, model refusal, output that fails the schema twice): fails immediately.
 - **What the PM sees:** a failed message gets an `error_code`. The PM view shows a **Needs attention** strip with a plain-language explanation for each code and a **Retry** button.
-- **Testing and demo:** `FAULT_INJECT=<stage>` simulates an outage.
+- **Retry** re-runs the stage the message failed in: matching if its requests were written, extraction otherwise.
+- **Testing and demo:** `FAULT_INJECT=<extract|embed|match>[:<error code>]` simulates an outage.
 
 ### Idempotency
 
@@ -86,7 +87,7 @@ Rank is computed by query, never stored. For each suggestion it counts **people*
 ## Customer view (demo)
 
 - Feedback form and a **Send as email** panel that posts a realistic `.eml`.
-- The list of their own submissions with live status (polling every 2s).
+- The list of their own submissions with live status (polling every 2s). A failed message shows as `delayed`, and the customer never sees error codes.
 
 ## Access
 
