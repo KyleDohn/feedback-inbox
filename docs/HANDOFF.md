@@ -4,7 +4,7 @@ Read this first every session, and update it at the end. `/finish-issue` does th
 
 ## Next up
 
-**Issue 05: Matching and ranking** (`docs/issues/05-matching.md`). Start it with `/next-issue` once issue 04 is merged.
+**Issue 05: Matching and ranking** (`docs/issues/05-matching.md`). Start it with `/next-issue`.
 
 ## Issue status
 
@@ -15,7 +15,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 | 01 | Walking skeleton | done | `issue/01-walking-skeleton` |
 | 02 | Real extraction and embeddings | done | `issue/02-real-extraction` |
 | 03 | Failures, retries, Needs attention | done | `issue/03-failures-and-retries` |
-| 04 | Email ingestion | in-review | `issue/04-email-ingestion` |
+| 04 | Email ingestion | done | `issue/04-email-ingestion` |
 | 05 | Matching and ranking | todo | |
 | 06 | Eval harness and seed data | todo | |
 | 07 | Design system and theme | todo | |
@@ -76,7 +76,7 @@ Next.js reads `.env`, but `pnpm worker`, `pnpm dogfood` and the `db:*` scripts d
 
 ## Last session
 
-**2026-11-17, issue 04: email ingestion** (in review on `issue/04-email-ingestion`).
+**2026-11-17, issue 04: email ingestion** (merged to `main`).
 - Grilled 8 questions:
   - A raw `message/rfc822` body.
   - Parse headers at ingest and clean in the extract stage.
