@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, notExists, or, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { messages, requests, suggestions, type MessageStatus } from "@/db/schema";
 import { QUEUES } from "@/queue/boss";
@@ -8,8 +8,15 @@ import type { Embedder, Extractor, Matcher, TokenUsage } from "./types";
 
 export type StageDeps = { db: Db; queue: JobQueue; extractor: Extractor; embedder: Embedder; matcher: Matcher };
 
-/** Statuses in which a message still needs extraction. `failed` is here for issue 03's Retry. */
-const EXTRACTABLE: MessageStatus[] = ["received", "extracting", "failed"];
+/**
+ * A message still needs extraction while it's `received` or `extracting`, or `failed` before its
+ * requests were written. A failed message with requests failed in matching, and Retry sends it
+ * back there (D-053).
+ */
+const needsExtraction = or(
+  inArray(messages.status, ["received", "extracting"] satisfies MessageStatus[]),
+  and(eq(messages.status, "failed"), notExists(sql`(SELECT 1 FROM ${requests} WHERE ${requests.messageId} = ${messages.id})`)),
+);
 
 /** What the extract stage did, for the worker's log line. IDs and counts only, never text. */
 export type ExtractOutcome = {
@@ -33,7 +40,7 @@ export async function runExtract(
   const [msg] = await db
     .update(messages)
     .set({ status: "extracting", attempts: sql`${messages.attempts} + 1`, updatedAt: new Date() })
-    .where(and(eq(messages.id, messageId), inArray(messages.status, EXTRACTABLE)))
+    .where(and(eq(messages.id, messageId), needsExtraction))
     .returning({ rawBody: messages.rawBody });
   if (!msg) {
     const [exists] = await db.select({ id: messages.id }).from(messages).where(eq(messages.id, messageId));
@@ -69,6 +76,10 @@ export async function runExtract(
  * so a repeat run changes nothing. Runs one job at a time (D-017).
  */
 export async function runMatch({ db, matcher }: StageDeps, messageId: string): Promise<void> {
+  await db
+    .update(messages)
+    .set({ attempts: sql`${messages.attempts} + 1`, updatedAt: new Date() })
+    .where(and(eq(messages.id, messageId), eq(messages.status, "matching")));
   const unplaced = await db
     .select({ id: requests.id, title: requests.title, summary: requests.summary, quote: requests.quote })
     .from(requests)
