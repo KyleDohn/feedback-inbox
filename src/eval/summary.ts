@@ -41,7 +41,7 @@ export function formatSummary(result: EvalResult, file: string): string {
     lines.push(`  signature text left in cleaned email: ${e.signatures.cleanBodyLeaks.length}/${e.signatures.emailsWithSignature} (${e.signatures.cleanBodyLeaks.join(", ") || "none"}); in requests: ${e.signatures.requestLeaks.length}`);
     lines.push(`  quotes not found in the cleaned text: ${e.quotes.notFound.length}/${e.quotes.quotes}`);
     const borderline = e.perMessage.flatMap((m) => m.alignment.borderline.map(() => m.id));
-    lines.push(`  borderline alignments (0.75–0.85) to check by eye: ${borderline.length ? borderline.join(", ") : "none"}`);
+    lines.push(`  borderline alignments (0.70–0.80) to check by eye: ${borderline.length ? borderline.join(", ") : "none"}`);
   }
 
   lines.push("");

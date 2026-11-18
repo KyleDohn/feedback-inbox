@@ -3,7 +3,7 @@ import { alignRequests } from "./align";
 
 // Unit vectors at a given angle, so cosine similarity between two of them is cos(Δangle).
 const at = (deg: number) => [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
-// cos(20°) ≈ 0.940, cos(35°) ≈ 0.819, cos(38°) ≈ 0.788, cos(45°) ≈ 0.707, cos(90°) = 0
+// cos(20°) ≈ 0.940, cos(40°) ≈ 0.766, cos(43°) ≈ 0.731, cos(45°) ≈ 0.707, cos(90°) = 0
 
 describe("alignRequests", () => {
   it("pairs each gold request with its most similar extracted request, one to one", () => {
@@ -37,15 +37,21 @@ describe("alignRequests", () => {
     expect(alignRequests([at(0)], [at(45)], { threshold: 0.7 }).pairs).toHaveLength(1);
   });
 
-  it("flags pairs between 0.75 and 0.85, whether or not they were aligned", () => {
-    const result = alignRequests([at(0), at(100)], [at(35), at(138)]);
-    // 35° ≈ 0.819 aligned; 38° ≈ 0.788 not aligned (below 0.80); both borderline.
+  it("aligns at 0.75 by default", () => {
+    // cos(40°) ≈ 0.766 clears 0.75; cos(43°) ≈ 0.731 doesn't.
+    expect(alignRequests([at(0)], [at(40)]).pairs).toHaveLength(1);
+    expect(alignRequests([at(0)], [at(43)]).pairs).toHaveLength(0);
+  });
+
+  it("flags pairs between 0.70 and 0.80, whether or not they were aligned", () => {
+    const result = alignRequests([at(0), at(100)], [at(40), at(143)]);
+    // 40° ≈ 0.766 aligned; 43° ≈ 0.731 not aligned (below 0.75); both borderline.
     expect(result.pairs.map((p) => [p.gold, p.extracted])).toEqual([[0, 0]]);
     expect(result.borderline.map((b) => [b.gold, b.extracted, b.aligned])).toEqual([
       [0, 0, true],
       [1, 1, false],
     ]);
-    expect(result.borderline[0].similarity).toBeCloseTo(0.819, 3);
+    expect(result.borderline[0].similarity).toBeCloseTo(0.766, 3);
   });
 
   it("handles a message where one side is empty", () => {

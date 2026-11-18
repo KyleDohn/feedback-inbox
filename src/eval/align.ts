@@ -5,9 +5,11 @@ export function cosine(a: number[], b: number[]): number {
   return sum;
 }
 
-export const ALIGN_THRESHOLD = 0.8;
+// 0.80 at first; lowered once after the first run (issue 06, Q17), where a correct pair scored 0.794
+// and no wrong pair scored above 0.75.
+export const ALIGN_THRESHOLD = 0.75;
 /** Pairs scoring in this band are listed for a manual check, aligned or not. */
-export const BORDERLINE = { min: 0.75, max: 0.85 } as const;
+export const BORDERLINE = { min: 0.7, max: 0.8 } as const;
 
 export type AlignedPair = { gold: number; extracted: number; similarity: number };
 export type Alignment = {
