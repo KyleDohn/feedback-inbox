@@ -1,7 +1,26 @@
 "use client";
 
+import Link from "next/link";
 import { apiFetch, useRole } from "@/ui/identity";
 import { jsonOrThrow, usePoll } from "@/ui/use-poll";
+
+type NoRequestCount = { windowDays: number; count: number };
+
+/** A quiet line for messages with no product request. They only move this count. */
+function NoRequestLine({ role }: { role: string }) {
+  const { data } = usePoll(
+    () => apiFetch("/api/no-requests").then((r) => jsonOrThrow<NoRequestCount>(r)),
+    [role],
+  );
+  if (!data) return null;
+  return (
+    <p style={{ color: "#666", fontSize: "0.9em" }}>
+      <Link href="/pm/no-requests" style={{ color: "inherit" }}>
+        {data.count} {data.count === 1 ? "message" : "messages"} with no product request in the last {data.windowDays} days
+      </Link>
+    </p>
+  );
+}
 
 type Suggestion = { id: string; title: string; status: string; mentions: number; createdAt: string };
 
@@ -38,6 +57,7 @@ export default function PmPage() {
           </tbody>
         </table>
       )}
+      {!error && <NoRequestLine role={role} />}
     </section>
   );
 }
