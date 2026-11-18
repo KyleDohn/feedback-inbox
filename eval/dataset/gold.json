@@ -1,6 +1,11 @@
 {
   "version": 1,
-  "signedOff": null,
+  "signedOff": {
+    "by": "PM",
+    "at": "2026-11-18T07:36:59.727Z",
+    "via": "https://claude.ai/artifact/PHNiN1jaNiro1P8DSC7i8A",
+    "edits": 0
+  },
   "clusters": {
     "C01": {
       "title": "Export reports to CSV",
