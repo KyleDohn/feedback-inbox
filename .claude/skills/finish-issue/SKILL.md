@@ -56,7 +56,17 @@ The user can't easily read the full diff, so publish a walkthrough artifact they
    - **decisions:** its `D-NNN` IDs.
 
    Set `start` to the entry point to read first.
-3. Run `python3 .claude/skills/finish-issue/walkthrough/build.py <notes.json> <scratchpad>/issue-NN-walkthrough.html`. The script fails until the notes and the diff list the same files.
+
+   Then give the reader the big picture, which the per-file table can't:
+   - **architecture:** a data-flow diagram of the part of the system the issue touches.
+     - Boxes are modules or stores on a grid (`col`, `row`). Each has a `kind`: `changed`, `context` (existing code), `store` or `external`. Each also has a one-sentence `note` and its `files`.
+     - Arrows are labelled with what moves along them ("request + 5 candidates", not "calls").
+     - Include the unchanged neighbours a change plugs into, and stop there.
+     - A `caption` sentence states what the picture shows.
+   - **journey:** 5–9 steps following one request or one user action through the change, in order, each naming its files.
+
+   The script works out which changed files import which, so it isn't written in the notes.
+3. Run `python3 .claude/skills/finish-issue/walkthrough/build.py <notes.json> <scratchpad>/issue-NN-walkthrough.html`. The script fails until the notes and the diff list the same files, and until every diagram and journey file exists. Before publishing, open the page and check that no arrow label overlaps a box and no box's text overflows.
 4. Publish the page with the Artifact tool and give the user the link.
 
 Done when the script runs clean and the page is published.
