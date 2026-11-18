@@ -6,8 +6,15 @@ import { ingestForm } from "@/ingest/ingest-form";
 import { getProducerBoss } from "@/queue/boss";
 import { bossJobQueue } from "@/queue/job-queue";
 import { listRequestsForSuggestion } from "@/queries/requests";
-import { getSuggestion, listSuggestions } from "@/queries/suggestions";
-import { createSuggestionWithRequests, mergeSuggestion, moveRequests } from "./curation";
+import { getSuggestion, listRoadmap, listSuggestions } from "@/queries/suggestions";
+import {
+  createSuggestionWithRequests,
+  markReviewed,
+  mergeSuggestion,
+  moveRequests,
+  setRoadmapOrder,
+  updateSuggestion,
+} from "./curation";
 
 async function bucket(title: string, extra: Partial<typeof suggestions.$inferInsert> = {}) {
   const [s] = await getDb()
@@ -142,5 +149,106 @@ describe("createSuggestionWithRequests", () => {
       await createSuggestionWithRequests(getDb(), { id: randomUUID(), title: "X", requestIds: [randomUUID()] }),
     ).toEqual({ outcome: "request_missing" });
     expect(await listSuggestions(getDb())).toEqual([]);
+  });
+});
+
+const roadmapIds = async () => (await listRoadmap(getDb())).map((s) => s.id);
+
+describe("updateSuggestion", () => {
+  it("renames and marks the suggestion reviewed", async () => {
+    const a = await bucket("Send webhooks on shipment delivery");
+
+    expect(await updateSuggestion(getDb(), a, { title: "Webhooks" })).toEqual({ outcome: "updated" });
+
+    expect(await getSuggestion(getDb(), a)).toMatchObject({ title: "Webhooks", reviewedAt: expect.any(Date) });
+  });
+
+  it("appends a suggestion joining the roadmap to the end, and repeating changes nothing", async () => {
+    const a = await bucket("A");
+    const b = await bucket("B");
+    await updateSuggestion(getDb(), a, { status: "roadmap" });
+    await updateSuggestion(getDb(), b, { status: "roadmap" });
+    await updateSuggestion(getDb(), a, { status: "roadmap" });
+
+    expect(await listRoadmap(getDb())).toMatchObject([
+      { id: a, roadmapPosition: 1 },
+      { id: b, roadmapPosition: 2 },
+    ]);
+  });
+
+  it("closes up the roadmap when a suggestion leaves it", async () => {
+    const [a, b, c] = [await bucket("A"), await bucket("B"), await bucket("C")];
+    for (const id of [a, b, c]) await updateSuggestion(getDb(), id, { status: "roadmap" });
+
+    await updateSuggestion(getDb(), a, { status: "passed" });
+
+    expect(await listRoadmap(getDb())).toMatchObject([
+      { id: b, roadmapPosition: 1 },
+      { id: c, roadmapPosition: 2 },
+    ]);
+    expect(await getSuggestion(getDb(), a)).toMatchObject({ status: "passed" });
+  });
+
+  it("answers missing for an unknown suggestion", async () => {
+    expect(await updateSuggestion(getDb(), randomUUID(), { title: "X" })).toEqual({ outcome: "missing" });
+  });
+});
+
+describe("roadmap and deletion", () => {
+  it("closes up the roadmap when a merge deletes a roadmap suggestion", async () => {
+    const [a, b, c] = [await bucket("A"), await bucket("B"), await bucket("C")];
+    for (const id of [a, b, c]) await updateSuggestion(getDb(), id, { status: "roadmap" });
+    await mention("ada@acme.test", a);
+
+    await mergeSuggestion(getDb(), a, c);
+
+    expect(await listRoadmap(getDb())).toMatchObject([
+      { id: b, roadmapPosition: 1 },
+      { id: c, roadmapPosition: 2 },
+    ]);
+  });
+});
+
+describe("setRoadmapOrder", () => {
+  it("sets the whole order, and repeating changes nothing", async () => {
+    const [a, b, c] = [await bucket("A"), await bucket("B"), await bucket("C")];
+    for (const id of [a, b, c]) await updateSuggestion(getDb(), id, { status: "roadmap" });
+
+    expect(await setRoadmapOrder(getDb(), [c, a, b])).toEqual({ outcome: "ordered" });
+    expect(await setRoadmapOrder(getDb(), [c, a, b])).toEqual({ outcome: "ordered" });
+
+    expect(await roadmapIds()).toEqual([c, a, b]);
+  });
+
+  it("refuses an order that isn't exactly the current roadmap", async () => {
+    const [a, b, c] = [await bucket("A"), await bucket("B"), await bucket("C")];
+    for (const id of [a, b]) await updateSuggestion(getDb(), id, { status: "roadmap" });
+
+    expect(await setRoadmapOrder(getDb(), [b])).toEqual({ outcome: "mismatch" });
+    expect(await setRoadmapOrder(getDb(), [b, a, c])).toEqual({ outcome: "mismatch" });
+    expect(await setRoadmapOrder(getDb(), [b, b])).toEqual({ outcome: "mismatch" });
+    expect(await roadmapIds()).toEqual([a, b]);
+  });
+
+  it("lists roadmap suggestions with rank counts", async () => {
+    const a = await bucket("A");
+    await mention("ada@acme.test", a);
+    await updateSuggestion(getDb(), a, { status: "roadmap" });
+
+    expect(await listRoadmap(getDb())).toMatchObject([{ id: a, title: "A", people: 1, orgs: 1, mentions: 1 }]);
+  });
+});
+
+describe("markReviewed", () => {
+  it("sets reviewed_at once and keeps the first time on repeat", async () => {
+    const a = await bucket("A");
+
+    expect(await markReviewed(getDb(), a)).toEqual({ outcome: "reviewed" });
+    const first = (await getSuggestion(getDb(), a))?.reviewedAt;
+    await markReviewed(getDb(), a);
+
+    expect(first).toBeInstanceOf(Date);
+    expect((await getSuggestion(getDb(), a))?.reviewedAt).toEqual(first);
+    expect(await markReviewed(getDb(), randomUUID())).toEqual({ outcome: "missing" });
   });
 });

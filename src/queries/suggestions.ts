@@ -1,4 +1,4 @@
-import { desc, eq, sql, type SQL } from "drizzle-orm";
+import { asc, desc, eq, sql, type SQL } from "drizzle-orm";
 import type { Executor } from "@/db/client";
 import { messages, people, requests, suggestions } from "@/db/schema";
 
@@ -25,6 +25,7 @@ function rankedSuggestions(db: Executor) {
       id: suggestions.id,
       title: suggestions.title,
       status: suggestions.status,
+      roadmapPosition: suggestions.roadmapPosition,
       createdBy: suggestions.createdBy,
       reviewedAt: suggestions.reviewedAt,
       createdAt: suggestions.createdAt,
@@ -49,4 +50,9 @@ export async function listSuggestions(db: Executor, sort: SuggestionSort = "peop
 export async function getSuggestion(db: Executor, id: string) {
   const [row] = await rankedSuggestions(db).where(eq(suggestions.id, id));
   return row;
+}
+
+/** Roadmap suggestions in `roadmap_position` order, with their rank counts. */
+export async function listRoadmap(db: Executor) {
+  return rankedSuggestions(db).where(eq(suggestions.status, "roadmap")).orderBy(asc(suggestions.roadmapPosition));
 }

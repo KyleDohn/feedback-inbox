@@ -10,8 +10,12 @@ import { requests, suggestions } from "@/db/schema";
 
 type Tx = Parameters<Parameters<Executor["transaction"]>[0]>[0];
 
-/** Locks the given suggestions in id order (so two actions can't deadlock) and returns the ids that exist. */
+/**
+ * Locks the given suggestions and returns the ids that exist. The roadmap lock is taken first and the
+ * rows in id order, the same order in every action, so two actions can't deadlock.
+ */
 async function lockSuggestions(tx: Tx, ids: string[]): Promise<Set<string>> {
+  await lockRoadmap(tx);
   if (ids.length === 0) return new Set();
   const rows = await tx
     .select({ id: suggestions.id })
@@ -53,6 +57,88 @@ export async function mergeSuggestion(db: Executor, sourceId: string, targetId: 
 async function deleteSuggestions(tx: Tx, ids: string[]) {
   if (ids.length === 0) return;
   await tx.delete(suggestions).where(inArray(suggestions.id, ids));
+  await closeUpRoadmap(tx);
+}
+
+/** Serializes roadmap changes, so two suggestions joining at once can't take the same position. */
+async function lockRoadmap(tx: Tx) {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext('inbox.roadmap'))`);
+}
+
+/** Renumbers roadmap positions 1..n in their current order. */
+async function closeUpRoadmap(tx: Tx) {
+  await tx.execute(sql`
+    update suggestions s set roadmap_position = o.pos
+    from (
+      select id, row_number() over (order by roadmap_position, id)::int as pos
+      from suggestions where status = 'roadmap'
+    ) o
+    where s.id = o.id and s.roadmap_position is distinct from o.pos`);
+}
+
+export const SUGGESTION_STATUSES = ["open", "roadmap", "passed"] as const;
+export type SuggestionStatus = (typeof SUGGESTION_STATUSES)[number];
+
+/**
+ * Sets the title and/or status. Joining the roadmap appends to its end, and leaving it clears the
+ * position and closes up the gap. Setting a value it already has changes nothing but `reviewed_at`.
+ */
+export async function updateSuggestion(
+  db: Executor,
+  id: string,
+  change: { title?: string; status?: SuggestionStatus },
+): Promise<{ outcome: "updated" } | { outcome: "missing" }> {
+  return db.transaction(async (tx) => {
+    await lockRoadmap(tx);
+    const [current] = await tx
+      .select({ status: suggestions.status })
+      .from(suggestions)
+      .where(eq(suggestions.id, id))
+      .for("update");
+    if (!current) return { outcome: "missing" as const };
+
+    const joining = change.status === "roadmap" && current.status !== "roadmap";
+    const leaving = change.status !== undefined && change.status !== "roadmap" && current.status === "roadmap";
+    await tx
+      .update(suggestions)
+      .set({
+        ...markReviewedNow,
+        ...(change.title !== undefined && { title: change.title }),
+        ...(change.status && { status: change.status }),
+        ...(joining && {
+          roadmapPosition: sql`(select coalesce(max(roadmap_position), 0) + 1 from suggestions where status = 'roadmap')`,
+        }),
+        ...(leaving && { roadmapPosition: null }),
+      })
+      .where(eq(suggestions.id, id));
+    if (leaving) await closeUpRoadmap(tx);
+    return { outcome: "updated" as const };
+  });
+}
+
+/** Sets the whole roadmap order. `ids` must be exactly the current roadmap, each once. */
+export async function setRoadmapOrder(
+  db: Executor,
+  ids: string[],
+): Promise<{ outcome: "ordered" } | { outcome: "mismatch" }> {
+  return db.transaction(async (tx) => {
+    await lockRoadmap(tx);
+    const current = await tx.select({ id: suggestions.id }).from(suggestions).where(eq(suggestions.status, "roadmap"));
+    const wanted = new Set(ids);
+    if (wanted.size !== ids.length || wanted.size !== current.length || current.some((r) => !wanted.has(r.id))) {
+      return { outcome: "mismatch" as const };
+    }
+    for (const [i, id] of ids.entries()) {
+      await tx.update(suggestions).set({ roadmapPosition: i + 1 }).where(eq(suggestions.id, id));
+    }
+    return { outcome: "ordered" as const };
+  });
+}
+
+/** Marks a suggestion reviewed the first time the PM opens it. Later opens keep the first time. */
+export async function markReviewed(db: Executor, id: string): Promise<{ outcome: "reviewed" } | { outcome: "missing" }> {
+  const rows = await db.update(suggestions).set(markReviewedNow).where(eq(suggestions.id, id)).returning({ id: suggestions.id });
+  return rows.length ? { outcome: "reviewed" } : { outcome: "missing" };
 }
 
 /**
