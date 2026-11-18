@@ -11,6 +11,8 @@ const EFFORT = "low";
 // Thinking counts toward max_tokens, so leave headroom over the small JSON answer.
 const MAX_TOKENS = 16_000;
 const NO_REQUEST_DEFAULT = "No product request found.";
+// An answer that doesn't fit the schema is asked for once more before it fails.
+const SCHEMA_ATTEMPTS = 2;
 
 const ExtractionOutput = z.object({
   requests: z.array(z.object({ title: z.string(), summary: z.string(), quote: z.string() })),
@@ -53,25 +55,33 @@ export function createHaikuExtractor(client: ExtractClient): Extractor {
   return {
     modelId: `${EXTRACT_MODEL}/${PROMPT.version}`,
     async extract(cleanBody) {
-      const response = await client.messages.parse({
-        model: EXTRACT_MODEL,
-        max_tokens: MAX_TOKENS,
-        system: PROMPT.system,
-        messages: [{ role: "user", content: asDelimitedData(cleanBody) }],
-        output_config: { effort: EFFORT, format: zodOutputFormat(ExtractionOutput) },
-      });
+      const usage = { inputTokens: 0, outputTokens: 0 };
+      for (let call = 1; ; call++) {
+        const response = await client.messages.parse({
+          model: EXTRACT_MODEL,
+          max_tokens: MAX_TOKENS,
+          system: PROMPT.system,
+          messages: [{ role: "user", content: asDelimitedData(cleanBody) }],
+          output_config: { effort: EFFORT, format: zodOutputFormat(ExtractionOutput) },
+        });
+        usage.inputTokens += response.usage.input_tokens;
+        usage.outputTokens += response.usage.output_tokens;
 
-      if (response.stop_reason === "refusal") throw new ExtractionError("model_refusal");
-      if (response.stop_reason === "max_tokens") throw new ExtractionError("truncated");
-      const parsed = ExtractionOutput.safeParse(response.parsed_output);
-      if (!parsed.success) throw new ExtractionError("schema_invalid");
+        if (response.stop_reason === "refusal") throw new ExtractionError("model_refusal");
+        if (response.stop_reason === "max_tokens") throw new ExtractionError("truncated");
+        const parsed = ExtractionOutput.safeParse(response.parsed_output);
+        if (!parsed.success) {
+          if (call < SCHEMA_ATTEMPTS) continue;
+          throw new ExtractionError("schema_invalid");
+        }
 
-      const { requests, no_request_reason } = parsed.data;
-      return {
-        requests,
-        noRequestReason: requests.length === 0 ? no_request_reason?.trim() || NO_REQUEST_DEFAULT : null,
-        usage: { inputTokens: response.usage.input_tokens, outputTokens: response.usage.output_tokens },
-      };
+        const { requests, no_request_reason } = parsed.data;
+        return {
+          requests,
+          noRequestReason: requests.length === 0 ? no_request_reason?.trim() || NO_REQUEST_DEFAULT : null,
+          usage,
+        };
+      }
     },
   };
 }
