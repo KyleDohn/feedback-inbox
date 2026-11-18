@@ -291,3 +291,54 @@ Why: An email's `raw_body` holds headers and the quoted thread, which are noise 
 
 **D-073 Email dependencies are pinned exactly to versions released at least a week ago:** `mailparser@3.14.3` (3.14.5 was a day old), `email-reply-parser@3.0.0` and `@types/mailparser@3.9.0`.
 Why: It guards against the supply chain on the parsing path that handles untrusted input.
+
+## 2026-11-18: Issue 05, matching and ranking
+
+**D-074 The match stage runs the candidate search, and the matcher only makes the model call.** `findCandidates` (`src/pipeline/candidates.ts`) returns the candidates, and `Matcher.match(request, candidates)` decides. With no candidates, `runMatch` creates a suggestion from the request's own title and never calls the matcher. Its reason is "No similar suggestion yet, so this started a new one."
+Why: The search SQL is tested against `inbox_test`, the fake matcher stays trivial, the eval can reuse the search, and an empty inbox spends no tokens.
+
+**D-075 The candidate search is an exact cosine scan with no index.** It takes the 50 nearest placed requests that have an embedding, groups them by suggestion, ranks the suggestions by their nearest member and keeps 5, each with up to 3 members nearest first (title and summary). Every suggestion status counts, `roadmap` and `passed` included.
+Why: At demo volume an exact scan takes milliseconds and always gives the same answer, while an HNSW index is approximate and has tuning knobs. Looking at 50 means one big bucket can't fill every slot. A request for a passed suggestion is still demand, not a new bucket.
+
+**D-076 There's no minimum-similarity threshold.** Every request with at least one candidate goes to the model.
+Why: There's no evidence yet that one is needed. Issue 06's eval decides.
+
+**D-077 The matcher is `claude-sonnet-5-5` with the `match.v1` prompt, at effort `medium` with adaptive thinking.** The model and effort are options of `createClaudeMatcher(client, { model, effort })`, with no environment variable. `modelId` is `<model>/match.v1`.
+Why: Matching is the judgment call quality depends on (D-008), and the eval will tune the model and effort.
+
+**D-078 Sonnet matching enables the server-side refusal fallback** (`fallbacks: "default"` with the `server-side-fallback-2026-07-01` beta), through `client.beta.messages.parse`. A model without a server-side fallback (Haiku) is sent without it.
+Why: It's the API's recommended default for Sonnet 5.5. A safety decline is retried on another Claude model instead of failing the message. I raised it with the user at the end of dogfood, and they didn't object. It's easy to turn off if they do.
+
+**D-079 The model sees candidates as `S1`–`S5` labels inside data tags, never as suggestion ids.** The new request (title, summary and quote) sits in `<new_request>`, and each candidate (its title and its nearest members) sits in `<candidate label="Sn">`. Angle brackets in any of the text become ‹ ›, so no text can open or close a tag.
+Why: Labels are harder to garble than UUIDs, cost fewer tokens and are trivial to validate. The quote is the strongest signal of what the customer meant. All of this text comes from cleaned, masked messages.
+
+**D-080 Unusable match answers are `schema_invalid`.** That covers an unknown or missing label, `existing` without a label, `new` with an empty title, or the wrong shape. The model is asked once more and then the message fails without a retry. Refusal and truncation map as they do for extraction. `runMatch` also rejects a returned suggestion id that wasn't one of the candidates. `ExtractionError` is renamed `ModelAnswerError` and lives in `errors.ts`, since both stages throw it.
+Why: It's the same failure path and the same Needs attention text as extraction (D-041). The stage check holds for any matcher, fakes included.
+
+**D-081 A new bucket takes the model's `new_title`**, which follows the capability-phrase rule (D-037) and must be distinct from the candidates' titles.
+Why: The model can see the neighbouring buckets, so it can name the new one clearly apart from them (CSV vs. PDF).
+
+**D-082 Requests are placed one at a time, each committed before the next search.** So a message's second request can join the bucket its first just created. Within one message the order isn't defined (one insert, random ids).
+Why: If extraction split one ask into two, joining them is right. D-084 stops it inflating demand.
+
+**D-083 Match reasons name suggestions by title, never by label.** The matcher replaces any `Sn` in the reason with that candidate's quoted title, and `match.v1` tells the model to use titles. The edit to `match.v1` was made in place, because no eval had run on it yet.
+Why: Dogfood showed "S1's requests…" on the detail page, and the PM never sees labels.
+
+**D-084 [change: PRD] Rank counts:**
+- **people:** distinct senders
+- **orgs:** distinct `coalesce(org_id, person_id)`, so a free-mail sender counts as their own org
+- **mentions:** distinct messages, so two requests from one message in one bucket count once
+
+Why: The PRD says free-mail maps to the person alone, and a bucket requested only by gmail users shouldn't show orgs=0. One message asking twice is one mention.
+
+**D-085 [change: API] `GET /api/suggestions` takes `?sort=people|orgs|mentions|newest`** (default people). Ties fall back to people, orgs, mentions, then newest. An unknown sort answers `400 {error: "validation", fields: {sort}}`. Each row now carries `people`, `orgs`, `mentions`, `createdBy` and `reviewedAt`.
+Why: Sorting on the server keeps rank logic in one tested query.
+
+**D-086 There's a minimal read-only suggestion page at `/pm/suggestions/[id]`, backed by `GET /api/suggestions/:id` (PM only, 404 for an unknown or malformed id).** It shows the rank counts and each request's title, quote, reason ("Placed by the PM" for PM placements) and date. Issue 08 adds sender, org, channel and the actions. The PM list links each title there and shows "New" when `created_by = model` and `reviewed_at` is null.
+Why: The issue asks for `match_reason` on each request. Building the page now, rather than an expanding row, means issue 08 extends it instead of replacing it.
+
+**D-087 A dynamic App Router page reads its `params` in a server `page.tsx` and passes them to a client view.** It doesn't unwrap them with `use()` in a client page.
+Why: Dogfood found that a client page using `use(params)` at `/pm/suggestions/[id]` made every `/pm` page reload in a loop under `next dev` (Next 16.4.6): 117 loads in 6 seconds, against 1 with the server page. The exact mechanism wasn't proven.
+
+**D-088 The pass-through matcher is deleted.** The worker uses the Claude matcher, and tests use `fakeMatcher` (`test/fakes.ts`). `FAULT_INJECT=match` only bites once a candidate exists, because the first message into an empty inbox never calls the matcher.
+Why: D-040 kept the pass-through only until issue 05.

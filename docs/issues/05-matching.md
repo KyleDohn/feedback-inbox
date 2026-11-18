@@ -87,4 +87,29 @@ Run against `inbox_dogfood` on :3001 on 2026-11-18, with real Sonnet matching. R
 - [x] **Pass.** Every match log line carries IDs, counts, ms and tokens. A search of all the worker logs found no request text or reasons.
 
 ## Outcome
-_Filled in by /finish-issue._
+
+**Shipped** (merged from `issue/05-matching`):
+- **Candidate search** (`src/pipeline/candidates.ts`): 50 nearest placed requests by exact cosine distance, grouped into the top 5 suggestions with 3 nearest members each (D-075).
+- **`runMatch`**: places a message's requests one at a time. With no candidates it creates a suggestion and makes no model call (D-074). It rejects a suggestion id that wasn't a candidate, skips placed and PM requests, and reports joined, created and created-without-model counts plus tokens for the log line.
+- **The Claude matcher** (`src/pipeline/claude-matcher.ts`, prompt `match.v1`): Sonnet at `medium` with adaptive thinking and the refusal fallback (D-077, D-078). Candidates go in as `S1`–`S5` labels inside data tags (D-079). Unusable answers are asked for once more, then fail as `schema_invalid` (D-080). Labels in reasons become titles (D-083). It replaces the pass-through matcher (D-088).
+- **Rank** (`src/queries/suggestions.ts`):
+  - people: distinct senders
+  - orgs: free-mail counts as the person's own
+  - mentions: distinct messages (D-084)
+
+  `GET /api/suggestions?sort=` covers people, orgs, mentions and newest (D-085).
+- **PM UI**: sortable People, Orgs, Mentions and Created columns, a "New" badge, and titles linking to a read-only `/pm/suggestions/[id]` showing each request's quote and reason (D-086).
+- **Tests**: 199 passing (41 new) across the rank query, candidate search, `runMatch`, the Claude matcher, the duplicate-messages worker test and the routes.
+- **Dogfood**: 18 items on real Sonnet, all passing after 2 fixes (see Dogfood above).
+
+**Deviations from the plan**:
+- `ExtractionError` became `ModelAnswerError` (planned).
+- Two fixes came from dogfood:
+  - The detail page now reads `params` on the server, which stopped every `/pm` page reloading in a loop (D-087).
+  - Reasons no longer leak `S1`/`S2` (D-083), and `match.v1` was edited in place before any eval used it.
+- The refusal fallback wasn't in the grilled plan. It's added per the API guidance and raised with the user (D-078).
+
+**Follow-ups**:
+- Issue 06 (filed there): the threshold decision (D-076), the Haiku matcher comparison through `createClaudeMatcher` options, and `match.v2` for any prompt change after the first run.
+- Issue 08 (filed there): extend the detail page, and add the test that a PM-moved request isn't reassigned.
+- Issue 07: the PM table columns are cramped, which the design system will fix.

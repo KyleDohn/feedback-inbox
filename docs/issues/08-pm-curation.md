@@ -23,6 +23,11 @@ The PM can inspect any suggestion and correct the model's grouping, and the corr
 - Sales and Customer roles get 403 on every curation endpoint.
 - Rank counts update immediately after a move or merge.
 
+### From issue 05
+- A read-only detail page already exists: `/pm/suggestions/[id]` (`page.tsx` reads `params` on the server, see D-087, and `suggestion-view.tsx` renders), backed by `GET /api/suggestions/:id`. Extend it with sender, org, channel, sorting and the actions.
+- Rank counts come from `listSuggestions` and `getSuggestion` in `src/queries/suggestions.ts` (D-084). Mentions count distinct messages.
+- The matcher already skips any request with a `suggestion_id` (PM-placed included). The acceptance criterion still needs its test once moves exist.
+
 ## Open questions for grilling
 - The move target picker: search by title, or the nearest suggestions by embedding?
 - Undo: is it needed for the demo?
