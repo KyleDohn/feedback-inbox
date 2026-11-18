@@ -66,6 +66,47 @@ describe("worker", () => {
     expect(mine.map((m) => m.status)).toEqual(["done"]);
     expect(await listSuggestions(getDb())).toMatchObject([{ title: "Dark mode, please.", mentions: 1 }]);
   });
+
+  it("puts two duplicate messages submitted together into one suggestion", async () => {
+    // An unrelated bucket first, so both duplicates go to the (slow) matcher. If matching ran in
+    // parallel, both would see only this bucket and each create their own.
+    const queue = bossJobQueue(await getProducerBoss());
+    const ingest = (email: string, body: string) =>
+      ingestForm({ db: getDb(), queue }, { name: "Someone", email, body, idempotencyKey: randomUUID() });
+    const { matcher } = fakeMatcher((request, candidates) => {
+      const same = candidates.find((c) => c.title === request.title);
+      return same
+        ? { decision: "existing", suggestionId: same.suggestionId, reason: "same ask" }
+        : { decision: "new", newTitle: request.title, reason: "new ask" };
+    });
+    const slow: typeof matcher = {
+      modelId: matcher.modelId,
+      match: async (request, candidates) => {
+        await new Promise((r) => setTimeout(r, 300));
+        return matcher.match(request, candidates);
+      },
+    };
+    worker = await startWorker({
+      databaseUrl: process.env.DATABASE_URL!,
+      extractor: wholeBodyExtractor,
+      embedder: fakeEmbedder,
+      matcher: slow,
+      pollingIntervalSeconds: 0.5,
+    });
+    await ingest("zed@acme.test", "Add dark mode");
+    await waitFor(() => listSuggestions(getDb()), (s) => s.length === 1);
+
+    await Promise.all([ingest("ada@acme.test", "Export reports to CSV"), ingest("bo@globex.test", "Export reports to CSV")]);
+    const suggestions = await waitFor(
+      () => listSuggestions(getDb()),
+      (s) => s.some((x) => x.mentions === 2),
+    );
+
+    expect(suggestions.map((s) => [s.title, s.mentions]).sort()).toEqual([
+      ["Add dark mode", 1],
+      ["Export reports to CSV", 2],
+    ]);
+  });
 });
 
 describe("worker logs", () => {
