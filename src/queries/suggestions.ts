@@ -1,24 +1,42 @@
-import { count, desc, eq } from "drizzle-orm";
+import { desc, eq, sql, type SQL } from "drizzle-orm";
 import type { Executor } from "@/db/client";
-import { requests, suggestions } from "@/db/schema";
+import { messages, people, requests, suggestions } from "@/db/schema";
 
-/**
- * Suggestions with their mention count (requests), most-mentioned first, then newest.
- * People and org counts arrive with ranking in issue 05/08.
- */
-export async function listSuggestions(db: Executor) {
-  const mentions = count(requests.id);
+export const SUGGESTION_SORTS = ["people", "orgs", "mentions", "newest"] as const;
+export type SuggestionSort = (typeof SUGGESTION_SORTS)[number];
+
+// Rank is computed here, never stored (PRD Data model).
+// people: distinct senders. orgs: distinct organizations, where a free-mail sender (no org)
+// counts as their own. mentions: distinct messages, so two requests from one message count once.
+const peopleCount = sql<number>`count(distinct ${messages.personId})::int`;
+const orgCount = sql<number>`count(distinct coalesce(${people.orgId}, ${people.id}))::int`;
+const mentionCount = sql<number>`count(distinct ${requests.messageId})::int`;
+
+const ORDER: Record<SuggestionSort, SQL[]> = {
+  people: [desc(peopleCount), desc(orgCount), desc(mentionCount), desc(suggestions.createdAt)],
+  orgs: [desc(orgCount), desc(peopleCount), desc(mentionCount), desc(suggestions.createdAt)],
+  mentions: [desc(mentionCount), desc(peopleCount), desc(orgCount), desc(suggestions.createdAt)],
+  newest: [desc(suggestions.createdAt)],
+};
+
+/** Suggestions with their rank counts, sorted by `sort` (default people). */
+export async function listSuggestions(db: Executor, sort: SuggestionSort = "people") {
   return db
     .select({
       id: suggestions.id,
       title: suggestions.title,
       status: suggestions.status,
       createdBy: suggestions.createdBy,
+      reviewedAt: suggestions.reviewedAt,
       createdAt: suggestions.createdAt,
-      mentions,
+      people: peopleCount,
+      orgs: orgCount,
+      mentions: mentionCount,
     })
     .from(suggestions)
     .leftJoin(requests, eq(requests.suggestionId, suggestions.id))
+    .leftJoin(messages, eq(messages.id, requests.messageId))
+    .leftJoin(people, eq(people.id, messages.personId))
     .groupBy(suggestions.id)
-    .orderBy(desc(mentions), desc(suggestions.createdAt));
+    .orderBy(...ORDER[sort], desc(suggestions.id));
 }
