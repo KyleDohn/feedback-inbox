@@ -13,6 +13,11 @@ New requests join the right existing suggestion, or create a new one, and the PM
 - Rank query: people, orgs and mentions per suggestion. The PM list is sortable by each and by newest, and shows a "New" badge for unreviewed model-created suggestions.
 - `match_reason` is stored and shown on each request.
 
+### From issue 02
+- Requests already carry `bge-small` embeddings (unit length, 384 dims), so nearest-neighbour search can use cosine or inner product directly.
+- `new_title` should follow the capability-phrase rule (D-037).
+- The `Matcher` interface still takes `ExtractedRequest`. It will likely need the request's id and embedding.
+
 ## Acceptance criteria
 - With a fake matcher: a paraphrase joins the existing bucket, an unrelated request creates a new one, and a hallucinated `suggestion_id` is rejected.
 - Two duplicate messages submitted together end up in one bucket.

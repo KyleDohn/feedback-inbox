@@ -92,4 +92,23 @@ Failure
 - [x] **deferred.** `FAULT_INJECT` isn't built until issue 03
 
 ## Outcome
-_Filled in by /finish-issue._
+
+**Shipped (2026-11-17)**
+- **Cleaning** (`src/pipeline/clean.ts`): whitespace is normalized and emails and phones are masked. Only this text is stored in `clean_body` and sent to the model.
+- **Haiku extraction** (`haiku-extractor.ts`, prompt `extract.v1`): structured output, effort `low`, delimited input, and typed `ExtractionError` codes.
+- **Local `bge-small` embeddings** (`embedder.ts`), written with the requests in one transaction.
+- **`no_request` handling:** the status and reason are stored, and no match job is enqueued.
+- **`createClaudeClient`:** an API key, then an OAuth token, then an `ant` profile.
+- **Scalar-only logging** (`src/log.ts`) with per-message counts and tokens.
+- **PM no-request view:** `GET /api/no-requests`, the count line on `/pm`, and the list at `/pm/no-requests`.
+- **Tests:** 55, plus a real-model test gated by `EMBED_REAL=1`. Dogfood passed on the real models, with 2 fixes, and is recorded in `issue-02-real-extraction.gif` (in the browser's downloads).
+
+**Deviations from the plan**
+- Extraction now runs only for `received`, `extracting` or `failed` messages (D-050). This was found in dogfood: a re-run on a matched message orphaned its suggestions.
+- Requests from one extraction have no defined order (D-051).
+- `.cache/` was added to `.gitignore` and `.dockerignore`.
+
+**Follow-ups**
+- Map error codes, mark messages `failed`, and handle `scripts/dogfood.ts` stopping both children: filed in issue 03 under "From issue 02".
+- Pass embeddings and request IDs to the matcher, and apply the title rule to `new_title`: filed in issue 05 under "From issue 02".
+- `pnpm worker` still doesn't read `.env`, so dogfood sourced it in the shell. This is already planned in issue 09.

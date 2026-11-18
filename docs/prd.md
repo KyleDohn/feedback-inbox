@@ -32,7 +32,7 @@ Product requests reach the company scattered across customer email and a feedbac
 ### Pipeline (worker, pg-boss)
 
 1. **Clean:** parse the MIME. Strip headers, quoted replies, signatures and attachments. Mask email addresses and phone numbers in the text. The result is stored as `clean_body`.
-2. **Extract** (`claude-haiku-5-5`, structured output): returns 0..n feature/improvement requests, each `{title, summary, quote}`, where `quote` is the customer's own words. Zero requests gives the message status `no_request` with a one-line reason.
+2. **Extract** (`claude-haiku-5-5`, structured output): returns 0..n feature/improvement requests, each `{title, summary, quote}`, where `title` is a short capability phrase and `quote` is the customer's own words. Each request records the model and prompt version in `model_id` (D-039). Zero requests gives the message status `no_request` with a one-line reason.
 3. **Embed** (local, transformers.js `bge-small-en-v1.5`, 384 dims): embeds each request's `title + summary` into pgvector.
 4. **Match** (`claude-sonnet-5-5`, structured output; Haiku is evaluated as an alternative):
    - Find the nearest request embeddings, group the hits by bucket, and send the top 5 distinct buckets to the model, each with its title and 2–3 member summaries.
@@ -57,7 +57,7 @@ Product requests reach the company scattered across customer email and a feedbac
 | Email webhook | Unique `(source, external_id)`, where `external_id` is the `Message-ID` |
 | Form | Unique `(source, external_id)`, where `external_id` is the client UUID |
 | Job enqueue | pg-boss `singletonKey = <stage>:<message_id>` on `exclusive`-policy queues, which is the only way pg-boss enforces it (D-027) |
-| Extraction write | Replaces that message's requests in one transaction |
+| Extraction write | Replaces that message's requests in one transaction. Runs only while the message is `received`, `extracting` or `failed`, so placed requests are never replaced (D-050) |
 | Match | Skipped if `requests.suggestion_id` is already set |
 | PM actions | Set-to-target operations ("move to B", "merge A into B"). Repeating one is a no-op |
 
