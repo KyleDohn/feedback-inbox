@@ -69,7 +69,7 @@ export function stability(runs: RunForStability[], { pairUniverse = [] as string
   }
 
   let extractionAgreement: number | null = null;
-  if (runs.every((r) => r.requestCounts)) {
+  if (runs.length > 0 && runs.every((r) => r.requestCounts)) {
     const ids = Object.keys(runs[0].requestCounts!);
     const agreed = ids.filter((id) => new Set(runs.map((r) => r.requestCounts![id])).size === 1).length;
     extractionAgreement = ids.length === 0 ? 1 : agreed / ids.length;
