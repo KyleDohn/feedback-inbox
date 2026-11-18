@@ -5,6 +5,8 @@ import type { Executor } from "@/db/client";
 export type Candidate = {
   suggestionId: string;
   title: string;
+  /** Cosine similarity of the suggestion's nearest member to the request (1 is identical). */
+  similarity: number;
   members: { title: string; summary: string }[];
 };
 
@@ -22,7 +24,7 @@ const MEMBERS_PER_CANDIDATE = 3;
  */
 export async function findCandidates(db: Executor, embedding: number[]): Promise<Candidate[]> {
   const target = JSON.stringify(embedding);
-  const result = await db.execute<{ suggestion_id: string; title: string; members: Candidate["members"] }>(sql`
+  const result = await db.execute<{ suggestion_id: string; title: string; distance: number; members: Candidate["members"] }>(sql`
     WITH hits AS (
       SELECT r.suggestion_id, r.title, r.summary, r.id,
              r.embedding <=> ${target}::vector AS distance
@@ -35,7 +37,7 @@ export async function findCandidates(db: Executor, embedding: number[]): Promise
       SELECT *, row_number() OVER (PARTITION BY suggestion_id ORDER BY distance, id) AS rn
       FROM hits
     )
-    SELECT s.id AS suggestion_id, s.title,
+    SELECT s.id AS suggestion_id, s.title, min(ranked.distance) AS distance,
            json_agg(json_build_object('title', ranked.title, 'summary', ranked.summary) ORDER BY ranked.rn)
              FILTER (WHERE ranked.rn <= ${MEMBERS_PER_CANDIDATE}) AS members
     FROM ranked JOIN suggestions s ON s.id = ranked.suggestion_id
@@ -43,5 +45,10 @@ export async function findCandidates(db: Executor, embedding: number[]): Promise
     ORDER BY min(ranked.distance), s.id
     LIMIT ${MAX_CANDIDATES}
   `);
-  return result.rows.map((r) => ({ suggestionId: r.suggestion_id, title: r.title, members: r.members }));
+  return result.rows.map((r) => ({
+    suggestionId: r.suggestion_id,
+    title: r.title,
+    similarity: 1 - Number(r.distance),
+    members: r.members,
+  }));
 }

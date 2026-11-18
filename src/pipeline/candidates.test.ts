@@ -58,12 +58,19 @@ describe("findCandidates", () => {
       {
         suggestionId: csv,
         title: "Export reports to CSV",
+        // The nearest member's cosine similarity: 1/√1.01 for "csv near", 1/√1.25 for "pdf".
+        similarity: expect.closeTo(1 / Math.sqrt(1.01), 5),
         members: [
           { title: "csv near", summary: "csv near summary" },
           { title: "csv far", summary: "csv far summary" },
         ],
       },
-      { suggestionId: pdf, title: "Export reports to PDF", members: [{ title: "pdf", summary: "pdf summary" }] },
+      {
+        suggestionId: pdf,
+        title: "Export reports to PDF",
+        similarity: expect.closeTo(1 / Math.sqrt(1.25), 5),
+        members: [{ title: "pdf", summary: "pdf summary" }],
+      },
     ]);
   });
 

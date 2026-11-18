@@ -13,11 +13,13 @@ const REQUEST = {
 const CSV: Candidate = {
   suggestionId: "11111111-1111-4111-8111-111111111111",
   title: "Export reports to CSV",
+  similarity: 0.91,
   members: [{ title: "Download reports as CSV", summary: "Needs a CSV download of the monthly report." }],
 };
 const PDF: Candidate = {
   suggestionId: "22222222-2222-4222-8222-222222222222",
   title: "Export reports to PDF",
+  similarity: 0.84,
   members: [{ title: "Save reports as PDF", summary: "Wants to print reports as PDF." }],
 };
 
