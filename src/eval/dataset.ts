@@ -78,9 +78,8 @@ export function loadDataset(dir: string): Dataset {
         problems.push(`${id}: no entry in forms.json`);
         continue;
       }
-      const { id: _id, ...form } = f;
       text = f.body;
-      messages.push({ ...common, source: "form", form });
+      messages.push({ ...common, source: "form", form: { name: f.name, email: f.email, company: f.company, body: f.body } });
     }
     g.requests.forEach((r, i) => {
       if (!gold.clusters[r.cluster]) problems.push(`${id}: request ${i + 1} names unknown cluster ${r.cluster}`);
