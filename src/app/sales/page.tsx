@@ -1,3 +1,11 @@
+import { PageHeader } from "@/ui/components/page";
+import { Empty } from "@/ui/components/states";
+
 export default function SalesPage() {
-  return <p>The sales and support view is coming in issue 10.</p>;
+  return (
+    <>
+      <PageHeader title="Requested features" />
+      <Empty title="Not built yet">The sales and support view comes in issue 10.</Empty>
+    </>
+  );
 }

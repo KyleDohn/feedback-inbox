@@ -86,8 +86,8 @@ Rank is computed by query, never stored. For each suggestion it counts **people*
 
 ## Customer view (demo)
 
-- Feedback form and a **Send as email** panel that posts a realistic `.eml`.
-- The list of their own submissions with live status (polling every 2s). A failed message shows as `delayed`, and the customer never sees error codes.
+- An **Acting as** picker of sample seeded customers (or any email), a feedback form, and a **Send as email** panel that posts a realistic `.eml` (D-117).
+- The list of their own submissions with live status (polling every 2s), in plain labels: Received, Being read, Read by the team, and Taking longer than usual for a failed (`delayed`) message. The customer never sees error codes, or whether their message had a product request (D-109).
 
 ## Access
 
@@ -126,7 +126,7 @@ The role switcher sends an `x-role` header, and the Customer role also sends `x-
 
 ## Stack
 
-Next.js (App Router) for UI and API, a separate worker process, pg-boss, Drizzle, Postgres with pgvector, transformers.js, `@anthropic-ai/sdk`, Vitest, Docker Compose, pnpm. Four databases on one Postgres container: `inbox` (seeded demo), `inbox_dogfood`, `inbox_test`, `inbox_eval`.
+Next.js (App Router) for UI and API, styled with Tailwind v4 design tokens (D-104), a separate worker process, pg-boss, Drizzle, Postgres with pgvector, transformers.js, `@anthropic-ai/sdk`, Vitest, Docker Compose, pnpm. Four databases on one Postgres container: `inbox` (seeded demo), `inbox_dogfood`, `inbox_test`, `inbox_eval`.
 
 ## Demo flow
 

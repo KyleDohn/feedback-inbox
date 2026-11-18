@@ -26,7 +26,7 @@ When the plan turns out wrong, agree the change with the user, then update the P
 
 ## Stack
 
-TypeScript, pnpm, Next.js (App Router: UI and API), a separate worker (`src/worker`, pg-boss), Drizzle, Postgres with pgvector, transformers.js (`bge-small-en-v1.5`, 384 dims), `@anthropic-ai/sdk`, Vitest, Docker Compose. Scripts are defined in `package.json`, and HANDOFF explains them.
+TypeScript, pnpm, Next.js (App Router: UI and API), Tailwind v4 (tokens in `src/app/globals.css`, base components in `src/ui/components`), a separate worker (`src/worker`, pg-boss), Drizzle, Postgres with pgvector, transformers.js (`bge-small-en-v1.5`, 384 dims), `@anthropic-ai/sdk`, Vitest, Docker Compose. Scripts are defined in `package.json`, and HANDOFF explains them.
 
 There are four databases, each with its own job:
 - `inbox`: seeded demo data. Nothing else writes to it.

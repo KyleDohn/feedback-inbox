@@ -35,6 +35,7 @@ The PM can inspect any suggestion and correct the model's grouping, and the corr
 ## Follow-ups from earlier issues
 - From 06: the detail page's date column shows the request's `created_at`, so every seeded request reads as today. Show the message's `received_at` instead.
 - From 06: titles the model gives new suggestions can be narrower than the capability (for example "Send webhooks on shipment delivery"). Renaming is the PM's fix here. A prompt revision would be a new `match.v3`.
+- **From issue 07:** Build the move and merge pickers on `Drawer` (`src/ui/components/drawer.tsx`, a native modal `<dialog>`) and confirm actions with `useToast`. Views go in `src/ui/pm/`. Lint bans inline styles and raw values (D-105), so use the components and token utilities. Each detail row's quote is set with `CustomerWords quote`, and the sender, org and channel line belongs under it (D-112).
 
 ## Outcome
 _Filled in by /finish-issue._
