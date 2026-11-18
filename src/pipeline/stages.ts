@@ -3,37 +3,55 @@ import type { Db } from "@/db/client";
 import { messages, requests, suggestions } from "@/db/schema";
 import { QUEUES } from "@/queue/boss";
 import type { JobQueue } from "@/queue/job-queue";
-import type { Extractor, Matcher } from "./types";
+import { cleanText } from "./clean";
+import type { Embedder, Extractor, Matcher, TokenUsage } from "./types";
 
-export type StageDeps = { db: Db; queue: JobQueue; extractor: Extractor; matcher: Matcher };
+export type StageDeps = { db: Db; queue: JobQueue; extractor: Extractor; embedder: Embedder; matcher: Matcher };
+
+/** What the extract stage did, for the worker's log line. IDs and counts only, never text. */
+export type ExtractOutcome = {
+  status: "matching" | "no_request" | "missing";
+  requestCount: number;
+  usage: TokenUsage | null;
+};
 
 /**
- * Extract stage: finds the message's requests, replaces any from an earlier run,
- * and hands the message to matching. Safe to repeat.
+ * Extract stage: cleans and masks the message, extracts its requests, embeds them, then
+ * replaces any requests from an earlier run in one transaction. Messages with requests move
+ * on to matching. Messages without any end as `no_request`. Safe to repeat.
  */
-export async function runExtract({ db, queue, extractor }: StageDeps, messageId: string): Promise<void> {
+export async function runExtract(
+  { db, queue, extractor, embedder }: StageDeps,
+  messageId: string,
+): Promise<ExtractOutcome> {
   const [msg] = await db
     .update(messages)
     .set({ status: "extracting", attempts: sql`${messages.attempts} + 1`, updatedAt: new Date() })
     .where(eq(messages.id, messageId))
     .returning({ rawBody: messages.rawBody });
-  if (!msg) return;
+  if (!msg) return { status: "missing", requestCount: 0, usage: null };
 
-  // Issue 02 adds whitespace and email/phone masking here.
-  const cleanBody = msg.rawBody.trim();
+  const cleanBody = cleanText(msg.rawBody);
   const found = await extractor.extract(cleanBody);
+  const embeddings =
+    found.requests.length > 0 ? await embedder.embed(found.requests.map((r) => `${r.title}\n${r.summary}`)) : [];
+  const status = found.requests.length > 0 ? "matching" : "no_request";
 
   await db.transaction(async (tx) => {
     await tx.delete(requests).where(eq(requests.messageId, messageId));
-    if (found.length > 0) {
-      await tx.insert(requests).values(found.map((r) => ({ ...r, messageId, modelId: extractor.modelId })));
+    if (found.requests.length > 0) {
+      await tx.insert(requests).values(
+        found.requests.map((r, i) => ({ ...r, embedding: embeddings[i], messageId, modelId: extractor.modelId })),
+      );
     }
     await tx
       .update(messages)
-      .set({ cleanBody, status: "matching", updatedAt: new Date() })
+      .set({ cleanBody, status, noRequestReason: found.noRequestReason, updatedAt: new Date() })
       .where(eq(messages.id, messageId));
-    await queue.enqueue(tx, QUEUES.match, { messageId });
+    if (status === "matching") await queue.enqueue(tx, QUEUES.match, { messageId });
   });
+
+  return { status, requestCount: found.requests.length, usage: found.usage };
 }
 
 /**

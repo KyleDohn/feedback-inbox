@@ -4,7 +4,8 @@ import { getDb } from "@/db/client";
 import { ingestForm } from "@/ingest/ingest-form";
 import { getProducerBoss } from "@/queue/boss";
 import { bossJobQueue } from "@/queue/job-queue";
-import { passThroughExtractor, passThroughMatcher } from "@/pipeline/pass-through";
+import { passThroughMatcher } from "@/pipeline/pass-through";
+import { fakeEmbedder, wholeBodyExtractor } from "../../../test/fakes";
 import { runExtract, runMatch } from "@/pipeline/stages";
 import { GET as getSuggestions } from "./suggestions/route";
 import { GET as getMyMessages } from "./my/messages/route";
@@ -20,7 +21,7 @@ async function submit(email: string, body: string) {
 
 async function processed(email: string, body: string) {
   const { messageId } = await submit(email, body);
-  const deps = { db: getDb(), queue: bossJobQueue(await getProducerBoss()), extractor: passThroughExtractor, matcher: passThroughMatcher };
+  const deps = { db: getDb(), queue: bossJobQueue(await getProducerBoss()), extractor: wholeBodyExtractor, embedder: fakeEmbedder, matcher: passThroughMatcher };
   await runExtract(deps, messageId);
   await runMatch(deps, messageId);
   return messageId;
