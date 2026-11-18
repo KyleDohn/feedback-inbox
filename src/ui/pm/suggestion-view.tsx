@@ -1,17 +1,39 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { Button } from "@/ui/components/button";
 import { CustomerWords } from "@/ui/components/customer-words";
+import { Input } from "@/ui/components/field";
 import { formatDate, plural } from "@/ui/components/format";
+import { Listbox } from "@/ui/components/listbox";
 import { BackLink, PageHeader } from "@/ui/components/page";
 import { Panel, PanelRow } from "@/ui/components/panel";
 import { Empty, ErrorState, Loading } from "@/ui/components/states";
+import { useToast } from "@/ui/components/toast";
 import { jsonOrThrow, usePoll } from "@/ui/hooks/use-poll";
 import { apiFetch, useRole } from "@/ui/identity/identity";
-import { SuggestionStatus } from "./suggestion-status";
+import { curation } from "./curation-api";
+import { MergeDrawer, MoveDrawer, type MoveDone } from "./curation-drawers";
+import { sortRequests, type RequestSort } from "./request-sort";
+
+type Status = "open" | "roadmap" | "passed";
+
+export type DetailRequest = {
+  id: string;
+  title: string;
+  quote: string;
+  matchReason: string | null;
+  assignedBy: "model" | "pm" | null;
+  senderName: string;
+  org: string | null;
+  channel: "email" | "form";
+  receivedAt: string;
+};
 
 type Detail = {
-  suggestion: { id: string; title: string; status: string; people: number; orgs: number; mentions: number };
-  requests: { id: string; title: string; quote: string; matchReason: string | null; assignedBy: "model" | "pm" | null; createdAt: string }[];
+  suggestion: { id: string; title: string; status: Status; people: number; orgs: number; mentions: number };
+  requests: DetailRequest[];
 };
 
 async function load(id: string): Promise<Detail> {
@@ -20,10 +42,132 @@ async function load(id: string): Promise<Detail> {
   return jsonOrThrow<Detail>(res);
 }
 
-/** One suggestion's requests, each led by the customer's words. Issue 08 adds sender, org, channel and the actions. */
+const STATUS_OPTIONS: { value: Status; label: string }[] = [
+  { value: "open", label: "Open" },
+  { value: "roadmap", label: "Roadmap" },
+  { value: "passed", label: "Passed" },
+];
+
+const SORT_OPTIONS: { value: RequestSort; label: string }[] = [
+  { value: "newest", label: "Newest first" },
+  { value: "oldest", label: "Oldest first" },
+  { value: "sender", label: "By sender" },
+  { value: "org", label: "By org" },
+];
+
+const CHANNEL: Record<DetailRequest["channel"], string> = { email: "Email", form: "Form" };
+
+/** The title, with an inline rename. */
+function Title({ title, onRename }: { title: string; onRename: (t: string) => Promise<boolean> }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(title);
+  const [busy, setBusy] = useState(false);
+  const clean = draft.trim();
+
+  if (!editing) {
+    return (
+      <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span>{title}</span>
+        <Button
+          variant="ghost"
+          className="min-h-0 px-1.5 py-0.5 text-sm font-normal text-muted"
+          onClick={() => {
+            setDraft(title);
+            setEditing(true);
+          }}
+        >
+          Rename
+        </Button>
+      </span>
+    );
+  }
+  async function save() {
+    if (!clean || clean === title) return setEditing(false);
+    setBusy(true);
+    if (await onRename(clean)) setEditing(false);
+    setBusy(false);
+  }
+  return (
+    <form
+      className="flex flex-wrap items-center gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save();
+      }}
+    >
+      <Input
+        autoFocus
+        aria-label="Suggestion title"
+        maxLength={200}
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={(e) => e.key === "Escape" && setEditing(false)}
+        className="max-w-title flex-1 text-lg font-semibold"
+      />
+      <Button type="submit" variant="primary" disabled={!clean || busy}>
+        Save
+      </Button>
+      <Button variant="ghost" onClick={() => setEditing(false)}>
+        Cancel
+      </Button>
+    </form>
+  );
+}
+
+/** One suggestion's requests, each led by the customer's words, with the PM's curation actions. */
 export function SuggestionView({ id }: { id: string }) {
   const [role] = useRole();
-  const { data, error } = usePoll(`suggestion:${id}:${role}`, () => load(id));
+  const router = useRouter();
+  const toast = useToast();
+  const { data, error, refresh } = usePoll(`suggestion:${id}:${role}`, () => load(id));
+  const [sort, setSort] = useState<RequestSort>("newest");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [moving, setMoving] = useState<string[] | null>(null);
+  const [merging, setMerging] = useState(false);
+
+  // Opening the suggestion marks it reviewed, which clears its New badge.
+  useEffect(() => {
+    if (role === "pm") curation.review(id).catch(() => {});
+  }, [id, role]);
+
+  const rows = useMemo(() => (data ? sortRequests(data.requests, sort) : []), [data, sort]);
+  // Drop selections for requests that have left (moved by another tab, or merged).
+  const live = new Set(rows.map((r) => r.id));
+  const picked = [...selected].filter((r) => live.has(r));
+
+  async function act(run: () => Promise<unknown>, success: string): Promise<boolean> {
+    try {
+      await run();
+      toast(success);
+      refresh();
+      return true;
+    } catch (e) {
+      toast((e as Error).message, "error");
+      refresh();
+      return false;
+    }
+  }
+
+  function moved(done: MoveDone) {
+    setMoving(null);
+    setSelected(new Set());
+    const what = `Moved ${plural(done.moved, "request", "requests")} to "${done.targetTitle}".`;
+    if (done.deleted.includes(id)) {
+      toast(`${what} "${data?.suggestion.title}" was empty and has been removed.`);
+      router.push("/pm");
+    } else {
+      toast(what);
+      refresh();
+    }
+  }
+
+  const toggle = (rid: string) =>
+    setSelected((s) => {
+      const next = new Set(s);
+      if (next.has(rid)) next.delete(rid);
+      else next.add(rid);
+      return next;
+    });
 
   return (
     <>
@@ -32,33 +176,98 @@ export function SuggestionView({ id }: { id: string }) {
       {!data && !error && <Loading label="Loading suggestion" />}
       {data && !error && (
         <>
-          <PageHeader title={data.suggestion.title}>
+          <PageHeader title={<Title title={data.suggestion.title} onRename={(t) => act(() => curation.update(id, { title: t }), "Renamed.")} />}>
             <p className="m-0">
               Asked for by <strong className="text-ink">{plural(data.suggestion.people, "person", "people")}</strong> at{" "}
               <strong className="text-ink">{plural(data.suggestion.orgs, "org", "orgs")}</strong>, in{" "}
-              {plural(data.suggestion.mentions, "request", "requests")}.{" "}
-              <SuggestionStatus status={data.suggestion.status} />
+              {plural(data.suggestion.mentions, "request", "requests")}.
             </p>
           </PageHeader>
-          {data.requests.length === 0 ? (
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <Listbox
+                inline
+                label="Status"
+                value={data.suggestion.status}
+                options={STATUS_OPTIONS}
+                onChange={(status) =>
+                  void act(
+                    () => curation.update(id, { status }),
+                    status === "roadmap" ? "Added to the end of the roadmap." : `Marked ${status}.`,
+                  )
+                }
+              />
+              <Button onClick={() => setMerging(true)} disabled={rows.length === 0}>
+                Merge into…
+              </Button>
+            </div>
+            <Listbox inline label="Sort requests" value={sort} options={SORT_OPTIONS} onChange={setSort} />
+          </div>
+
+          {picked.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-accent bg-accent-soft px-4 py-2.5 text-md">
+              <span>{plural(picked.length, "request", "requests")} selected</span>
+              <span className="flex gap-2">
+                <Button variant="ghost" onClick={() => setSelected(new Set())}>
+                  Clear
+                </Button>
+                <Button variant="primary" onClick={() => setMoving(picked)}>
+                  Move selected…
+                </Button>
+              </span>
+            </div>
+          )}
+
+          {rows.length === 0 ? (
             <Empty title="No requests in this suggestion" />
           ) : (
             <Panel as="ol">
-              {data.requests.map((r) => (
-                <PanelRow key={r.id} className="grid gap-2">
-                  <div className="flex flex-wrap items-baseline justify-between gap-3">
-                    <span className="font-semibold">{r.title}</span>
-                    <span className="whitespace-nowrap text-sm text-muted">{formatDate(r.createdAt)}</span>
+              {rows.map((r) => (
+                <PanelRow key={r.id} className="flex gap-4">
+                  <input
+                    type="checkbox"
+                    aria-label={`Select "${r.title}"`}
+                    checked={selected.has(r.id)}
+                    onChange={() => toggle(r.id)}
+                    className="mt-1 size-4 shrink-0 accent-accent"
+                  />
+                  <div className="grid min-w-0 flex-1 gap-2">
+                    <div className="flex flex-wrap items-baseline justify-between gap-3">
+                      <span className="font-semibold">{r.title}</span>
+                      <span className="flex items-baseline gap-3">
+                        <span className="whitespace-nowrap text-sm text-muted">{formatDate(r.receivedAt)}</span>
+                        <Button variant="ghost" className="min-h-0 px-2 py-0.5 text-sm" onClick={() => setMoving([r.id])}>
+                          Move…
+                        </Button>
+                      </span>
+                    </div>
+                    <CustomerWords quote>{r.quote}</CustomerWords>
+                    <p className="m-0 text-md text-muted">
+                      {r.senderName} · {r.org ?? "personal email"} · {CHANNEL[r.channel]}
+                    </p>
+                    <details className="text-md text-muted">
+                      <summary className="cursor-pointer text-ink">Why it&apos;s here</summary>
+                      <p className="m-0 mt-1.5 max-w-prose">{r.assignedBy === "pm" ? "Placed by the PM." : r.matchReason}</p>
+                    </details>
                   </div>
-                  <CustomerWords quote>{r.quote}</CustomerWords>
-                  <details className="text-md text-muted">
-                    <summary className="cursor-pointer text-ink">Why it&apos;s here</summary>
-                    <p className="m-0 mt-1.5 max-w-prose">{r.assignedBy === "pm" ? "Placed by the PM." : r.matchReason}</p>
-                  </details>
                 </PanelRow>
               ))}
             </Panel>
           )}
+
+          <MoveDrawer key={moving?.join(",") ?? "closed"} requestIds={moving} currentId={id} onClose={() => setMoving(null)} onDone={moved} />
+          <MergeDrawer
+            key={merging ? "open" : "closed"}
+            open={merging}
+            source={{ id, title: data.suggestion.title, requestCount: data.requests.length }}
+            onClose={() => setMerging(false)}
+            onDone={(into) => {
+              setMerging(false);
+              toast(`Merged "${data.suggestion.title}" into "${into.title}".`);
+              router.push(`/pm/suggestions/${into.id}`);
+            }}
+          />
         </>
       )}
     </>

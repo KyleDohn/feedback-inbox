@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 // fetch rejects with a TypeError when the server can't be reached.
 const UNREACHABLE = "Can't reach the server. Trying again every few seconds, so what's shown may be out of date.";
@@ -18,8 +18,11 @@ const cache = new Map<string, unknown>();
  * everything it depends on (endpoint, role, sort, id): a new key starts a new poll, and the key's
  * cached data shows until the first answer arrives.
  */
-export function usePoll<T>(key: string, load: () => Promise<T>, intervalMs = 2000): State<T> {
+export function usePoll<T>(key: string, load: () => Promise<T>, intervalMs = 2000): State<T> & { refresh: () => void } {
   const [state, setState] = useState<State<T> & { key: string }>(() => ({ key, data: cache.get(key) as T | undefined }));
+  const tickRef = useRef<() => Promise<void>>(async () => {});
+  // Polls now instead of waiting for the next tick, for example right after an action.
+  const refresh = useCallback(() => void tickRef.current(), []);
   useEffect(() => {
     let alive = true;
     const tick = async () => {
@@ -37,6 +40,7 @@ export function usePoll<T>(key: string, load: () => Promise<T>, intervalMs = 200
           }));
       }
     };
+    tickRef.current = tick;
     tick();
     const id = setInterval(tick, intervalMs);
     return () => {
@@ -47,7 +51,7 @@ export function usePoll<T>(key: string, load: () => Promise<T>, intervalMs = 200
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, intervalMs]);
   // Until the new key's first answer, show what's cached for it.
-  return state.key === key ? state : { data: cache.get(key) as T | undefined };
+  return { ...(state.key === key ? state : { data: cache.get(key) as T | undefined }), refresh };
 }
 
 /** The current role isn't allowed to see this data. */

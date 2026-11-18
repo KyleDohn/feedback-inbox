@@ -62,6 +62,7 @@ export function SuggestionList() {
   const rows = data?.suggestions ?? [];
   const maxPeople = Math.max(0, ...rows.map((s) => s.people));
   const requests = rows.reduce((n, s) => n + s.mentions, 0);
+  const onRoadmap = rows.filter((s) => s.status === "roadmap").length;
 
   return (
     <>
@@ -69,7 +70,16 @@ export function SuggestionList() {
       <section aria-labelledby="suggestions" className="flex flex-col gap-3">
         <PageHeader
           title={<span id="suggestions">Suggestions</span>}
-          aside={rows.length > 0 ? `${plural(rows.length, "suggestion", "suggestions")} from ${plural(requests, "request", "requests")}` : undefined}
+          aside={
+            data && (
+              <span className="flex flex-wrap items-baseline gap-x-4">
+                {rows.length > 0 && <span>{`${plural(rows.length, "suggestion", "suggestions")} from ${plural(requests, "request", "requests")}`}</span>}
+                <Link href="/pm/roadmap" className="font-semibold text-accent">
+                  Roadmap ({onRoadmap})
+                </Link>
+              </span>
+            )
+          }
         />
         {error && <ErrorState>{error}</ErrorState>}
         {!data && !error && <Loading label="Loading suggestions" />}
