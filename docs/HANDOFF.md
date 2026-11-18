@@ -16,7 +16,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 | 02 | Real extraction and embeddings | done | `issue/02-real-extraction` |
 | 03 | Failures, retries, Needs attention | done | `issue/03-failures-and-retries` |
 | 04 | Email ingestion | done | `issue/04-email-ingestion` |
-| 05 | Matching and ranking | todo | |
+| 05 | Matching and ranking | in-progress | `issue/05-matching` |
 | 06 | Eval harness and seed data | todo | |
 | 07 | Design system and theme | todo | |
 | 08 | PM curation | todo | |

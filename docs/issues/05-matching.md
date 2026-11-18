@@ -27,5 +27,36 @@ New requests join the right existing suggestion, or create a new one, and the PM
 ## Open questions for grilling
 - A minimum similarity below which we skip the model and create a new bucket directly. The default is no threshold until the eval shows one is needed.
 
+## Plan
+
+**Approach**
+- **Candidate search** (`src/pipeline/candidates.ts`): finds the 50 nearest *placed* requests by exact cosine distance (`<=>`, no index), groups them by suggestion, ranks the suggestions by their best hit and keeps the top 5. Each candidate carries its title and its 3 members nearest the incoming request (title and summary). Every status counts, including `roadmap` and `passed`.
+- **`runMatch`** runs the search for each unplaced request, one at a time and committing each placement before the next search. When there are no candidates, it creates a suggestion from the request's own title without calling the matcher. Otherwise it calls `matcher.match(request, candidates)`.
+- **Matcher** (`src/pipeline/claude-matcher.ts`, built with `createClaudeMatcher(client, { model, effort })`): defaults to `claude-sonnet-5-5` at effort `medium` with adaptive thinking. It uses the prompt `src/pipeline/prompts/match.v1.ts` and structured output `{decision, suggestion_id, new_title, reason}`. Candidates are labelled `S1`–`S5` and mapped back to UUIDs. The incoming request (title, summary and quote) and the candidates go inside delimited data tags.
+- **Invalid answers**: an unknown or missing label, or an empty `new_title` on `new`, counts as `schema_invalid`. The call is asked once more, then fails as non-retryable. Refusal and truncation map as they do for extraction. `ExtractionError` is renamed `ModelAnswerError`.
+- **Rank** (`src/queries/suggestions.ts`):
+  - people = distinct senders
+  - orgs = distinct `coalesce(org_id, person_id)`
+  - mentions = distinct messages
+
+  `GET /api/suggestions?sort=people|orgs|mentions|newest` defaults to people. Ties fall back to people, orgs, mentions, then newest. An unknown sort gets a 400.
+- **PM list** (`src/app/pm/page.tsx`): has People, Orgs, Mentions and Status columns, and its headers set the sort. A "New" badge shows when `created_by = model` and `reviewed_at` is null. Each title links to a minimal read-only page, `/pm/suggestions/[id]` (backed by `GET /api/suggestions/:id`), listing each request's title, quote and match reason. Issue 08 extends it.
+- **Worker**: `main.ts` uses the Claude matcher and the pass-through matcher is deleted. The match log line gets counts of joined, created and created-without-model requests, plus token counts.
+
+**Decisions**
+- Search lives in the stage, and the matcher only makes the model call. Why: the real SQL gets tested against `inbox_test`, the fakes stay trivial, and the no-model path is easy to test.
+- No similarity threshold. Why: wait for issue 06 to show one is needed.
+- A free-mail sender counts as their own org. Why: the PRD says free-mail maps to the person alone, so a bucket requested only by gmail users doesn't show orgs=0.
+- `match_reason` appears on a minimal detail page. Why: issue 08 builds it out, so the work isn't thrown away.
+- Sorting happens on the server. Why: the rank logic lives in one tested query.
+- Model and effort are constructor options with no environment variable. Why: the eval tunes them.
+- Every suggestion status is a candidate. Why: a request for a passed suggestion is still demand, not a new bucket.
+- Candidates are labelled `S1`–`S5`. Why: labels are harder to garble than UUIDs, use fewer tokens and are trivial to validate.
+- The model sees the incoming quote and the nearest members. Why: they're the strongest signals of what the customer meant and of where the buckets overlap.
+- The search fetches 50 and keeps 5, as an exact scan. Why: it's deterministic and fast at demo volume, and one big bucket can't hide the others.
+- The model's `new_title` names a new bucket. Why: the model can see the neighbouring buckets and choose a distinct title (CSV vs. PDF).
+- Effort is `medium`. Why: matching is the judgment call that quality depends on (D-008).
+- **[change: PRD]** Mentions count distinct messages. Why: two requests from one message in the same bucket are one mention.
+
 ## Outcome
 _Filled in by /finish-issue._
