@@ -4,7 +4,7 @@ Read this first every session, and update it at the end. `/finish-issue` does th
 
 ## Next up
 
-**Issue 05 is `in-review`**, waiting for the user's signoff to merge. After that comes **Issue 06: Eval harness and seed data** (`docs/issues/06-eval-and-seed.md`). Start it with `/next-issue`.
+**Issue 06: Eval harness and seed data** (`docs/issues/06-eval-and-seed.md`). Start it with `/next-issue`.
 
 ## Issue status
 
@@ -16,7 +16,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 | 02 | Real extraction and embeddings | done | `issue/02-real-extraction` |
 | 03 | Failures, retries, Needs attention | done | `issue/03-failures-and-retries` |
 | 04 | Email ingestion | done | `issue/04-email-ingestion` |
-| 05 | Matching and ranking | in-review | `issue/05-matching` |
+| 05 | Matching and ranking | done | `issue/05-matching` |
 | 06 | Eval harness and seed data | todo | |
 | 07 | Design system and theme | todo | |
 | 08 | PM curation | todo | |
@@ -80,7 +80,7 @@ Next.js reads `.env`, but `pnpm worker`, `pnpm dogfood` and the `db:*` scripts d
 
 ## Last session
 
-**2026-11-18, issue 05: matching and ranking** (`in-review` on `issue/05-matching`).
+**2026-11-18, issue 05: matching and ranking** (merged to `main`).
 - Grilled 14 questions:
   - The search lives in the stage.
   - No threshold.
@@ -100,3 +100,4 @@ Next.js reads `.env`, but `pnpm worker`, `pnpm dogfood` and the `db:*` scripts d
 - Built with 199 tests (41 new) and a sensitivity check on the duplicate-messages test (it fails at concurrency 2).
 - Dogfood ran on real Sonnet: 18 items and 2 fixes (a reload loop on `/pm` pages, and `S1` labels in reasons). The recording is `issue-05-matching.gif`.
 - The Sonnet refusal fallback (D-078) was added after the grilling and raised with the user.
+- The `finish-issue` walkthrough now opens with a data-flow diagram and a step-by-step journey, and shows each file's imports among the changed files.
