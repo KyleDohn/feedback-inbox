@@ -1,9 +1,9 @@
 import { PgBoss, type JobWithMetadata } from "pg-boss";
 import { createDb } from "@/db/client";
 import { errorFields, logError, logInfo, type LogFields } from "@/log";
-import { DEFAULT_RETRY, QUEUES, ensureQueues, type RetryPolicy, type StageJob } from "@/queue/boss";
+import { DEAD_LETTER_QUEUE, DEFAULT_RETRY, QUEUES, ensureQueues, type RetryPolicy, type StageJob } from "@/queue/boss";
 import { bossJobQueue } from "@/queue/job-queue";
-import { recordFailure } from "@/pipeline/recovery";
+import { markStalled, recordFailure, sweepStuck } from "@/pipeline/recovery";
 import { runExtract, runMatch, type StageDeps } from "@/pipeline/stages";
 import type { Embedder, Extractor, Matcher } from "@/pipeline/types";
 
@@ -77,6 +77,16 @@ export async function startWorker(opts: WorkerOptions): Promise<RunningWorker> {
     { pollingIntervalSeconds, includeMetadata: true, localConcurrency: 1, batchSize: 1 },
     async ([job]: JobWithMetadata<StageJob>[]) => attempt("match", job, async () => (await runMatch(deps, job.data.messageId), {})),
   );
+
+  // A stage job whose last attempt never reached its handler (the worker died) lands here.
+  await boss.work<StageJob>(DEAD_LETTER_QUEUE, { pollingIntervalSeconds }, async ([job]) => {
+    if (await markStalled(db, job.data.messageId)) {
+      logError("[worker] message stalled", { messageId: job.data.messageId, errorCode: "stalled" });
+    }
+  });
+
+  const swept = await sweepStuck(deps);
+  logInfo("[worker] startup sweep", { extract: swept.extract, match: swept.match });
 
   return {
     async stop() {

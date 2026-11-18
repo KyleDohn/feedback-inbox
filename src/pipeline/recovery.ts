@@ -1,4 +1,4 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, lt, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { messages, requests, type MessageStatus } from "@/db/schema";
 import { QUEUES } from "@/queue/boss";
@@ -56,4 +56,42 @@ export async function retryMessage({ db, queue }: { db: Db; queue: JobQueue }, m
     const [current] = await tx.select({ status: messages.status }).from(messages).where(eq(messages.id, messageId));
     return current ? { outcome: "not_failed", status: current.status } : { outcome: "missing" };
   });
+}
+
+/** Stuck in flight this long means the job was lost, not just slow (D-055). */
+export const STUCK_AFTER_MS = 2 * 60_000;
+
+/**
+ * Worker startup sweep: re-enqueues messages stuck in flight. `received` and `extracting` need an
+ * extract job, `matching` a match job. Never touches `done`, `no_request` or `failed`. Queues are
+ * `exclusive`, so a message whose job is still queued or running gets no second one. Returns how
+ * many jobs were actually enqueued.
+ */
+export async function sweepStuck(
+  { db, queue }: { db: Db; queue: JobQueue },
+  { olderThanMs = STUCK_AFTER_MS } = {},
+): Promise<{ extract: number; match: number }> {
+  const stuck = await db
+    .select({ id: messages.id, status: messages.status })
+    .from(messages)
+    .where(and(inArray(messages.status, IN_FLIGHT), lt(messages.updatedAt, new Date(Date.now() - olderThanMs))));
+  const swept = { extract: 0, match: 0 };
+  for (const { id, status } of stuck) {
+    const stage = status === "matching" ? QUEUES.match : QUEUES.extract;
+    if (await queue.enqueue(db, stage, { messageId: id })) swept[stage]++;
+  }
+  return swept;
+}
+
+/**
+ * Dead-letter handler: a stage job ran out of attempts without its handler recording the failure
+ * (the worker died on the last attempt). Fails the message as `stalled` if it's still in flight.
+ */
+export async function markStalled(db: Db, messageId: string): Promise<boolean> {
+  const rows = await db
+    .update(messages)
+    .set({ status: "failed", errorCode: "stalled", updatedAt: new Date() })
+    .where(and(eq(messages.id, messageId), inArray(messages.status, IN_FLIGHT)))
+    .returning({ id: messages.id });
+  return rows.length > 0;
 }

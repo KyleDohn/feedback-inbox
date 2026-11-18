@@ -9,7 +9,7 @@ import { bossJobQueue } from "@/queue/job-queue";
 import { getMessageWithSender } from "@/queries/messages";
 import { fakeEmbedder, wholeBodyExtractor } from "../../test/fakes";
 import { passThroughMatcher } from "./pass-through";
-import { retryMessage } from "./recovery";
+import { markStalled, retryMessage, sweepStuck } from "./recovery";
 import { runExtract, type StageDeps } from "./stages";
 
 async function deps(): Promise<StageDeps> {
@@ -78,5 +78,54 @@ describe("retryMessage", () => {
 
   it("reports a message that doesn't exist", async () => {
     expect(await retryMessage(await deps(), randomUUID())).toEqual({ outcome: "missing" });
+  });
+});
+
+describe("sweepStuck", () => {
+  const MINUTE = 60_000;
+  const age = (id: string, ms: number) =>
+    getDb().update(messages).set({ updatedAt: new Date(Date.now() - ms) }).where(eq(messages.id, id));
+
+  it("re-enqueues messages stuck in flight to the stage they need", async () => {
+    const received = await arrange("received");
+    const extracting = await arrange("extracting");
+    const matching = await arrange("matching", { extracted: true });
+    for (const id of [received, extracting, matching]) await age(id, 3 * MINUTE);
+
+    const swept = await sweepStuck(await deps(), { olderThanMs: 2 * MINUTE });
+
+    expect(swept).toEqual({ extract: 2, match: 1 });
+    expect((await jobs(QUEUES.extract)).sort()).toEqual([received, extracting].sort());
+    expect(await jobs(QUEUES.match)).toEqual([matching]);
+  });
+
+  it("leaves recent messages and finished or failed ones alone", async () => {
+    const recent = await arrange("extracting");
+    await age(recent, 30_000);
+    for (const status of ["done", "no_request", "failed"] as const) await age(await arrange(status), 3 * MINUTE);
+
+    const swept = await sweepStuck(await deps(), { olderThanMs: 2 * MINUTE });
+
+    expect(swept).toEqual({ extract: 0, match: 0 });
+    expect(await jobs(QUEUES.extract)).toEqual([]);
+    expect(await jobs(QUEUES.match)).toEqual([]);
+  });
+});
+
+describe("markStalled", () => {
+  it.each<MessageStatus>(["received", "extracting", "matching"])("fails a %s message as stalled", async (status) => {
+    const id = await arrange(status);
+
+    await markStalled(getDb(), id);
+
+    expect(await getMessageWithSender(getDb(), id)).toMatchObject({ status: "failed", errorCode: "stalled" });
+  });
+
+  it.each<MessageStatus>(["done", "no_request", "failed"])("leaves a %s message alone", async (status) => {
+    const id = await arrange(status);
+
+    await markStalled(getDb(), id);
+
+    expect(await getMessageWithSender(getDb(), id)).toMatchObject({ status, errorCode: status === "failed" ? "model_unavailable" : null });
   });
 });
