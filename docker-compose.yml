@@ -21,6 +21,8 @@ services:
     environment: &app-env
       DATABASE_URL: postgres://inbox:inbox@db:5432/inbox
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_AUTH_TOKEN: ${ANTHROPIC_AUTH_TOKEN:-}
+      MODEL_CACHE_DIR: /app/.cache/models
       FAULT_INJECT: ${FAULT_INJECT:-}
     depends_on:
       db: { condition: service_healthy }

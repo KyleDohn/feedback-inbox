@@ -48,10 +48,11 @@ describe("runExtract with the Haiku extractor", () => {
     await runExtract(await deps({ extractor: createHaikuExtractor(claude.client) }), messageId);
 
     expect((await getMessageWithSender(getDb(), messageId))?.status).toBe("matching");
-    const stored = await listRequestsForMessage(getDb(), messageId);
+    // Requests from one extraction share created_at, so their order isn't defined.
+    const stored = (await listRequestsForMessage(getDb(), messageId)).sort((a, b) => a.title.localeCompare(b.title));
     expect(stored).toMatchObject([
-      { title: "Export reports to CSV", quote: "let us export reports to CSV", modelId: "claude-haiku-5-5/extract.v1", suggestionId: null },
       { title: "Add dark mode", quote: "a dark mode would be great", modelId: "claude-haiku-5-5/extract.v1", suggestionId: null },
+      { title: "Export reports to CSV", quote: "let us export reports to CSV", modelId: "claude-haiku-5-5/extract.v1", suggestionId: null },
     ]);
     for (const r of stored) {
       expect(r.embedding).toHaveLength(EMBEDDING_DIMS);
