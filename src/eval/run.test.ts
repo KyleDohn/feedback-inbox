@@ -45,9 +45,10 @@ const DATASET: Dataset = {
       daysAgo: 3,
       traps: [],
       gold: [g("CSV", 1), g("SSO", 1)],
-      // A bare signature: no sign-off line, so the cleaner keeps it.
-      raw: EMAIL("m1", "[m1] quote CSV 1. quote SSO 1.\n\nAda Park\nCTO, Acme"),
-      signature: ["Ada Park", "CTO, Acme"],
+      // A bare signature that neither starts with a sign-off nor with the sender's name as the
+      // From header gives it, so the cleaner keeps it and the check should catch it.
+      raw: EMAIL("m1", "[m1] quote CSV 1. quote SSO 1.\n\nA. Park\nCTO, Acme"),
+      signature: ["A. Park", "CTO, Acme"],
     },
     form("m2", [g("CSV", 2)]),
     form("m3", [g("SSO", 2)]),
