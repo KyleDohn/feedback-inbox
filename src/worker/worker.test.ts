@@ -7,6 +7,7 @@ import { bossJobQueue } from "@/queue/job-queue";
 import { getMessageWithSender, listMessagesForPerson } from "@/queries/messages";
 import { listSuggestions } from "@/queries/suggestions";
 import { passThroughMatcher } from "@/pipeline/pass-through";
+import { retryMessage } from "@/pipeline/recovery";
 import { createHaikuExtractor, ExtractionError } from "@/pipeline/haiku-extractor";
 import type { Extractor } from "@/pipeline/types";
 import { APIError } from "@anthropic-ai/sdk";
@@ -187,5 +188,19 @@ describe("worker failures", () => {
 
     expect(msg).toMatchObject({ status: "failed", errorCode: "model_refusal", attempts: 1 });
     expect(state.calls).toBe(1);
+  });
+
+  it("takes a failed message to done with Retry once the fault is cleared", async () => {
+    const { extractor, state } = flakyExtractor(() => new ExtractionError("model_refusal"));
+    await start(extractor);
+    const id = await submit();
+    await waitFor(() => message(id), (m) => m?.status === "failed");
+
+    state.failing = false;
+    await retryMessage({ db: getDb(), queue: bossJobQueue(await getProducerBoss()) }, id);
+
+    const msg = await waitFor(() => message(id), (m) => m?.status === "done");
+    expect(msg).toMatchObject({ status: "done", errorCode: null });
+    expect(await listSuggestions(getDb())).toMatchObject([{ title: "Dark mode, please.", mentions: 1 }]);
   });
 });
