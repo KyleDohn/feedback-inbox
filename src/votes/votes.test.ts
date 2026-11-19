@@ -6,7 +6,7 @@ import { ingestForm } from "@/ingest/ingest-form";
 import { getProducerBoss } from "@/queue/boss";
 import { bossJobQueue } from "@/queue/job-queue";
 import { getSuggestion } from "@/queries/suggestions";
-import { castVote } from "./votes";
+import { castVote, listSalesVoters, listVotes, removeVote } from "./votes";
 
 async function bucket(title = "Export reports to CSV") {
   const [s] = await getDb().insert(suggestions).values({ title, createdBy: "model" }).returning({ id: suggestions.id });
@@ -115,5 +115,48 @@ describe("castVote repeats and missing targets", () => {
     expect((await castVote(getDb(), { suggestionId: randomUUID(), customer: { orgId: acme }, role: "sales" })).outcome).toBe("suggestion_missing");
     expect((await castVote(getDb(), { suggestionId: id, customer: { orgId: randomUUID() }, role: "sales" })).outcome).toBe("org_missing");
     expect(await rank(id)).toMatchObject({ votes: 0 });
+  });
+});
+
+describe("removeVote", () => {
+  it("removes a vote from the counts, and removing it again is a no-op", async () => {
+    const id = await bucket();
+    const cast = await castVote(getDb(), { suggestionId: id, customer: { email: "jo@initech.test" }, role: "sales" });
+    const voteId = cast.outcome === "created" ? cast.vote.id : "";
+
+    await removeVote(getDb(), voteId);
+    await removeVote(getDb(), voteId);
+
+    expect(await rank(id)).toEqual({ people: 0, orgs: 0, mentions: 0, votes: 0 });
+  });
+});
+
+describe("vote lists", () => {
+  it("gives the PM each vote with the person, org, role and note, oldest first", async () => {
+    const id = await bucket();
+    const acme = await org("Acme", "acme.test");
+    await castVote(getDb(), { suggestionId: id, customer: { orgId: acme }, role: "sales", note: "QBR" });
+    await castVote(getDb(), { suggestionId: id, customer: { email: "jo@initech.test", name: "Jo Park" }, role: "pm" });
+
+    expect(await listVotes(getDb(), id)).toMatchObject([
+      { personName: null, personEmail: null, orgName: "Acme", castByRole: "sales", note: "QBR" },
+      { personName: "Jo Park", personEmail: "jo@initech.test", orgName: "initech.test", castByRole: "pm", note: null },
+    ]);
+  });
+
+  it("gives sales only an org name or 'A customer' as the label, and who cast it", async () => {
+    const id = await bucket();
+    const acme = await org("Acme", "acme.test");
+    await castVote(getDb(), { suggestionId: id, customer: { orgId: acme }, role: "sales", note: "named Jo" });
+    await castVote(getDb(), { suggestionId: id, customer: { email: "ben@initech.test", name: "Ben" }, role: "sales" });
+    await castVote(getDb(), { suggestionId: id, customer: { email: "sam@gmail.com", name: "Sam" }, role: "pm" });
+
+    const voters = await listSalesVoters(getDb(), id);
+
+    expect(voters.map(({ id: _, ...v }) => v)).toEqual([
+      { label: "Acme", castByRole: "sales" },
+      { label: "initech.test", castByRole: "sales" },
+      { label: "A customer", castByRole: "pm" },
+    ]);
   });
 });

@@ -1,4 +1,4 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import type { Executor } from "@/db/client";
 import { organizations, people, suggestions, votes } from "@/db/schema";
 import { upsertOrg, upsertPerson } from "@/ingest/upsert";
@@ -70,4 +70,43 @@ async function resolveCustomer(tx: Executor, customer: VoteCustomer) {
   const orgId = await upsertOrg(tx, email);
   const personId = await upsertPerson(tx, email, customer.name?.trim() || null, orgId);
   return { personId, orgId };
+}
+
+/** Deletes a vote. Deleting one that's already gone does nothing. */
+export async function removeVote(db: Executor, id: string): Promise<void> {
+  await db.delete(votes).where(eq(votes.id, id));
+}
+
+function votesOn(db: Executor, suggestionId: string) {
+  return db
+    .select({
+      id: votes.id,
+      personName: people.name,
+      personEmail: people.email,
+      orgName: organizations.name,
+      castByRole: votes.castByRole,
+      note: votes.note,
+      createdAt: votes.createdAt,
+    })
+    .from(votes)
+    .leftJoin(people, eq(people.id, votes.personId))
+    .leftJoin(organizations, eq(organizations.id, votes.orgId))
+    .where(eq(votes.suggestionId, suggestionId))
+    .orderBy(asc(votes.createdAt), asc(votes.id));
+}
+
+/** A suggestion's votes for the PM, oldest first: who, their org, who cast it, and the note. */
+export async function listVotes(db: Executor, suggestionId: string) {
+  return votesOn(db, suggestionId);
+}
+
+/**
+ * What sales may see of a suggestion's votes (PRD Users): the org name, or "A customer" for a
+ * free-mail person, and who cast it. Never a name, email or note. An explicit allowlist, as D-148.
+ */
+export type SalesVoter = { id: string; label: string; castByRole: VoteRole };
+
+export async function listSalesVoters(db: Executor, suggestionId: string): Promise<SalesVoter[]> {
+  const rows = await votesOn(db, suggestionId);
+  return rows.map((v) => ({ id: v.id, label: v.orgName ?? "A customer", castByRole: v.castByRole }));
 }
