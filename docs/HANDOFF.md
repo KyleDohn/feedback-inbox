@@ -4,7 +4,7 @@ Read this first every session, and update it at the end. `/finish-issue` does th
 
 ## Next up
 
-**Issue 09 is in review** and waits for the PM's signoff. After it merges, the must-haves and 07–09 are done. Next are the stretch issues: **10, sales/support view** (`docs/issues/10-sales-support-view.md`), then 11, voting. Start with `/next-issue`. To give the demo, follow `docs/demo.md` or the [demo playbook](https://claude.ai/artifact/Hfi4v2FTAFtayAKbadMZo9) (source: `docs/demo-playbook.html`).
+**Issue 09 is merged.** The must-haves and 07–09 are done. Next are the stretch issues: **10, sales/support view** (`docs/issues/10-sales-support-view.md`), then 11, voting. Start with `/next-issue`. To give the demo, follow `docs/demo.md` or the [demo playbook](https://claude.ai/artifact/Hfi4v2FTAFtayAKbadMZo9) (source: `docs/demo-playbook.html`).
 
 ## Issue status
 
@@ -20,7 +20,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 | 06 | Eval harness and seed data | done | `issue/06-eval-and-seed` |
 | 07 | Design system and theme | done | `issue/07-design-system` |
 | 08 | PM curation | done | `issue/08-pm-curation` |
-| 09 | Demo readiness | in-review | `issue/09-demo-readiness` |
+| 09 | Demo readiness | done | `issue/09-demo-readiness` |
 | 10 | *Stretch:* Sales/support view | todo | |
 | 11 | *Stretch:* Voting | todo | |
 
@@ -103,7 +103,7 @@ Next.js and every `tsx` script (`worker`, `dogfood`, `db:*`, `seed`, `eval`, `sn
 
 ## Last session
 
-**2026-11-19, issue 09: demo readiness** (in review).
+**2026-11-19, issue 09: demo readiness** (merged to `main`).
 - **Grilling:** Q1–Q12, recorded as D-136 to D-146.
   - The demo runs on compose :3000, with all input through the customer page.
   - Step 5 merges a live SMS ask rather than spreadsheet export, which would have merged CSV with PDF.
