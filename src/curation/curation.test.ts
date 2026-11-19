@@ -15,6 +15,7 @@ import {
   setRoadmapOrder,
   updateSuggestion,
 } from "./curation";
+import { castVote, listVotes } from "@/votes/votes";
 
 async function bucket(title: string, extra: Partial<typeof suggestions.$inferInsert> = {}) {
   const [s] = await getDb()
@@ -250,5 +251,62 @@ describe("markReviewed", () => {
     expect(first).toBeInstanceOf(Date);
     expect((await getSuggestion(getDb(), a))?.reviewedAt).toEqual(first);
     expect(await markReviewed(getDb(), randomUUID())).toEqual({ outcome: "missing" });
+  });
+});
+
+describe("votes follow curation", () => {
+  const vote = (suggestionId: string, email: string) =>
+    castVote(getDb(), { suggestionId, customer: { email }, role: "sales" });
+
+  it("moves votes on a merge, collapsing a customer who voted on both into one vote", async () => {
+    const a = await bucket("A");
+    const b = await bucket("B");
+    await mention("ada@acme.test", a);
+    await mention("bo@globex.test", b);
+    await vote(a, "jo@initech.test");
+    await vote(a, "kim@hooli.test");
+    await vote(b, "jo@initech.test");
+
+    await mergeSuggestion(getDb(), a, b);
+
+    expect(await getSuggestion(getDb(), b)).toMatchObject({ people: 4, orgs: 4, mentions: 2, votes: 2 });
+  });
+
+  it("carries a suggestion's votes to the target of a move that empties it", async () => {
+    const a = await bucket("A");
+    const b = await bucket("B");
+    const r = await mention("ada@acme.test", a);
+    await vote(a, "jo@initech.test");
+    await vote(a, "kim@hooli.test");
+    await vote(b, "jo@initech.test");
+
+    await moveRequests(getDb(), [r], b);
+
+    expect(await getSuggestion(getDb(), a)).toBeUndefined();
+    expect(await listVotes(getDb(), b)).toHaveLength(2);
+  });
+
+  it("carries votes into a new suggestion created from the only request", async () => {
+    const a = await bucket("A");
+    const r = await mention("ada@acme.test", a);
+    await vote(a, "jo@initech.test");
+    const id = randomUUID();
+
+    await createSuggestionWithRequests(getDb(), { id, title: "New", requestIds: [r] });
+
+    expect(await getSuggestion(getDb(), id)).toMatchObject({ people: 2, votes: 1 });
+  });
+
+  it("leaves votes where they are when a move doesn't empty the source", async () => {
+    const a = await bucket("A");
+    const b = await bucket("B");
+    const r = await mention("ada@acme.test", a);
+    await mention("bo@globex.test", a);
+    await vote(a, "jo@initech.test");
+
+    await moveRequests(getDb(), [r], b);
+
+    expect(await getSuggestion(getDb(), a)).toMatchObject({ votes: 1 });
+    expect(await getSuggestion(getDb(), b)).toMatchObject({ votes: 0 });
   });
 });
