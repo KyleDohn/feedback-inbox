@@ -81,7 +81,7 @@ Next.js and every `tsx` script (`worker`, `dogfood`, `db:*`, `seed`, `eval`, `sn
 - To stop a worker started with `pnpm worker`, kill its PIDs. `pkill -f "tsx src/worker/main.ts"` doesn't match: the process runs as `node …/tsx/dist/cli.mjs src/worker/main.ts`.
 - The eval's `--stage match` writes gold requests (`model_id = 'gold'`) into `inbox_eval`, and `snapshot:export` refuses them. Run `--stage all` again before exporting a new seed.
 - Eval results files contain model output. That's allowed only because the eval data is synthetic (D-094). Never point `pnpm eval` at real messages.
-- `match.v2` was tuned on the eval set, so treat its F1 of 1.0 as optimistic until a holdout set exists (issue 09).
+- `match.v2` was tuned on the main eval set, so quote quality from the holdout set (`pnpm eval --dataset holdout`, F1 0.96 with Haiku). Never tune prompts on `eval/holdout`, or it stops being a holdout.
 - `next build` and `next dev` rewrite `tsconfig.json` (formatting and type include paths). That's expected, so commit it.
 - **Styling.** Use the components in `src/ui/components` and the token utilities from `src/app/globals.css` (`bg-surface`, `text-muted`, `border-rule`, `text-attention` and the rest). Tailwind's default palette and type scale are switched off, so `text-gray-500` doesn't exist and the text sizes are `xs`, `sm`, `md`, `base`, `quote`, `lg` and `xl` only. Lint rejects `style={...}` and arbitrary hex or px class values (D-105). For a dynamic size, use an SVG attribute, as the people bar does.
 - Set customer-written text (quotes, previews, bodies) with `CustomerWords`, so it renders in the serif (D-103).

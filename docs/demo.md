@@ -112,9 +112,9 @@ docker compose up -d worker
 
 **In the terminal:**
 ```sh
-pnpm eval:compare eval/results/<main-set all.json> eval/results/<holdout all.json>
+pnpm -s eval:compare eval/results/2026-11-18T08-36-04-436Z-all.json eval/results/2026-11-19T03-31-38-748Z-holdout-all.json
 ```
-The two files are named in "Quality numbers" below. Nothing runs live: an eval run takes minutes and calls the API.
+Column `a` is the main set and `b` the holdout set. Nothing runs live: an eval run takes minutes and calls the API.
 
 **Point out:**
 - The main set (50 messages) is what the prompts were tuned on, so its scores are optimistic.
@@ -123,7 +123,21 @@ The two files are named in "Quality numbers" below. Nothing runs live: an eval r
 
 ### Quality numbers
 
-_Filled in once the holdout eval has run (issue 09)._
+The numbers to quote come from the holdout set: 15 messages, 6 of them non-requests and 12 requests, with labels signed off by the PM. The production config is Haiku for both stages (`extract.v1`, `match.v2`), and each figure is the mean of 3 shuffled runs.
+
+| Metric | Holdout | Target |
+|---|---|---|
+| Missed requests | 0% | ≤ 5% |
+| False requests | 0% | ≤ 10% |
+| Right number of requests per message | 100% | ≥ 90% |
+| Grouping precision | 1.00 | |
+| Grouping recall | 0.93 (0.80–1.00) | |
+| Grouping F1 | 0.96 (0.89–1.00) | ≥ 0.85 |
+| Cost for all 15 messages | about $0.005 per run | |
+
+- **Never wrongly merged:** precision was 1.00 in every run. The only miss was one run keeping the two driver-app asks ("see my stops on my phone" and "a driver app for photo proof of delivery") in separate buckets. That's a defensible call, and the PM fixes it with one merge.
+- **Sonnet:** all-Sonnet scored 1.00 in one run (`2026-11-19T03-32-59-400Z-holdout-all.json`) at about 6× the cost and 1.4× the latency. One run doesn't separate them, so production stays on Haiku (D-099).
+- **The main set** scores higher (F1 0.99), but the prompts were tuned on it. Don't quote it.
 
 ## If something goes wrong
 
