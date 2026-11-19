@@ -132,7 +132,7 @@ details.qa p { margin-top: 6px; color: var(--ink); }
 </style>
 
 <header class="top gutter"><div class="wrap">
-  <div class="brand"><b>Inbox Demo Playbook</b><span>Feedback Inbox · 7 steps · about 15 minutes · localhost:3000</span></div>
+  <div class="brand"><b>Inbox Demo Playbook</b><span>Feedback Inbox · 8 steps · about 17 minutes · localhost:3000</span></div>
   <nav class="modes" aria-label="View">
     <a href="#study" id="m-study">Study</a>
     <a href="#live" id="m-live">Live</a>
@@ -155,7 +155,7 @@ const SETUP = [
   ["warm", "On a fresh <code>models</code> volume, warm the embedder: send one throwaway form message, wait until it's done, then run the seed again. <b>Never</b> run <code>docker compose down -v</code> before the demo."],
   ["pm", "<span class='where'>PM tab</span> <code>localhost:3000/pm</code> with Viewing as set to <span class='ui'>PM</span>."],
   ["cust", "<span class='where'>Customer tab</span> <code>localhost:3000/customer</code> with Viewing as set to <span class='ui'>Customer</span>. Each tab keeps its own role."],
-  ["term", "<span class='where term'>Terminal</span> open in the repo, for steps 6 and 7."],
+  ["term", "<span class='where term'>Terminal</span> open in the repo, for steps 7 and 8."],
   ["gif", "Rehearsal recording <code>issue-09-demo-rehearsal.gif</code> open in a spare tab, as the backup."],
   ["base", "PM tab reads <b>13 suggestions from 41 requests</b>, and Needs attention is empty. If not, seed again."],
 ];
@@ -201,7 +201,20 @@ const STEPS = [
     expect: ["A new suggestion, <span class='ui'>Send SMS text alerts for shipment events</span>.", "After the merge the target has <b>6 requests</b> from 4 people.", "The roadmap reads 1 SSO, 2 webhooks."],
     fallback: "If the model puts SMS into the chat bucket instead: open it, show the new request's <b>Why it's here</b>, then <b>Move</b> it to <b>New suggestion…</b> named \"SMS alerts for late shipments\". That shows the PM overriding the model. Then rename and roadmap as above.",
   },
-  { id: "step-6", title: "A failure, Needs attention, and Retry", dur: "3 min",
+  { id: "step-6", title: "What sales and support see", dur: "2 min",
+    do: [
+      ["cust", "Switch Viewing as to <span class='ui'>Sales / support</span>. The PM tab stays PM."],
+      ["cust", "Show <span class='ui'>On the roadmap</span>. Then type <code>alerts</code> in the search box under <span class='ui'>All requests</span>."],
+      ["cust", "Switch Viewing as back to <span class='ui'>Customer</span> for the next step."],
+    ],
+    say: [
+      "Sales can tell a customer \"it's on the roadmap\" without asking the PM. The order is the one the PM just set.",
+      "Every suggestion is here with its people, orgs and mentions, and its status, searchable.",
+      "There are no quotes, names or emails, and the rows don't open. The API enforces it, so the browser never receives them.",
+    ],
+    expect: ["On the roadmap reads 1 SSO, 2 webhooks.", "Searching <code>alerts</code> finds <span class='ui'>Real-time shipment alerts (chat or SMS)</span>.", "All requests shows 13 suggestions (14 if step 5 used the Move fallback)."],
+  },
+  { id: "step-7", title: "A failure, Needs attention, and Retry", dur: "3 min",
     do: [["term", "Turn on the fault (first command below)."], ["cust", "Acting as <span class='ui'>Olivia Grant</span>. Send the message below."], ["term", "Once it's in Needs attention, clear the fault (second command)."], ["pm", "Click <span class='ui'>Retry</span>."]],
     cmd: "FAULT_INJECT=extract docker compose up -d worker",
     copy: { label: "Form message", words: "Could the delivery report show the driver's name next to each stop?" },
@@ -209,7 +222,7 @@ const STEPS = [
     say: ["Fill the ~30s wait: the worker retries with backoff (5–10s, then 10–20s), 3 attempts in all.", "A failed message is never lost. The strip shows who sent it, when, how many attempts and why."],
     expect: ["After about 30s: <span class='ui'>1 message needs attention</span>, \"The AI service was down or overloaded\", <code>model_unavailable</code>.", "Retry clears it within ~10s. In rehearsal it became <span class='ui'>Show driver name on report stops</span>."],
   },
-  { id: "step-7", title: "How good is it?", dur: "2 min",
+  { id: "step-8", title: "How good is it?", dur: "2 min",
     do: [["term", "Run the compare. Column a is the main set, column b the holdout. Nothing runs live."]],
     cmd: "pnpm -s eval:compare eval/results/2026-11-18T08-36-04-436Z-all.json eval/results/2026-11-19T03-31-38-748Z-holdout-all.json",
     say: ["The main set (50 messages) is what the prompts were tuned on, so its scores are optimistic.", "The holdout set is 15 messages the prompts never saw, with labels reviewed by the PM. Those are the numbers to quote.", "It never wrongly merged: precision held at 1.00 in every run."],
@@ -229,12 +242,12 @@ const NUMBERS = [
 
 const RECOVERY = [
   ["The API is slow (a message stays Processing > 20s)", "Keep talking. Open a seeded suggestion and walk through its quotes and Why it's here while the page polls. It finishes on its own."],
-  ["The API is down or the key is wrong", "Messages fail into Needs attention (model_unavailable or auth). Jump to step 6 and explain the real failure. Steps 1, 5 (on seeded suggestions) and 7 need no API."],
+  ["The API is down or the key is wrong", "Messages fail into Needs attention (model_unavailable or auth). Jump to step 7 and explain the real failure. Steps 1, 5 (on seeded suggestions), 6 and 8 need no API."],
   ["You need steps 2–4 without the API", "Play issue-09-demo-rehearsal.gif from the spare tab."],
   ["A step's result doesn't match", "Explain the model's call with Why it's here. The PM can always fix placement with Move."],
   ["The dashboard is wrong before you start", "docker compose run --rm web pnpm seed. It resets inbox in a few seconds."],
   ["The PM tab says the role can't see the page", "That tab is set to the wrong role. Switch Viewing as back to PM in that tab only."],
-  ["The worker seems stuck after step 6", "docker compose up -d worker restarts it without the fault. A job that was mid-flight retries about 20s later."],
+  ["The worker seems stuck after step 7", "docker compose up -d worker restarts it without the fault. A job that was mid-flight retries about 20s later."],
 ];
 
 const QA = [
@@ -244,6 +257,7 @@ const QA = [
   ["How does it find the right bucket?", "Local embeddings (bge-small, running on our machine) pick the nearest existing suggestions. Then the model decides whether the request joins one of them or starts a new one, and writes the reason you see in Why it's here."],
   ["Why Haiku and not a bigger model?", "On the holdout set, Haiku's extraction was perfect and its grouping F1 was 0.96. Sonnet scored 1.00 in one run but costs about 6× as much and is slower. One run doesn't separate them, so Haiku stays."],
   ["What does it cost?", "About half a cent for the 15 holdout messages end to end, so roughly $0.0003 per message."],
+  ["What can sales and support see?", "Every suggestion's title, status and people, orgs and mentions counts, plus the roadmap in the PM's order. Never message bodies, quotes, names or emails. The API enforces that for the role, so it isn't just hidden in the page."],
   ["What happens to bug reports?", "They count as non-requests. A bug worded as a request (\"please fix the export\") is in the eval as a trap."],
   ["What isn't built?", "Real auth/SSO (a role switcher simulates it, and the API enforces it), a real mailbox (an .eml webhook stands in), production-grade redaction beyond email and phone, the retention job, real-time push, and analytics over time."],
 ];
@@ -297,7 +311,7 @@ function renderStudy() {
     <div><b>13 / 41</b><span>suggestions / requests at the start</span></div>
     <div><b>14 / 45</b><span>after step 5's SMS message, before the merge</span></div>
     <div><b>~10s</b><span>for a message to land (warm model)</span></div>
-    <div><b>~30s</b><span>for the step 6 fault to reach Needs attention</span></div>
+    <div><b>~30s</b><span>for the step 7 fault to reach Needs attention</span></div>
   </div>`);
   main.push(`<section class="card" id="setup">
     <div class="step-head"><span class="step-no">Pre-flight</span><h2>Before you start</h2><span class="dur">10 min before</span></div>
@@ -311,7 +325,7 @@ function renderStudy() {
     </section>`);
   });
   main.push(`<section class="card" id="numbers">
-    <div class="step-head"><span class="step-no">Step 7</span><h2>Numbers to quote</h2></div>
+    <div class="step-head"><span class="step-no">Step 8</span><h2>Numbers to quote</h2></div>
     <p class="lede">Holdout set: 15 messages (6 non-requests, 12 requests), labels signed off by the PM. Haiku for extraction and matching (<code>extract.v1</code>, <code>match.v2</code>), mean of 3 shuffled runs.</p>
     <div class="table-wrap"><table><thead><tr><th>Metric</th><th>Holdout</th><th>Target</th></tr></thead>
     <tbody>${NUMBERS.map(([m, v, t]) => `<tr><td>${m}</td><td class="num ok">${v}</td><td class="num">${t}</td></tr>`).join("")}</tbody></table></div>

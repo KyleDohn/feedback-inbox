@@ -1,6 +1,6 @@
 # Demo script
 
-A live walk-through of the inbox in about 15 minutes. It runs on the Docker Compose stack at `localhost:3000` against the seeded `inbox` database. Every live message goes in through the customer page, so the audience only ever sees the app.
+A live walk-through of the inbox in about 17 minutes. It runs on the Docker Compose stack at `localhost:3000` against the seeded `inbox` database. Every live message goes in through the customer page, so the audience only ever sees the app.
 
 All names, companies and messages are synthetic.
 
@@ -21,7 +21,7 @@ Do this at least 10 minutes before you start.
 4. Open two browser tabs:
    - **PM** at `localhost:3000/pm`, with the role switcher set to PM.
    - **Customer** at `localhost:3000/customer`, with the role switcher set to Customer.
-5. Open a terminal in the repo for steps 6 and 7.
+5. Open a terminal in the repo for steps 7 and 8.
 6. Check that the dashboard shows **13 suggestions from 41 requests**. If it doesn't, run the seed again.
 
 ## 1. The seeded dashboard
@@ -90,7 +90,20 @@ Use Priya because she isn't in that bucket yet. A customer who already is (Elena
 
 **Point out:** the model only places new requests. Merges are always the PM's call.
 
-## 6. A failure, Needs attention, and Retry
+## 6. What sales and support see
+
+**In the Customer tab:** switch **Viewing as** to **Sales / support**. The PM tab stays PM, because each tab keeps its own role.
+
+**Point out:**
+- **On the roadmap** lists what the PM just committed to, in the PM's order: SSO first, then webhooks. Sales can tell a customer "it's on the roadmap" without asking the PM.
+- **All requests** shows every suggestion with its people, orgs and mentions, and its status. Type `alerts` in the search box to find "Real-time shipment alerts (chat or SMS)", renamed a minute ago.
+- There are no quotes, names or emails anywhere, and the rows don't open. Customers' own words stay with the product team. The API enforces this, so the browser never receives them.
+
+**Then:** switch the tab back to **Customer** for the next step.
+
+**Expect:** All requests shows 13 suggestions (14 if step 5 used the Move fallback), and 2 are on the roadmap. Nothing on this page changes data.
+
+## 7. A failure, Needs attention, and Retry
 
 **In the terminal:** restart the worker with extraction set to fail.
 ```sh
@@ -110,7 +123,7 @@ docker compose up -d worker
 
 **In the PM tab:** click **Retry**. Within about 10 seconds the strip clears and the request appears. In rehearsal it became a new suggestion, "Show driver name on report stops".
 
-## 7. How good is it?
+## 8. How good is it?
 
 **In the terminal:**
 ```sh
@@ -146,8 +159,8 @@ The numbers to quote come from the holdout set: 15 messages, 6 of them non-reque
 | Problem | What to do |
 |---|---|
 | The API is slow (a message stays "Processing" for more than 20s) | Keep talking. Open a seeded suggestion and walk through its quotes and "Why it's here" while the page polls. The message finishes on its own. |
-| The API is down or the key is wrong | Messages fail into Needs attention as `model_unavailable` or `auth`. Go to step 6 and explain the failure path with the real failure. Steps 1, 5 (the merge, rename and roadmap on seeded suggestions) and 7 need no API. |
+| The API is down or the key is wrong | Messages fail into Needs attention as `model_unavailable` or `auth`. Go to step 7 and explain the failure path with the real failure. Steps 1, 5 (the merge, rename and roadmap on seeded suggestions), 6 and 8 need no API. |
 | You need to show steps 2–4 without the API | Play the rehearsal recording, `issue-09-demo-rehearsal.gif`. The rehearsal saves it to Downloads, and it isn't in the repo, so have it open in a tab before you start. |
 | A step's result doesn't match | Explain the model's call with "Why it's here". The PM can always fix placement with Move. |
 | The dashboard is wrong before you start | Run `docker compose run --rm web pnpm seed` again. It resets `inbox` in a few seconds. |
-| The worker is stuck after step 6 | `docker compose up -d worker` restarts it without the fault. A job that was mid-flight retries about 20s later. |
+| The worker is stuck after step 7 | `docker compose up -d worker` restarts it without the fault. A job that was mid-flight retries about 20s later. |
