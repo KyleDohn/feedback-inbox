@@ -4,7 +4,7 @@ Read this first every session, and update it at the end. `/finish-issue` does th
 
 ## Next up
 
-**Issue 08 is in review** and waits for the PM's signoff. After it merges, **issue 09: demo readiness** (`docs/issues/09-demo-readiness.md`) is next. Start it with `/next-issue`.
+**Issue 09: demo readiness** (`docs/issues/09-demo-readiness.md`) is next. Start it with `/next-issue`.
 
 ## Issue status
 
@@ -20,7 +20,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 | 06 | Eval harness and seed data | done | `issue/06-eval-and-seed` |
 | 07 | Design system and theme | done | `issue/07-design-system` |
 | 08 | PM curation | done | `issue/08-pm-curation` |
-| 09 | Demo readiness | todo | |
+| 09 | Demo readiness | in-progress | `issue/09-demo-readiness` |
 | 10 | *Stretch:* Sales/support view | todo | |
 | 11 | *Stretch:* Voting | todo | |
 

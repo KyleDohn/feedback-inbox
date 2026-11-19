@@ -16,8 +16,12 @@ import { extractionMetrics, quoteFidelity, signatureLeaks, type MessageExtractio
 
 export type EvalStage = "extract" | "match" | "all";
 
+/** Which set under `eval/` a run scores. Only `holdout` numbers are quoted, since the prompts were tuned on `main`. */
+export type EvalDatasetName = "main" | "holdout";
+
 export type EvalOptions = {
   stage: EvalStage;
+  dataset?: EvalDatasetName;
   runs: number;
   maxCostUsd: number;
   /** Seeds the shuffle. Run i uses seed + i, so the same seed repeats the same orders. */
@@ -350,6 +354,7 @@ export async function runEval(deps: EvalDeps, dataset: Dataset, opts: EvalOption
     aborted,
     config: {
       stage: opts.stage,
+      dataset: opts.dataset ?? "main",
       runs: opts.runs,
       seed: opts.seed,
       maxCostUsd: opts.maxCostUsd,

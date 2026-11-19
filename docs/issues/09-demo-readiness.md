@@ -22,5 +22,38 @@ A rehearsed, reliable live demo.
 - **From 08:** `pnpm seed` can only load into `inbox`. Dogfooding curation needs realistic buckets, so issue 08 loaded `seed/snapshot.json` into `inbox_dogfood` with a throwaway script. Add a target (`pnpm seed dogfood`) so `pnpm db:reset dogfood && pnpm seed dogfood` sets up a curation dogfood.
 - **From 08:** demo step 5 (PM fixes) can use the seed's narrow titles. For example, rename "Send webhooks on shipment delivery", and merge "Export reports to spreadsheet format" with its near neighbours.
 
+## Plan
+
+Agreed in grilling on 2026-11-18.
+
+**Demo (`docs/demo.md`)**
+- It runs from `docker compose up` on :3000 against `inbox`. Every live message goes in through the customer page (the form, or "Send as email instead" with its templates), never curl, so the audience only sees the app.
+- Step 2 types a paraphrased webhook ask in the form: *"Could your system call a URL on our side whenever a delivery is completed? We want our ERP to update itself."* It should join "Send webhooks on shipment delivery" without sharing that bucket's wording.
+- Step 3 uses the "Several asks, signature and quoted thread" template (dark mode plus Okta SSO). Step 4 uses the "Thank-you" template, which only moves the no-request count.
+- Step 5 sends *"Text me when a shipment is running late."* The model should start a new SMS bucket. The PM merges it into "Post real-time alerts to chat channels", renames that bucket "Real-time shipment alerts (chat or SMS)", then adds Webhooks and SSO to the roadmap and reorders them. Fallback: if the model puts the SMS ask into the chat bucket, open "Why it's here" and move the request out instead. The issue's own idea, merging spreadsheet export with its neighbours, would merge CSV with PDF, which is a deliberate eval trap.
+- Step 6 runs `FAULT_INJECT=extract docker compose up -d worker`, sends a message, and watches it reach Needs attention. Then `docker compose up -d worker` clears the fault and the PM clicks Retry.
+- Step 7 runs `pnpm eval:compare` on two results files made beforehand, the main set against the holdout. It quotes only the holdout numbers, because the prompts were tuned on the main set. Nothing in the eval runs live.
+- Recovery: steps 1, 5 and 7 need no API (apart from step 5's SMS message). If the API is slow, talk through "Why it's here" on the seeded buckets while it polls. If it's down, failures land in Needs attention, so step 6 explains them. The rehearsal GIF of steps 2–4 is the backup.
+
+**Holdout set.** 15 new synthetic messages in `eval/holdout/`, in the same format and with the same signoff gate as `eval/dataset`:
+- about 9 emails and 6 forms
+- about 40% non-requests
+- paraphrases of existing clusters, plus 2 new clusters
+- traps
+
+`pnpm eval --dataset holdout` picks the set. The PM reviews the gold labels once through an artifact before any scoring, and never during the demo. Runs: all-Haiku ×3 and all-Sonnet ×1, each capped at `--max-cost 5`. The holdout results also settle D-099's saturated comparison.
+
+**Scripts**
+- `worker`, `dogfood`, `db:*`, `seed`, `eval` and `snapshot:export` run under `tsx --env-file-if-exists=.env`. Variables already set in the shell still win. The "export first" gotchas go.
+- `pnpm seed [inbox|dogfood]` defaults to `inbox` and rejects any other name, so it can't touch test or eval.
+
+**Fresh clone.** The README gets a "Run the demo" section:
+1. `cp .env.example .env` and add a key.
+2. `docker compose up --build -d`.
+3. `docker compose run --rm web pnpm seed`. The image already has tsx and the snapshot, so the host needs no Node.
+4. Open `:3000/pm` and follow `docs/demo.md`.
+
+**Rehearsal.** Claude runs the full script in Chrome from `docker compose down -v`, wiping the model volume too so the first-download delay shows up. Claude fixes what breaks, records the GIF and re-seeds `inbox`. The PM then does their own run-through at signoff.
+
 ## Outcome
 _Filled in by /finish-issue._
