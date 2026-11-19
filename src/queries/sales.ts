@@ -1,5 +1,5 @@
 import type { Executor } from "@/db/client";
-import { listRoadmap, listSuggestions } from "./suggestions";
+import { listRoadmap, listSuggestions, type SuggestionSort } from "./suggestions";
 
 /**
  * What sales and support may see of a suggestion (PRD Users, Access). An explicit allowlist, so a
@@ -20,8 +20,8 @@ function pick(row: SalesSuggestion): SalesSuggestion {
   return { id, title, status, roadmapPosition, people, orgs, mentions };
 }
 
-/** Every suggestion, ranked, and the roadmap in the PM's order. */
-export async function listSalesSuggestions(db: Executor) {
-  const [all, roadmap] = await Promise.all([listSuggestions(db), listRoadmap(db)]);
+/** Every suggestion, sorted by `sort` (default people), and the roadmap in the PM's order. */
+export async function listSalesSuggestions(db: Executor, opts: { sort?: SuggestionSort } = {}) {
+  const [all, roadmap] = await Promise.all([listSuggestions(db, opts.sort), listRoadmap(db)]);
   return { suggestions: all.map(pick), roadmap: roadmap.map(pick) };
 }

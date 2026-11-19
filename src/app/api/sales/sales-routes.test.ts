@@ -6,6 +6,8 @@ import { getProducerBoss } from "@/queue/boss";
 import { bossJobQueue } from "@/queue/job-queue";
 import { fakeEmbedder, fakeMatcher, wholeBodyExtractor } from "../../../../test/fakes";
 import { runExtract, runMatch } from "@/pipeline/stages";
+import { and, eq, ne } from "drizzle-orm";
+import { requests, suggestions } from "@/db/schema";
 import { GET as getSales } from "./suggestions/route";
 
 function req(path: string, headers: Record<string, string> = {}): Request {
@@ -79,6 +81,55 @@ describe("GET /api/sales/suggestions counts and sort", () => {
 
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: "validation", fields: { sort: "must be one of people, orgs, mentions, newest" } });
+  });
+});
+
+describe("GET /api/sales/suggestions search", () => {
+  const titles = async (q: string) =>
+    (await (await getSales(req(`/api/sales/suggestions?q=${encodeURIComponent(q)}`, sales))).json()).suggestions
+      .map((s: { title: string }) => s.title)
+      .sort();
+
+  it("finds titles containing the text, ignoring case and surrounding spaces", async () => {
+    await processed("ada@acme.test", "Dark mode, please.");
+    await processed("bo@globex.test", "Export to CSV.");
+
+    expect(await titles("  DARK ")).toEqual(["Dark mode, please."]);
+    expect(await titles("csv")).toEqual(["Export to CSV."]);
+    expect(await titles("nothing like it")).toEqual([]);
+  });
+
+  it("lists everything for blank text", async () => {
+    await processed("ada@acme.test", "Dark mode, please.");
+    await processed("bo@globex.test", "Export to CSV.");
+
+    expect(await titles("   ")).toEqual(["Dark mode, please.", "Export to CSV."]);
+  });
+
+  it("takes % and _ literally", async () => {
+    await processed("ada@acme.test", "Show 100% of costs");
+    await processed("bo@globex.test", "Rename user_id field");
+    await processed("cy@initech.test", "Dark mode");
+
+    expect(await titles("%")).toEqual(["Show 100% of costs"]);
+    expect(await titles("_")).toEqual(["Rename user_id field"]);
+  });
+
+  it("refuses text over 200 characters", async () => {
+    const res = await getSales(req(`/api/sales/suggestions?q=${"a".repeat(201)}`, sales));
+
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "validation", fields: { q: "at most 200 characters" } });
+  });
+
+  it("leaves the roadmap unfiltered", async () => {
+    await processed("ada@acme.test", "Dark mode, please.");
+    await getDb().update(suggestions).set({ status: "roadmap", roadmapPosition: 1 });
+
+    const json = await (await getSales(req("/api/sales/suggestions?q=csv", sales))).json();
+
+    expect(json.suggestions).toEqual([]);
+    expect(json.roadmap).toMatchObject([{ title: "Dark mode, please." }]);
   });
 });
 
