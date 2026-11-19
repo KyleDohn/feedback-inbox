@@ -4,7 +4,7 @@ Read this first every session, and update it at the end. `/finish-issue` does th
 
 ## Next up
 
-**Issue 10 is in review** (`issue/10-sales-support-view`), waiting for signoff to merge. After that:
+**Issue 10 is merged.** Next:
 - **The PM rehearses the demo** on :3000 from a fresh seed, steps 5 to 8 at least (D-154). It's the PM's own task, not an issue. Follow `docs/demo.md` or the [demo playbook](https://claude.ai/artifact/Hfi4v2FTAFtayAKbadMZo9) (source: `docs/demo-playbook.html`). Step 6, the sales/support view, is new.
 - **Issue 11, voting** (`docs/issues/11-voting.md`). Read its "From issue 10" notes first. Start with `/next-issue`.
 
@@ -23,7 +23,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 | 07 | Design system and theme | done | `issue/07-design-system` |
 | 08 | PM curation | done | `issue/08-pm-curation` |
 | 09 | Demo readiness | done | `issue/09-demo-readiness` |
-| 10 | *Stretch:* Sales/support view | in-review | `issue/10-sales-support-view` |
+| 10 | *Stretch:* Sales/support view | done | `issue/10-sales-support-view` |
 | 11 | *Stretch:* Voting | todo | |
 
 The must-haves are 01–06. If time runs short, cut voting first, then the sales view, then roadmap ordering.
@@ -108,7 +108,7 @@ Next.js and every `tsx` script (`worker`, `dogfood`, `db:*`, `seed`, `eval`, `sn
 
 ## Last session
 
-**2026-11-19, issue 10: sales/support view** (in review on `issue/10-sales-support-view`).
+**2026-11-19, issue 10: sales/support view** (merged to `main`).
 - **Grilling:** Q1–Q10, recorded as D-148 to D-154. D-155 came from the PM's own dogfood: no role-error flash when switching Viewing as.
   - Sales gets its own route with an allowlist of fields. `description` was dropped because nothing writes it.
   - All three statuses are shown, and search runs on the server.
