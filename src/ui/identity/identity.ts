@@ -3,14 +3,20 @@
 import { useCallback, useSyncExternalStore } from "react";
 import type { Role } from "@/access/role";
 
-// The simulated identity lives in localStorage. It's sent as headers, and the API enforces it.
+// The simulated identity is sent as headers, and the API enforces it. Each tab keeps its own
+// (sessionStorage), so a PM tab and a Customer tab can sit side by side in the demo. A new tab
+// starts from the last identity chosen in any tab (localStorage) and pins it on first read.
 const ROLE_KEY = "inbox.role";
 const EMAIL_KEY = "inbox.personEmail";
 const listeners = new Set<() => void>();
 
 function read(key: string): string | null {
   try {
-    return localStorage.getItem(key);
+    const own = sessionStorage.getItem(key);
+    if (own !== null) return own;
+    const last = localStorage.getItem(key);
+    if (last !== null) sessionStorage.setItem(key, last);
+    return last;
   } catch {
     return null;
   }
@@ -18,6 +24,7 @@ function read(key: string): string | null {
 
 function write(key: string, value: string) {
   try {
+    sessionStorage.setItem(key, value);
     localStorage.setItem(key, value);
   } catch {
     // Storage can be unavailable (private mode). The value then lasts for this page only.
