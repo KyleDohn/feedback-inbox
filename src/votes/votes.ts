@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { Executor } from "@/db/client";
-import { organizations, suggestions, votes } from "@/db/schema";
+import { organizations, people, suggestions, votes } from "@/db/schema";
+import { upsertOrg, upsertPerson } from "@/ingest/upsert";
 
 /**
  * Votes: a customer's voice added by sales or the PM for a request that came in some other way
@@ -30,14 +31,31 @@ export async function castVote(
       .for("share");
     if (!suggestion) return { outcome: "suggestion_missing" as const };
 
-    if (!("orgId" in input.customer)) throw new Error("not yet");
-    const [org] = await tx.select({ id: organizations.id }).from(organizations).where(eq(organizations.id, input.customer.orgId));
-    if (!org) return { outcome: "org_missing" as const };
+    const customer = await resolveCustomer(tx, input.customer);
+    if (!customer) return { outcome: "org_missing" as const };
 
     const [vote] = await tx
       .insert(votes)
-      .values({ suggestionId: input.suggestionId, orgId: org.id, castByRole: input.role, note: input.note || null })
+      .values({ suggestionId: input.suggestionId, ...customer, castByRole: input.role, note: input.note || null })
       .returning();
     return { outcome: "created" as const, vote };
   });
+}
+
+/**
+ * The vote's person and org. An org vote has no person. An email finds the person, or creates them
+ * (and their org from the domain, none for free-mail) the way ingest does. A known person keeps
+ * their stored name and org. Null when the org doesn't exist.
+ */
+async function resolveCustomer(tx: Executor, customer: VoteCustomer) {
+  if ("orgId" in customer) {
+    const [org] = await tx.select({ id: organizations.id }).from(organizations).where(eq(organizations.id, customer.orgId));
+    return org ? { personId: null, orgId: org.id } : null;
+  }
+  const email = customer.email.trim().toLowerCase();
+  const [known] = await tx.select({ id: people.id, orgId: people.orgId }).from(people).where(eq(people.email, email));
+  if (known) return { personId: known.id, orgId: known.orgId };
+  const orgId = await upsertOrg(tx, email);
+  const personId = await upsertPerson(tx, email, customer.name?.trim() || null, orgId);
+  return { personId, orgId };
 }

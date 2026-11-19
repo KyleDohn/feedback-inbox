@@ -44,4 +44,33 @@ describe("castVote and rank", () => {
     expect(result.outcome).toBe("created");
     expect(await rank(id)).toEqual({ people: 1, orgs: 2, mentions: 1, votes: 1 });
   });
+
+  it("counts a vote for a new person in people and orgs, creating them from the email like ingest", async () => {
+    const id = await bucket();
+
+    const result = await castVote(getDb(), { suggestionId: id, customer: { email: "Jo@Initech.test", name: "Jo" }, role: "sales" });
+
+    expect(result).toMatchObject({ outcome: "created", vote: { castByRole: "sales" } });
+    expect(await rank(id)).toEqual({ people: 1, orgs: 1, mentions: 0, votes: 1 });
+    const again = await castVote(getDb(), { suggestionId: id, customer: { orgId: result.outcome === "created" ? result.vote.orgId! : "" }, role: "pm" });
+    expect(again.outcome).toBe("created"); // the org initech.test now exists
+  });
+
+  it("gives a free-mail voter no org and counts them as their own org", async () => {
+    const id = await bucket();
+
+    const result = await castVote(getDb(), { suggestionId: id, customer: { email: "sam@gmail.com" }, role: "sales" });
+
+    expect(result).toMatchObject({ outcome: "created", vote: { orgId: null } });
+    expect(await rank(id)).toEqual({ people: 1, orgs: 1, mentions: 0, votes: 1 });
+  });
+
+  it("adds nothing to people or orgs for a customer who already emailed about it", async () => {
+    const id = await bucket();
+    await mention("ada@acme.test", id);
+
+    await castVote(getDb(), { suggestionId: id, customer: { email: "ada@acme.test" }, role: "sales" });
+
+    expect(await rank(id)).toEqual({ people: 1, orgs: 1, mentions: 1, votes: 1 });
+  });
 });
