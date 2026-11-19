@@ -261,7 +261,8 @@ const QA = [
   ["How does it find the right bucket?", "Local embeddings (bge-small, running on our machine) pick the nearest existing suggestions. Then the model decides whether the request joins one of them or starts a new one, and writes the reason you see in Why it's here."],
   ["Why Haiku and not a bigger model?", "On the holdout set, Haiku's extraction was perfect and its grouping F1 was 0.96. Sonnet scored 1.00 in one run but costs about 6× as much and is slower. One run doesn't separate them, so Haiku stays."],
   ["What does it cost?", "About half a cent for the 15 holdout messages end to end, so roughly $0.0003 per message."],
-  ["What can sales and support see?", "Every suggestion's title, status and people, orgs and mentions counts, plus the roadmap in the PM's order. Never message bodies, quotes, names or emails. The API enforces that for the role, so it isn't just hidden in the page."],
+  ["What can sales and support see?", "Every suggestion's title, status and people, orgs, mentions and +1 counts, plus the roadmap in the PM's order. Never message bodies, quotes, names or emails. The API enforces that for the role, so it isn't just hidden in the page."],
+  ["What is a +1, and can it inflate the rank?", "Sales or the PM add a +1 when a customer asks on a call or in a meeting. It counts that customer once in people and orgs, so a customer who already emailed adds nothing. Sales picks an organization from a search or types one exact email, and never sees a contact list. Only the PM sees the note."],
   ["What happens to bug reports?", "They count as non-requests. A bug worded as a request (\"please fix the export\") is in the eval as a trap."],
   ["What isn't built?", "Real auth/SSO (a role switcher simulates it, and the API enforces it), a real mailbox (an .eml webhook stands in), production-grade redaction beyond email and phone, the retention job, real-time push, and analytics over time."],
 ];
