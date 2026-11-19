@@ -43,7 +43,7 @@ function NoRequestLine({ role }: { role: string }) {
 }
 
 /** The thin bar before a people count, scaled to the list's largest. */
-function PeopleBar({ people, max }: { people: number; max: number }) {
+export function PeopleBar({ people, max }: { people: number; max: number }) {
   return (
     <svg aria-hidden width="84" height="6" className="shrink-0 overflow-hidden rounded-full">
       <rect width="100%" height="6" className="fill-track" />
