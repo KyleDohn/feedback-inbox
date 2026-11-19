@@ -132,7 +132,7 @@ details.qa p { margin-top: 6px; color: var(--ink); }
 </style>
 
 <header class="top gutter"><div class="wrap">
-  <div class="brand"><b>Inbox Demo Playbook</b><span>Feedback Inbox · 8 steps · about 18 minutes · localhost:3000</span></div>
+  <div class="brand"><b>Inbox Demo Playbook</b><span>Feedback Inbox · 6 steps · about 9 minutes · localhost:3000</span></div>
   <nav class="modes" aria-label="View">
     <a href="#study" id="m-study">Study</a>
     <a href="#live" id="m-live">Live</a>
@@ -155,84 +155,76 @@ const SETUP = [
   ["warm", "On a fresh <code>models</code> volume, warm the embedder: send one throwaway form message, wait until it's done, then run the seed again. <b>Never</b> run <code>docker compose down -v</code> before the demo."],
   ["pm", "<span class='where'>PM tab</span> <code>localhost:3000/pm</code> with Viewing as set to <span class='ui'>PM</span>."],
   ["cust", "<span class='where'>Customer tab</span> <code>localhost:3000/customer</code> with Viewing as set to <span class='ui'>Customer</span>. Each tab keeps its own role."],
-  ["term", "<span class='where term'>Terminal</span> open in the repo, for steps 7 and 8."],
+  ["term", "Optional: <span class='where term'>Terminal</span> open in the repo, in case you need the spare step."],
   ["gif", "Rehearsal recording <code>issue-09-demo-rehearsal.gif</code> open in a spare tab, as the backup."],
   ["base", "PM tab reads <b>13 suggestions from 41 requests</b>, and Needs attention is empty. If not, seed again."],
 ];
 
 const STEPS = [
-  { id: "step-1", title: "The seeded dashboard", dur: "2 min",
-    do: [["pm", "Show the list. Then open <span class='ui'>Export reports to spreadsheet format</span>."]],
+  { id: "step-1", title: "The seeded dashboard", dur: "1 min",
+    do: [["pm", "Show the list."]],
     say: [
       "Suggestions are ranked by how many <b>people</b> asked. The bar before each count is people.",
       "Spreadsheet export leads with 5 people. Chat alerts has 5 requests but only 4 people, so it ranks lower. Repeat asks don't inflate the rank.",
-      "The quiet line under the list counts messages with no product request. They're counted, never triaged.",
-      "On the detail page each request leads with the customer's own words. <span class='ui'>Why it's here</span> holds the model's reason, and the sender line gives person, org and channel.",
     ],
-    expect: ["13 suggestions from 41 requests.", "The no-request line reads 13.", "Needs attention is empty."],
+    expect: ["13 suggestions from 41 requests.", "Needs attention is empty."],
   },
-  { id: "step-2", title: "A paraphrased duplicate joins its bucket", dur: "2 min",
+  { id: "step-2", title: "A paraphrased duplicate joins its bucket", dur: "1.5 min",
     do: [["cust", "Acting as <span class='ui'>Priya Natarajan (Bluepeak Retail)</span>. Paste into the form and <span class='ui'>Send feedback</span>."], ["pm", "Watch the webhooks row, then open it and expand <span class='ui'>Why it's here</span>."]],
     copy: { label: "Form message", words: "Could your system call a URL on our side whenever a delivery is completed? We want our ERP to update itself." },
-    say: ["The message never says \"webhook\" or \"shipment\".", "Local embeddings narrow the candidates, then the model decides it's the same ask."],
+    say: ["The message never says \"webhook\" or \"shipment\".", "Local embeddings narrow the candidates, then the model decides it's the same ask.", "Each request leads with the customer's own words, and <span class='ui'>Why it's here</span> holds the model's reason."],
     expect: ["Within ~10s, <span class='ui'>Send webhooks on shipment delivery</span> goes from 4 people · 3 orgs to <b>5 people · 4 orgs</b> and climbs the list.", "13 suggestions from 42 requests."],
     fallback: "Use Priya, because she isn't in that bucket yet. A customer who already is (Elena, for one) adds a request but the rank doesn't move.",
   },
   { id: "step-3", title: "One email, two asks, signature and quoted thread", dur: "2 min",
-    do: [["cust", "Acting as <span class='ui'>Marcus Lee (Northwind Freight)</span>. <span class='ui'>Send as email instead</span>, template <span class='ui'>Several asks, signature and quoted thread</span>."], ["cust", "Before sending, point at the raw .eml. Then <span class='ui'>Send email</span>."], ["pm", "Open dark mode or SSO and show the quote."]],
-    say: ["The raw email has two numbered asks (dark mode, and SSO with Okta), a signature with title, address and phone, and a quoted reply from the account team.", "It splits into two requests, and neither carries the signature or the quoted text."],
+    do: [["cust", "Acting as <span class='ui'>Marcus Lee (Northwind Freight)</span>. <span class='ui'>Send as email instead</span>, template <span class='ui'>Several asks, signature and quoted thread</span>."], ["cust", "Before sending, point at the raw .eml. Then <span class='ui'>Send email</span>."], ["pm", "Open dark mode or SSO and show the quote."], ["pm", "Back on the list, click the no-request line under it."]],
+    say: ["The raw email has two numbered asks (dark mode, and SSO with Okta), a signature with title, address and phone, and a quoted reply from the account team.", "It splits into two requests, and neither carries the signature or the quoted text.", "Thank-yous, invoices and support chatter aren't product requests. They're counted on that line, never triaged."],
     expect: ["<span class='ui'>Add dark mode theme to dashboard</span> goes 4 → <b>5 people</b> and moves to the top.", "<span class='ui'>Add single sign-on login via identity provider</span> goes 4 → <b>5 people</b>.", "13 suggestions from 44 requests. The quotes are just the asks."],
   },
-  { id: "step-4", title: "A thank-you appears nowhere", dur: "1 min",
-    do: [["cust", "Still Marcus, still in email mode. Template <span class='ui'>Thank-you (no request)</span>, then <span class='ui'>Send email</span>."], ["pm", "Click the no-request line under the list."]],
-    say: ["Thank-yous, invoices and support chatter aren't product requests. They only move a count.", "The customer sees \"Read by the team\" either way."],
-    expect: ["No suggestion changes.", "The no-request line goes 13 → <b>14</b>, and the read-only list shows the thank-you."],
-  },
-  { id: "step-5", title: "The PM fixes things: merge, rename, roadmap", dur: "3 min",
+  { id: "step-4", title: "The PM fixes things: merge, rename, roadmap", dur: "2 min",
     do: [
       ["cust", "Acting as <span class='ui'>Luis Fernandez (Cobalt Couriers)</span>. Send the message below."],
       ["pm", "Open the new SMS suggestion → <span class='ui'>Merge into…</span> → <span class='ui'>Post real-time alerts to chat channels</span> → <span class='ui'>Merge…</span> → confirm."],
       ["pm", "<span class='ui'>Rename</span> the target to <span class='ui'>Real-time shipment alerts (chat or SMS)</span>."],
-      ["pm", "On the list, set webhooks and SSO to <span class='ui'>Roadmap</span>. Open <span class='ui'>Roadmap (2)</span> and move SSO up."],
+      ["pm", "On the list, set SSO to <span class='ui'>Roadmap</span>."],
     ],
     copy: { label: "Form message", words: "Text me when a shipment is running late." },
     copy2: { label: "New title", words: "Real-time shipment alerts (chat or SMS)" },
     say: ["The model kept SMS apart from chat, which is a fair call. The PM decides customers want real-time alerts in general.", "The model only places new requests. Merges are always the PM's call."],
-    expect: ["A new suggestion, <span class='ui'>Send SMS text alerts for shipment events</span>.", "After the merge the target has <b>6 requests</b> from 4 people.", "The roadmap reads 1 SSO, 2 webhooks."],
+    expect: ["A new suggestion, <span class='ui'>Send SMS text alerts for shipment events</span>.", "After the merge the target has <b>6 requests</b> from 4 people.", "Roadmap (1): SSO."],
     fallback: "If the model puts SMS into the chat bucket instead: open it, show the new request's <b>Why it's here</b>, then <b>Move</b> it to <b>New suggestion…</b> named \"SMS alerts for late shipments\". That shows the PM overriding the model. Then rename and roadmap as above.",
   },
-  { id: "step-6", title: "What sales and support see", dur: "3 min",
+  { id: "step-5", title: "What sales and support see", dur: "1.5 min",
     do: [
-      ["cust", "Switch Viewing as to <span class='ui'>Sales / support</span>. The PM tab stays PM."],
-      ["cust", "Show <span class='ui'>On the roadmap</span>. Then type <code>alerts</code> in the search box under <span class='ui'>All requests</span>."],
+      ["cust", "Switch Viewing as to <span class='ui'>Sales / support</span>. The PM tab stays PM. Show <span class='ui'>On the roadmap</span>."],
       ["cust", "On the roadmap, click <span class='ui'>+1</span> on SSO. Keep <span class='ui'>An organization</span>, type <code>cobalt</code>, pick <span class='ui'>Cobalt Couriers</span>, paste the note and click <span class='ui'>Add +1</span>. Leave the Undo."],
       ["pm", "Open the SSO suggestion and show <span class='ui'>+1s from sales and the PM</span>."],
-      ["cust", "Switch Viewing as back to <span class='ui'>Customer</span> for the next step."],
     ],
     copy: { label: "+1 note", words: "Asked on the quarterly call." },
     say: [
-      "Sales can tell a customer \"it's on the roadmap\" without asking the PM. The order is the one the PM just set.",
-      "Every suggestion is here with its people, orgs and mentions, and its status, searchable.",
+      "Sales can tell a customer \"it's on the roadmap\" without asking the PM.",
       "There are no quotes, names or emails, and the rows don't open. The API enforces it, so the browser never receives them.",
       "A customer who asked on a call gets counted too. A +1 counts each customer once, and sales searches organizations, never a contact list. Only the PM sees the note.",
     ],
-    expect: ["On the roadmap reads 1 SSO, 2 webhooks.", "Searching <code>alerts</code> finds <span class='ui'>Real-time shipment alerts (chat or SMS)</span>.", "All requests shows 13 suggestions (14 if step 5 used the Move fallback), with the seed's 4 +1s.", "After the +1, SSO's Orgs goes up by one and +1s shows 1. The PM sees <span class='ui'>+1 · Cobalt Couriers (via sales)</span> with the note."],
+    expect: ["On the roadmap shows SSO.", "All requests shows 13 suggestions (14 if step 4 used the Move fallback), with the seed's 4 +1s.", "After the +1, SSO's Orgs goes up by one and +1s shows 1. The PM sees <span class='ui'>+1 · Cobalt Couriers (via sales)</span> with the note."],
   },
-  { id: "step-7", title: "A failure, Needs attention, and Retry", dur: "3 min",
-    do: [["term", "Turn on the fault (first command below)."], ["cust", "Acting as <span class='ui'>Olivia Grant</span>. Send the message below."], ["term", "Once it's in Needs attention, clear the fault (second command)."], ["pm", "Click <span class='ui'>Retry</span>."]],
-    cmd: "FAULT_INJECT=extract docker compose up -d worker",
-    copy: { label: "Form message", words: "Could the delivery report show the driver's name next to each stop?" },
-    cmd2: "docker compose up -d worker",
-    say: ["Fill the ~30s wait: the worker retries with backoff (5–10s, then 10–20s), 3 attempts in all.", "A failed message is never lost. The strip shows who sent it, when, how many attempts and why."],
-    expect: ["After about 30s: <span class='ui'>1 message needs attention</span>, \"The AI service was down or overloaded\", <code>model_unavailable</code>.", "Retry clears it within ~10s. In rehearsal it became <span class='ui'>Show driver name on report stops</span>."],
-  },
-  { id: "step-8", title: "How good is it?", dur: "2 min",
-    do: [["term", "Run the compare. Column a is the main set, column b the holdout. Nothing runs live."]],
-    cmd: "pnpm -s eval:compare eval/results/2026-11-18T08-36-04-436Z-all.json eval/results/2026-11-19T03-31-38-748Z-holdout-all.json",
-    say: ["The main set (50 messages) is what the prompts were tuned on, so its scores are optimistic.", "The holdout set is 15 messages the prompts never saw, with labels reviewed by the PM. Those are the numbers to quote.", "It never wrongly merged: precision held at 1.00 in every run."],
+  { id: "step-6", title: "How good is it?", dur: "1 min",
+    do: [["pm", "Quote the holdout numbers from <a href='#numbers'>Numbers to quote</a>. Nothing runs live."]],
+    cmd: "docker compose run --rm --no-deps web pnpm -s eval:compare eval/results/2026-11-18T08-36-04-436Z-all.json eval/results/2026-11-19T03-31-38-748Z-holdout-all.json",
+    cmdLabel: "Only if asked for the raw runs (column a is main, b is holdout)",
+    say: ["The holdout set is 15 messages the prompts never saw, with labels reviewed by the PM. Those are the numbers to quote.", "It never wrongly merged: precision held at 1.00 in every run."],
     expect: ["Quote the holdout column, using the table in <a href='#numbers'>Numbers to quote</a>."],
   },
 ];
+
+const SPARE = { id: "spare", title: "A failure, Needs attention, and Retry", dur: "3 min",
+  do: [["term", "Turn on the fault (first command below)."], ["cust", "Acting as <span class='ui'>Olivia Grant</span>. Send the message below."], ["term", "Once it's in Needs attention, clear the fault (second command)."], ["pm", "Click <span class='ui'>Retry</span>."]],
+  cmd: "FAULT_INJECT=extract docker compose up -d worker",
+  copy: { label: "Form message", words: "Could the delivery report show the driver's name next to each stop?" },
+  cmd2: "docker compose up -d worker",
+  say: ["Fill the ~30s wait: the worker retries with backoff (5–10s, then 10–20s), 3 attempts in all.", "A failed message is never lost. The strip shows who sent it, when, how many attempts and why."],
+  expect: ["After about 30s: <span class='ui'>1 message needs attention</span>, \"The AI service was down or overloaded\", <code>model_unavailable</code>.", "Retry clears it within ~10s. In rehearsal it became <span class='ui'>Show driver name on report stops</span>."],
+};
 
 const NUMBERS = [
   ["Missed requests", "0%", "≤ 5%"],
@@ -246,12 +238,12 @@ const NUMBERS = [
 
 const RECOVERY = [
   ["The API is slow (a message stays Processing > 20s)", "Keep talking. Open a seeded suggestion and walk through its quotes and Why it's here while the page polls. It finishes on its own."],
-  ["The API is down or the key is wrong", "Messages fail into Needs attention (model_unavailable or auth). Jump to step 7 and explain the real failure. Steps 1, 5 (on seeded suggestions), 6 and 8 need no API."],
-  ["You need steps 2–4 without the API", "Play issue-09-demo-rehearsal.gif from the spare tab."],
+  ["The API is down or the key is wrong", "Messages fail into Needs attention (model_unavailable or auth). Explain the real failure, as in the spare step. Steps 1, 4 (on seeded suggestions), 5 and 6 need no API."],
+  ["You need steps 2 and 3 without the API", "Play issue-09-demo-rehearsal.gif from the spare tab."],
   ["A step's result doesn't match", "Explain the model's call with Why it's here. The PM can always fix placement with Move."],
   ["The dashboard is wrong before you start", "docker compose run --rm web pnpm seed. It resets inbox in a few seconds."],
   ["The PM tab says the role can't see the page", "That tab is set to the wrong role. Switch Viewing as back to PM in that tab only."],
-  ["The worker seems stuck after step 7", "docker compose up -d worker restarts it without the fault. A job that was mid-flight retries about 20s later."],
+  ["The worker seems stuck after the spare step", "docker compose up -d worker restarts it without the fault. A job that was mid-flight retries about 20s later."],
 ];
 
 const QA = [
@@ -283,7 +275,7 @@ function doList(step) {
 }
 function stepBlocks(step, pre) {
   const blocks = [];
-  if (step.cmd) blocks.push(copyBlock(pre + "-cmd", step.cmd, "cmd", "Command"));
+  if (step.cmd) blocks.push(copyBlock(pre + "-cmd", step.cmd, "cmd", step.cmdLabel || "Command"));
   if (step.copy) blocks.push(copyBlock(pre + "-c1", step.copy.words, "words", step.copy.label));
   if (step.cmd2) blocks.push(copyBlock(pre + "-cmd2", step.cmd2, "cmd", "Then, to clear the fault"));
   if (step.copy2) blocks.push(copyBlock(pre + "-c2", step.copy2.words, "words", step.copy2.label));
@@ -303,7 +295,7 @@ function stepBody(step, pre) {
 function renderStudy() {
   const rail = [`<a href="#setup"><span class="n">✓</span>Before you start</a>`]
     .concat(STEPS.map((s, i) => `<a href="#${s.id}"><span class="n">${i + 1}</span>${esc(s.title.split(":")[0])}<span class="t">${s.dur.replace(" min", "m")}</span></a>`))
-    .concat([`<hr>`, `<a href="#numbers"><span class="n">#</span>Numbers to quote</a>`, `<a href="#recovery"><span class="n">!</span>If something goes wrong</a>`, `<a href="#questions"><span class="n">?</span>Likely questions</a>`]);
+    .concat([`<hr>`, `<a href="#numbers"><span class="n">#</span>Numbers to quote</a>`, `<a href="#spare"><span class="n">+</span>Spare: failure and Retry</a>`, `<a href="#recovery"><span class="n">!</span>If something goes wrong</a>`, `<a href="#questions"><span class="n">?</span>Likely questions</a>`]);
   document.getElementById("rail").innerHTML = rail.join("");
 
   const checked = store.get("setup", {});
@@ -314,9 +306,9 @@ function renderStudy() {
   </div>`);
   main.push(`<div class="glance">
     <div><b>13 / 41</b><span>suggestions / requests at the start</span></div>
-    <div><b>14 / 45</b><span>after step 5's SMS message, before the merge</span></div>
+    <div><b>14 / 45</b><span>after step 4's SMS message, before the merge</span></div>
     <div><b>~10s</b><span>for a message to land (warm model)</span></div>
-    <div><b>~30s</b><span>for the step 7 fault to reach Needs attention</span></div>
+    <div><b>~9 min</b><span>for steps 1 to 6, plus 3 for the spare step</span></div>
   </div>`);
   main.push(`<section class="card" id="setup">
     <div class="step-head"><span class="step-no">Pre-flight</span><h2>Before you start</h2><span class="dur">10 min before</span></div>
@@ -330,7 +322,7 @@ function renderStudy() {
     </section>`);
   });
   main.push(`<section class="card" id="numbers">
-    <div class="step-head"><span class="step-no">Step 8</span><h2>Numbers to quote</h2></div>
+    <div class="step-head"><span class="step-no">Step 6</span><h2>Numbers to quote</h2></div>
     <p class="lede">Holdout set: 15 messages (6 non-requests, 12 requests), labels signed off by the PM. Haiku for extraction and matching (<code>extract.v1</code>, <code>match.v2</code>), mean of 3 shuffled runs.</p>
     <div class="table-wrap"><table><thead><tr><th>Metric</th><th>Holdout</th><th>Target</th></tr></thead>
     <tbody>${NUMBERS.map(([m, v, t]) => `<tr><td>${m}</td><td class="num ok">${v}</td><td class="num">${t}</td></tr>`).join("")}</tbody></table></div>
@@ -338,6 +330,11 @@ function renderStudy() {
       <li>The only miss: in one shuffle order the two driver-app asks ("see my stops on my phone" and "photo proof of delivery") stayed in separate buckets. That's a defensible call, and the PM fixes it with one merge.</li>
       <li>Don't quote the main set's F1 of 0.99. The prompts were tuned on it.</li>
     </ul>
+  </section>`);
+  main.push(`<section class="card" id="${SPARE.id}">
+    <div class="step-head"><span class="step-no">Spare</span><h2>${esc(SPARE.title)}</h2><span class="dur">${SPARE.dur}</span></div>
+    <p class="lede">Not part of the main run. Use it if there's time, if someone asks how failures are handled, or if the API fails on the day.</p>
+    ${stepBody(SPARE, "sp")}
   </section>`);
   main.push(`<section class="card" id="recovery">
     <div class="step-head"><h2>If something goes wrong</h2></div>
@@ -359,7 +356,8 @@ function updateCount() {
   if (el) el.textContent = n === boxes.length ? "All set. Good luck." : `${n} of ${boxes.length} done`;
 }
 
-let live = store.get("liveStep", 0);
+// Clamp: a browser may remember a step from a longer version of the script.
+let live = Math.max(0, Math.min(STEPS.length - 1, Number(store.get("liveStep", 0)) || 0));
 let started = null, timer = null;
 function renderLive() {
   const s = STEPS[live];

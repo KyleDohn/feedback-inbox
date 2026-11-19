@@ -5,7 +5,7 @@ Read this first every session, and update it at the end. `/finish-issue` does th
 ## Next up
 
 **Issue 11 is merged, so every planned issue is done.** Next:
-- **The PM rehearses the demo** on :3000 from a fresh seed (`docker compose run --rm web pnpm seed`), steps 5 to 8 at least (D-154). Follow `docs/demo.md` or the [demo playbook](demo-playbook.html). Step 6 now includes a sales +1 (D-163).
+- **The PM rehearses the demo** on :3000 from a fresh seed (`docker compose run --rm web pnpm seed`). Follow `docs/demo.md` or the [demo playbook](demo-playbook.html). The script is now 6 steps in about 9 minutes, with the failure-and-Retry step kept as a spare (D-171). Rehearse steps 4 to 6 and the spare at least.
 - **Rebuild the image first.** The compose image has to be rebuilt (`docker compose up --build -d`) so it picks up the `votes` migration and `seed/votes.json`.
 
 ## Issue status
