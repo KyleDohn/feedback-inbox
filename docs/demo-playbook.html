@@ -132,7 +132,7 @@ details.qa p { margin-top: 6px; color: var(--ink); }
 </style>
 
 <header class="top gutter"><div class="wrap">
-  <div class="brand"><b>Inbox Demo Playbook</b><span>Feedback Inbox · 8 steps · about 17 minutes · localhost:3000</span></div>
+  <div class="brand"><b>Inbox Demo Playbook</b><span>Feedback Inbox · 8 steps · about 18 minutes · localhost:3000</span></div>
   <nav class="modes" aria-label="View">
     <a href="#study" id="m-study">Study</a>
     <a href="#live" id="m-live">Live</a>
@@ -201,18 +201,22 @@ const STEPS = [
     expect: ["A new suggestion, <span class='ui'>Send SMS text alerts for shipment events</span>.", "After the merge the target has <b>6 requests</b> from 4 people.", "The roadmap reads 1 SSO, 2 webhooks."],
     fallback: "If the model puts SMS into the chat bucket instead: open it, show the new request's <b>Why it's here</b>, then <b>Move</b> it to <b>New suggestion…</b> named \"SMS alerts for late shipments\". That shows the PM overriding the model. Then rename and roadmap as above.",
   },
-  { id: "step-6", title: "What sales and support see", dur: "2 min",
+  { id: "step-6", title: "What sales and support see", dur: "3 min",
     do: [
       ["cust", "Switch Viewing as to <span class='ui'>Sales / support</span>. The PM tab stays PM."],
       ["cust", "Show <span class='ui'>On the roadmap</span>. Then type <code>alerts</code> in the search box under <span class='ui'>All requests</span>."],
+      ["cust", "On the roadmap, click <span class='ui'>+1</span> on SSO. Keep <span class='ui'>An organization</span>, type <code>cobalt</code>, pick <span class='ui'>Cobalt Couriers</span>, paste the note and click <span class='ui'>Add +1</span>. Leave the Undo."],
+      ["pm", "Open the SSO suggestion and show <span class='ui'>+1s from sales and the PM</span>."],
       ["cust", "Switch Viewing as back to <span class='ui'>Customer</span> for the next step."],
     ],
+    copy: { label: "+1 note", words: "Asked on the quarterly call." },
     say: [
       "Sales can tell a customer \"it's on the roadmap\" without asking the PM. The order is the one the PM just set.",
       "Every suggestion is here with its people, orgs and mentions, and its status, searchable.",
       "There are no quotes, names or emails, and the rows don't open. The API enforces it, so the browser never receives them.",
+      "A customer who asked on a call gets counted too. A +1 counts each customer once, and sales searches organizations, never a contact list. Only the PM sees the note.",
     ],
-    expect: ["On the roadmap reads 1 SSO, 2 webhooks.", "Searching <code>alerts</code> finds <span class='ui'>Real-time shipment alerts (chat or SMS)</span>.", "All requests shows 13 suggestions (14 if step 5 used the Move fallback)."],
+    expect: ["On the roadmap reads 1 SSO, 2 webhooks.", "Searching <code>alerts</code> finds <span class='ui'>Real-time shipment alerts (chat or SMS)</span>.", "All requests shows 13 suggestions (14 if step 5 used the Move fallback), with the seed's 4 +1s.", "After the +1, SSO's Orgs goes up by one and +1s shows 1. The PM sees <span class='ui'>+1 · Cobalt Couriers (via sales)</span> with the note."],
   },
   { id: "step-7", title: "A failure, Needs attention, and Retry", dur: "3 min",
     do: [["term", "Turn on the fault (first command below)."], ["cust", "Acting as <span class='ui'>Olivia Grant</span>. Send the message below."], ["term", "Once it's in Needs attention, clear the fault (second command)."], ["pm", "Click <span class='ui'>Retry</span>."]],
@@ -257,7 +261,8 @@ const QA = [
   ["How does it find the right bucket?", "Local embeddings (bge-small, running on our machine) pick the nearest existing suggestions. Then the model decides whether the request joins one of them or starts a new one, and writes the reason you see in Why it's here."],
   ["Why Haiku and not a bigger model?", "On the holdout set, Haiku's extraction was perfect and its grouping F1 was 0.96. Sonnet scored 1.00 in one run but costs about 6× as much and is slower. One run doesn't separate them, so Haiku stays."],
   ["What does it cost?", "About half a cent for the 15 holdout messages end to end, so roughly $0.0003 per message."],
-  ["What can sales and support see?", "Every suggestion's title, status and people, orgs and mentions counts, plus the roadmap in the PM's order. Never message bodies, quotes, names or emails. The API enforces that for the role, so it isn't just hidden in the page."],
+  ["What can sales and support see?", "Every suggestion's title, status and people, orgs, mentions and +1 counts, plus the roadmap in the PM's order. Never message bodies, quotes, names or emails. The API enforces that for the role, so it isn't just hidden in the page."],
+  ["What is a +1, and can it inflate the rank?", "Sales or the PM add a +1 when a customer asks on a call or in a meeting. It counts that customer once in people and orgs, so a customer who already emailed adds nothing. Sales picks an organization from a search or types one exact email, and never sees a contact list. Only the PM sees the note."],
   ["What happens to bug reports?", "They count as non-requests. A bug worded as a request (\"please fix the export\") is in the eval as a trap."],
   ["What isn't built?", "Real auth/SSO (a role switcher simulates it, and the API enforces it), a real mailbox (an .eml webhook stands in), production-grade redaction beyond email and phone, the retention job, real-time push, and analytics over time."],
 ];

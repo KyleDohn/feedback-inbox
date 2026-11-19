@@ -1,6 +1,6 @@
 # Demo script
 
-A live walk-through of the inbox in about 17 minutes. It runs on the Docker Compose stack at `localhost:3000` against the seeded `inbox` database. Every live message goes in through the customer page, so the audience only ever sees the app.
+A live walk-through of the inbox in about 18 minutes. It runs on the Docker Compose stack at `localhost:3000` against the seeded `inbox` database. Every live message goes in through the customer page, so the audience only ever sees the app.
 
 All names, companies and messages are synthetic.
 
@@ -99,9 +99,18 @@ Use Priya because she isn't in that bucket yet. A customer who already is (Elena
 - **All requests** shows every suggestion with its people, orgs and mentions, and its status. Type `alerts` in the search box to find "Real-time shipment alerts (chat or SMS)", renamed a minute ago.
 - There are no quotes, names or emails anywhere, and the rows don't open. Customers' own words stay with the product team. The API enforces this, so the browser never receives them.
 
-**Then:** switch the tab back to **Customer** for the next step.
+**Then add a customer's voice.** Say a Cobalt Couriers manager asked for SSO on a call:
+1. On the roadmap, click **+1** on "Add single sign-on login via identity provider".
+2. The drawer lists who has already +1'd it (nobody yet). Keep **An organization**, type `cobalt`, pick **Cobalt Couriers**, and add a note: "Asked on the quarterly call."
+3. Click **Add +1**. The toast offers **Undo**, but leave it. The row's Orgs count goes up by one and +1s shows 1.
 
-**Expect:** All requests shows 13 suggestions (14 if step 5 used the Move fallback), and 2 are on the roadmap. Nothing on this page changes data.
+**In the PM tab:** open the SSO suggestion. **+1s from sales and the PM** shows "+1 · Cobalt Couriers (via sales)" with the note, which only the PM sees. The header counts it among the orgs.
+
+**Point out:** a +1 counts the customer once. If Cobalt had already emailed about SSO, the counts wouldn't move. Sales searches organizations, never a list of contacts.
+
+**Then:** switch the Customer tab back to **Customer** for the next step.
+
+**Expect:** All requests shows 13 suggestions (14 if step 5 used the Move fallback), 2 are on the roadmap, and the seed's 4 +1s are already there (on bulk edit, audit log, spreadsheet export and currencies).
 
 ## 7. A failure, Needs attention, and Retry
 

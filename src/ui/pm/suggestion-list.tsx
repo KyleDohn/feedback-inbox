@@ -23,6 +23,7 @@ type Suggestion = {
   people: number;
   orgs: number;
   mentions: number;
+  votes: number;
   createdAt: string;
 };
 
@@ -94,6 +95,7 @@ export function SuggestionList() {
                 <SortHeader label="People" {...sortBy("people")} className="w-40" />
                 <SortHeader label="Orgs" align="right" {...sortBy("orgs")} />
                 <SortHeader label="Mentions" align="right" {...sortBy("mentions")} />
+                <Th align="right">+1s</Th>
                 <Th>Suggestion</Th>
                 <Th>Status</Th>
                 <SortHeader label="Created" {...sortBy("newest")} />
@@ -110,6 +112,7 @@ export function SuggestionList() {
                   </Td>
                   <Td align="right">{s.orgs}</Td>
                   <Td align="right">{s.mentions}</Td>
+                  <Td align="right">{s.votes}</Td>
                   <Td>
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <Link href={`/pm/suggestions/${s.id}`} className="font-semibold text-ink">

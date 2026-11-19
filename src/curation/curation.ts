@@ -1,6 +1,6 @@
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { Executor } from "@/db/client";
-import { requests, suggestions } from "@/db/schema";
+import { requests, suggestions, votes } from "@/db/schema";
 
 /**
  * PM curation. Each action is one transaction that locks the suggestion rows it touches
@@ -47,17 +47,30 @@ export async function mergeSuggestion(db: Executor, sourceId: string, targetId: 
       .set({ suggestionId: targetId, assignedBy: "pm" })
       .where(eq(requests.suggestionId, sourceId))
       .returning({ id: requests.id });
-    await deleteSuggestions(tx, [sourceId]);
+    await deleteSuggestions(tx, [sourceId], targetId);
     await tx.update(suggestions).set(markReviewedNow).where(eq(suggestions.id, targetId));
     return { outcome: "merged", moved: moved.length };
   });
 }
 
-/** Deletes suggestions (which must be empty) and closes up any roadmap gaps they leave. */
-async function deleteSuggestions(tx: Tx, ids: string[]) {
+/**
+ * Deletes suggestions (which must have no requests left) and closes up any roadmap gaps they leave.
+ * Their votes move to `intoId`, the target of the action that emptied them (issue 11), and a vote
+ * for a customer who already voted there is dropped, so each customer still counts once.
+ */
+async function deleteSuggestions(tx: Tx, ids: string[], intoId: string) {
   if (ids.length === 0) return;
+  for (const id of ids) await moveVotes(tx, id, intoId);
   await tx.delete(suggestions).where(inArray(suggestions.id, ids));
   await closeUpRoadmap(tx);
+}
+
+async function moveVotes(tx: Tx, fromId: string, intoId: string) {
+  await tx.execute(sql`
+    delete from votes s using votes t
+    where s.suggestion_id = ${fromId} and t.suggestion_id = ${intoId}
+      and (s.person_id = t.person_id or (s.person_id is null and t.person_id is null and s.org_id = t.org_id))`);
+  await tx.update(votes).set({ suggestionId: intoId }).where(eq(votes.suggestionId, fromId));
 }
 
 /** Serializes roadmap changes, so two suggestions joining at once can't take the same position. */
@@ -170,7 +183,7 @@ async function placeRequests(tx: Tx, requestIds: string[], targetId: string) {
         .where(inArray(requests.suggestionId, sources))
     : [];
   const deleted = sources.filter((id) => !stillUsed.some((r) => r.id === id));
-  await deleteSuggestions(tx, deleted);
+  await deleteSuggestions(tx, deleted, targetId);
   await tx.update(suggestions).set(markReviewedNow).where(eq(suggestions.id, targetId));
   return { moved: moved.length, deleted };
 }

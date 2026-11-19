@@ -571,3 +571,56 @@ Why: it was the PM's call. The new step's script text is checked by dogfood, and
 **D-155 [change] While a Viewing as switch is navigating, the page being left keeps the old role. `beginRoleSwitch` records the path being left. On that path, `useRole` returns the previous role and `usePoll` skips its ticks, until the switcher sees the new pathname (`endRoleSwitch`). The switcher itself reads `useSelectedRole`, which always gives the new choice (found by the PM while dogfooding).**
 Why: the role is saved before navigation, so the old page polled as the new role and briefly showed the orange "This role can't see this page" (or "This page is for the Customer role") before the new page loaded. Holding the old role also stops the PM list swapping its status pickers for tags mid-switch.
 
+
+## 2026-11-19: Issue 11, voting
+
+**D-156 A vote is for an existing organization (found by searching name or domain) or for one person by exact email, with an optional name. A new email creates the person, and their org from the domain, the way ingest does (none for free-mail). A person vote also stores the person's org. Sales and the PM use the same picker.**
+Why: a search over people would list contacts, which sales must never see (PRD Users). Organizations are companies, so listing them is fine, and someone who knows a customer's email can still +1 that person.
+
+**D-157 [change: PRD] Votes fold into rank. A person vote adds to **people**, and to **orgs** as `coalesce(org, person)`. An org vote adds to **orgs** only. **Mentions** stays distinct messages. Each suggestion also gets a `votes` count. The rank query unions placed requests and votes before counting distinct values.**
+Why: a customer asking on a call is demand, the same as an email. Counting distinct values means a customer who also emailed counts once. The separate `votes` number shows the PM where the demand came from.
+
+**D-158 One vote per person per suggestion, and one org vote (with no person) per org per suggestion, using partial unique indexes. A repeat answers 200 with the existing vote and leaves its note alone. A vote for a customer who already emailed is stored and listed, and the counts dedupe it. An org vote and a vote for a person at that org are two votes and one org.**
+Why: this meets the "counts once" criterion, makes repeating a cast safe, and keeps who was +1'd visible even when it doesn't change the rank.
+
+**D-159 Votes follow curation. A merge moves the source's votes to the target. When the same customer voted on both, the source's vote is dropped. An action that empties a suggestion (a move, or creating a suggestion from its last requests) moves its votes to that action's target, in the same way. A move that doesn't empty the source leaves votes where they are. The vote FKs are `on delete restrict`.**
+Why: D-121 deletes emptied suggestions, which would otherwise silently drop sales' votes. Restrict makes a missed path fail loudly instead.
+
+**D-160 Sales and the PM both cast and remove votes (`cast_by_role` records which). Removing one twice is a no-op. The toast after a +1 offers Undo, and the PM can remove any vote with × on the detail page. Sales removes only through Undo.**
+Why: a mis-click needs an undo. Sales has no per-vote list to remove from, since rows don't open (D-152).
+
+**D-161 Sales sees a `votes` count on each row, plus `GET /api/sales/suggestions/:id/votes`, which returns `{id, label, castByRole}` only. The label is the org name, or "A customer" for a free-mail person. Notes, names and emails are PM-only.**
+Why: sales needs to see who has already voted so it doesn't vote twice, but a note can name a contact. This follows D-148's allowlist pattern.
+
+**D-162 The seed has 4 hand-written votes in `seed/votes.json`, keyed by suggestion title plus an org domain or a person's email. `pnpm seed` applies them after the snapshot in one transaction, and an unresolved key throws.**
+- **Placement:** they sit on suggestions whose counts `docs/demo.md` doesn't quote, or on a customer who already emailed (Raj on spreadsheet export, to show the dedupe). A test checks that the quoted counts don't change.
+- **Votes on the seeded suggestions:**
+  - an org vote on bulk edit (via sales)
+  - a free-mail person vote on the audit log (via sales)
+  - the dedupe example, Raj on spreadsheet export (via sales)
+  - a Quillmart org vote with a note on currencies (via PM)
+
+Why: `snapshot:export` regenerates the snapshot from the eval, which casts no votes, so votes added there by hand would be lost. Titles and domains survive a re-export, and ids don't.
+
+**D-163 Demo step 6 gains a beat. Sales gives SSO a +1 for Cobalt Couriers with a note, and the PM tab shows "+1 · Cobalt Couriers (via sales)". The demo is now about 18 minutes, and the playbook is updated to match.**
+Why: it shows the issue's goal (a customer's voice from a call) in the step that already uses the sales view.
+
+**D-164 API: `POST /api/suggestions/:id/votes` (`{orgId} | {email, name?}`, `note?` up to 500 characters; 201, 200, 404 or 400), `DELETE /api/votes/:id` (always 204), and `GET /api/orgs?q=` (up to 10, by name). The PM's `GET /api/suggestions/:id` gains `votes`. All of them answer pm and sales. A vote doesn't change `reviewed_at`, and any status can be voted on.**
+Why: these follow the existing route conventions. A sales vote isn't the PM reviewing the suggestion, so it shouldn't clear "New".
+
+**D-165 UI:**
+- **Sales:** the tables gain a "+1s" column (not sortable) and a "+1" button on each row.
+- **PM list:** gains a "+1s" column.
+- **PM detail:** gains "+1 for a customer" next to Merge, a "+1s from sales and the PM" section above the requests, and a count of +1s in the header line.
+- **Shared:** one `VoteDrawer` (`src/ui/votes`). `Toast` gained an optional action.
+
+Why: the drawer is the "small dialog" issue 10 asked for. One component keeps both roles identical.
+
+**D-166 A vote for an email that's already known keeps that person's stored name and org. It doesn't apply ingest's "latest name wins" (found mid-build).**
+Why: a name that sales types shouldn't rename a customer whose name came from their own email.
+
+**D-167 A toast with an action (Undo) stays 10 seconds. Other toasts stay 5 (found in dogfood).**
+Why: in dogfood, the first Undo click landed after the 5-second toast had already gone.
+
+**D-168 `next.config.ts` pins `turbopack.root` to the repo (found in dogfood).**
+Why: `next dev` reloaded in an endless loop, every time it started. The same code run from a folder outside the home directory didn't, and pinning the root stopped it. It also cleared Next's warning about the stray `~/pnpm-lock.yaml`. This is probably the "once" loop from issue 10's dogfood too.

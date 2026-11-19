@@ -13,11 +13,12 @@ export type SalesSuggestion = {
   people: number;
   orgs: number;
   mentions: number;
+  votes: number;
 };
 
 function pick(row: SalesSuggestion): SalesSuggestion {
-  const { id, title, status, roadmapPosition, people, orgs, mentions } = row;
-  return { id, title, status, roadmapPosition, people, orgs, mentions };
+  const { id, title, status, roadmapPosition, people, orgs, mentions, votes } = row;
+  return { id, title, status, roadmapPosition, people, orgs, mentions, votes };
 }
 
 /**

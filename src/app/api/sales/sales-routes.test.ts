@@ -9,6 +9,8 @@ import { runExtract, runMatch } from "@/pipeline/stages";
 import { and, eq, ne } from "drizzle-orm";
 import { requests, suggestions } from "@/db/schema";
 import { GET as getSales } from "./suggestions/route";
+import { GET as getSalesVoters } from "./suggestions/[id]/votes/route";
+import { castVote } from "@/votes/votes";
 
 function req(path: string, headers: Record<string, string> = {}): Request {
   return new Request(`http://test${path}`, { headers });
@@ -153,7 +155,7 @@ describe("GET /api/sales/suggestions roadmap", () => {
 });
 
 describe("GET /api/sales/suggestions shape", () => {
-  const ALLOWED = ["id", "mentions", "orgs", "people", "roadmapPosition", "status", "title"];
+  const ALLOWED = ["id", "mentions", "orgs", "people", "roadmapPosition", "status", "title", "votes"];
 
   it("gives each row only the allowed fields, and no name, email, org, quote or body anywhere", async () => {
     const body = "Dark mode, please.\nWe read the dashboard late at night. Call me on 555-0100.";
@@ -173,5 +175,33 @@ describe("GET /api/sales/suggestions shape", () => {
     for (const secret of ["Grace", "Hopper", "grace.hopper", "acme", "late at night", "555-0100"]) {
       expect(text).not.toContain(secret);
     }
+  });
+});
+
+describe("GET /api/sales/suggestions/:id/votes", () => {
+  const voters = (id: string, headers: Record<string, string> = sales) =>
+    getSalesVoters(req(`/api/sales/suggestions/${id}/votes`, headers), { params: Promise.resolve({ id }) });
+
+  it("gives only each vote's id, label and who cast it, never a name, email or note", async () => {
+    const m = await processed("ada@acme.test", "Dark mode, please.");
+    const { suggestionId } = (await getDb().select().from(requests).where(eq(requests.messageId, m)))[0];
+    await castVote(getDb(), { suggestionId: suggestionId!, customer: { email: "jo.park@initech.test", name: "Jo Park" }, role: "pm", note: "Jo said on the QBR" });
+    await castVote(getDb(), { suggestionId: suggestionId!, customer: { email: "sam.lee@gmail.com", name: "Sam Lee" }, role: "sales" });
+
+    const res = await voters(suggestionId!);
+
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.votes.map((v: object) => Object.keys(v).sort())).toEqual([["castByRole", "id", "label"], ["castByRole", "id", "label"]]);
+    expect(json.votes.map((v: { label: string }) => v.label)).toEqual(["initech.test", "A customer"]);
+    const text = JSON.stringify(json);
+    for (const secret of ["Jo", "Park", "jo.park", "QBR", "Sam", "sam.lee", "gmail"]) expect(text).not.toContain(secret);
+  });
+
+  it("answers the PM, refuses a customer, and 404s an unknown suggestion", async () => {
+    const id = randomUUID();
+    expect((await voters(id, { "x-role": "customer", "x-person-email": "a@b.test" })).status).toBe(403);
+    expect((await voters(id, { "x-role": "pm" })).status).toBe(404);
+    expect((await voters("nope")).status).toBe(404);
   });
 });

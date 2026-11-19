@@ -14,6 +14,8 @@ import { Empty, ErrorState, Loading } from "@/ui/components/states";
 import { useToast } from "@/ui/components/toast";
 import { jsonOrThrow, usePoll } from "@/ui/hooks/use-poll";
 import { apiFetch, useRole } from "@/ui/identity/identity";
+import { useVoteAction } from "@/ui/votes/vote-drawer";
+import { votesApi } from "@/ui/votes/votes-api";
 import { curation } from "./curation-api";
 import { MergeDrawer, MoveDrawer, type MoveDone } from "./curation-drawers";
 import { sortRequests, type RequestSort } from "./request-sort";
@@ -33,10 +35,58 @@ export type DetailRequest = {
   receivedAt: string;
 };
 
-type Detail = {
-  suggestion: { id: string; title: string; status: Status; people: number; orgs: number; mentions: number };
-  requests: DetailRequest[];
+export type DetailVote = {
+  id: string;
+  personName: string | null;
+  personEmail: string | null;
+  orgName: string | null;
+  castByRole: "pm" | "sales";
+  note: string | null;
+  createdAt: string;
 };
+
+type Detail = {
+  suggestion: { id: string; title: string; status: Status; people: number; orgs: number; mentions: number; votes: number };
+  requests: DetailRequest[];
+  votes: DetailVote[];
+};
+
+/** "Jo Park, Initech", "Acme" for an org vote, or the email when nothing else is known. */
+function voterLabel(v: DetailVote) {
+  if (!v.personName) return v.orgName ?? "A customer";
+  return v.orgName ? `${v.personName}, ${v.orgName}` : v.personName;
+}
+
+/** Customers' +1s added by sales or the PM, each removable. */
+function VotesSection({ votes, onRemove }: { votes: DetailVote[]; onRemove: (v: DetailVote) => void }) {
+  return (
+    <section aria-labelledby="votes" className="grid gap-2">
+      <h2 id="votes" className="m-0 text-sm font-semibold text-muted uppercase">
+        +1s from sales and the PM
+      </h2>
+      <Panel as="ul">
+        {votes.map((v) => (
+          <PanelRow key={v.id} className="flex items-baseline justify-between gap-3">
+            <div className="grid min-w-0 gap-0.5">
+              <span>
+                <span className="font-semibold">+1 · {voterLabel(v)}</span>{" "}
+                <span className="text-muted">(via {v.castByRole === "pm" ? "PM" : "sales"})</span>
+              </span>
+              {v.personEmail && <span className="text-sm text-muted">{v.personEmail}</span>}
+              {v.note && <p className="m-0 max-w-prose text-md text-muted">{v.note}</p>}
+            </div>
+            <span className="flex items-baseline gap-2">
+              <span className="whitespace-nowrap text-sm text-muted">{formatDate(v.createdAt)}</span>
+              <Button variant="ghost" className="min-h-0 px-2 py-0.5 text-sm" aria-label={`Remove +1 for ${voterLabel(v)}`} onClick={() => onRemove(v)}>
+                ×
+              </Button>
+            </span>
+          </PanelRow>
+        ))}
+      </Panel>
+    </section>
+  );
+}
 
 async function load(id: string): Promise<Detail> {
   const res = await apiFetch(`/api/suggestions/${id}`);
@@ -102,6 +152,7 @@ export function SuggestionView({ id }: { id: string }) {
   const [moving, setMoving] = useState<string[] | null>(null);
   const [merging, setMerging] = useState(false);
   const [renaming, setRenaming] = useState(false);
+  const vote = useVoteAction(refresh);
 
   // Opening the suggestion marks it reviewed, which clears its New badge.
   useEffect(() => {
@@ -174,7 +225,8 @@ export function SuggestionView({ id }: { id: string }) {
             <p className="m-0">
               Asked for by <strong className="text-ink">{plural(data.suggestion.people, "person", "people")}</strong> at{" "}
               <strong className="text-ink">{plural(data.suggestion.orgs, "org", "orgs")}</strong>, in{" "}
-              {plural(data.suggestion.mentions, "request", "requests")}.
+              {plural(data.suggestion.mentions, "request", "requests")}
+              {data.suggestion.votes > 0 && <>, plus {plural(data.suggestion.votes, "+1", "+1s")} from sales and the PM</>}.
             </p>
           </PageHeader>
 
@@ -185,9 +237,14 @@ export function SuggestionView({ id }: { id: string }) {
               <Button onClick={() => setMerging(true)} disabled={rows.length === 0}>
                 Merge into…
               </Button>
+              <Button onClick={() => vote.open({ id, title: data.suggestion.title })}>+1 for a customer</Button>
             </div>
             <Listbox inline label="Sort requests" value={sort} options={SORT_OPTIONS} onChange={setSort} />
           </div>
+
+          {data.votes.length > 0 && (
+            <VotesSection votes={data.votes} onRemove={(v) => void act(() => votesApi.remove(v.id), `+1 for ${voterLabel(v)} removed.`)} />
+          )}
 
           {rows.length > 0 && (
             <div
@@ -249,6 +306,7 @@ export function SuggestionView({ id }: { id: string }) {
             </Panel>
           )}
 
+          {vote.drawer}
           <MoveDrawer key={`move:${moving?.join(",") ?? "closed"}`} requestIds={moving} currentId={id} onClose={() => setMoving(null)} onDone={moved} />
           <MergeDrawer
             key={`merge:${merging ? "open" : "closed"}`}

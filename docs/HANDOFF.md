@@ -4,9 +4,9 @@ Read this first every session, and update it at the end. `/finish-issue` does th
 
 ## Next up
 
-**Issue 10 is merged.** Next:
-- **The PM rehearses the demo** on :3000 from a fresh seed, steps 5 to 8 at least (D-154). It's the PM's own task, not an issue. Follow `docs/demo.md` or the [demo playbook](https://claude.ai/artifact/Hfi4v2FTAFtayAKbadMZo9) (source: `docs/demo-playbook.html`). Step 6, the sales/support view, is new.
-- **Issue 11, voting** (`docs/issues/11-voting.md`). Read its "From issue 10" notes first. Start with `/next-issue`.
+**Issue 11 is merged, so every planned issue is done.** Next:
+- **The PM rehearses the demo** on :3000 from a fresh seed (`docker compose run --rm web pnpm seed`), steps 5 to 8 at least (D-154). Follow `docs/demo.md` or the [demo playbook](https://claude.ai/artifact/Hfi4v2FTAFtayAKbadMZo9). Step 6 now includes a sales +1 (D-163).
+- **Rebuild the image first.** The compose image has to be rebuilt (`docker compose up --build -d`) so it picks up the `votes` migration and `seed/votes.json`.
 
 ## Issue status
 
@@ -24,7 +24,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 | 08 | PM curation | done | `issue/08-pm-curation` |
 | 09 | Demo readiness | done | `issue/09-demo-readiness` |
 | 10 | *Stretch:* Sales/support view | done | `issue/10-sales-support-view` |
-| 11 | *Stretch:* Voting | todo | |
+| 11 | *Stretch:* Voting | done | `issue/11-voting` |
 
 The must-haves are 01–06. If time runs short, cut voting first, then the sales view, then roadmap ordering.
 
@@ -47,7 +47,7 @@ The must-haves are 01–06. If time runs short, cut voting first, then the sales
 | `pnpm eval [--dataset main\|holdout] [--stage extract\|match\|all] [--runs N] [--extract-model M] [--match-model M] [--effort E] [--extract-effort E] [--prompt extract.v1,match.v2] [--max-cost USD] [--seed N]` | Run the eval on `inbox_eval` with real API calls (it needs the credential exported). Writes `eval/results/<ts>-<stage>.json` and prints a summary. Exits 2 if the cost ceiling stopped it |
 | `pnpm eval:compare <a.json> <b.json>` | Diff the metrics and config of two results files |
 | `pnpm snapshot:export` | Write `inbox_eval` (after a `--stage all` run) to `seed/snapshot.json` |
-| `pnpm seed [inbox\|dogfood]` | Reset `inbox` (the default) or `inbox_dogfood` from `seed/snapshot.json`, with dates moved to now and no API calls. Under compose: `docker compose run --rm web pnpm seed` |
+| `pnpm seed [inbox\|dogfood]` | Reset `inbox` (the default) or `inbox_dogfood` from `seed/snapshot.json`, then add the hand-written votes in `seed/votes.json`. Dates move to now, and it makes no API calls. Under compose: `docker compose run --rm web pnpm seed` |
 
 Environment variables (see `.env.example`):
 - `DATABASE_URL`.
@@ -103,21 +103,21 @@ Next.js and every `tsx` script (`worker`, `dogfood`, `db:*`, `seed`, `eval`, `sn
 - Inside containers, every `tsx` script prints ".env not found. Continuing without it." That's expected, because the image has no `.env` and compose passes the variables in.
 - Never tune prompts on `eval/holdout`. Its numbers are the ones the demo quotes.
 - **Sales scope.** Sales reads only `GET /api/sales/suggestions`, which copies an allowlist of fields (`src/queries/sales.ts`, D-148). To show sales something new, add it to that allowlist and to the shape test in `src/app/api/sales/sales-routes.test.ts`. Never open a PM route to `sales`.
-- If `next dev` puts a page into an endless full-reload loop ("[HMR] connected" then a reload, over and over) with no code change, restart the dev server. It happened once in issue 10's dogfood and didn't come back.
+- `next.config.ts` pins `turbopack.root` to the repo (D-168). Without it, a stray `~/pnpm-lock.yaml` sent `next dev` into an endless full-reload loop ("[HMR] connected" then a reload, over and over). Keep the pin.
+- **Votes (issue 11).**
+  - Every write path that deletes a suggestion must move its votes first (`moveVotes` in `src/curation/curation.ts`). The FKs restrict deletes, so a missed path fails with a foreign-key error rather than losing votes (D-159).
+  - Sales sees votes only through `listSalesVoters` and the `votes` count (D-161). Never send it a vote's note, name or email.
+  - `seed/votes.json` is keyed by suggestion title. If a new snapshot renames a suggestion, `pnpm seed` throws, so update the file (D-162). Keep the seeded votes away from the counts `docs/demo.md` quotes. `src/seed/votes.test.ts` checks this.
 - The demo playbook (https://claude.ai/artifact/Hfi4v2FTAFtayAKbadMZo9) duplicates `docs/demo.md`. When the script changes, update `docs/demo-playbook.html` and republish it to the same URL (the Artifact tool's `url`).
 
 ## Last session
 
-**2026-11-19, issue 10: sales/support view** (merged to `main`).
-- **Grilling:** Q1–Q10, recorded as D-148 to D-154. D-155 came from the PM's own dogfood: no role-error flash when switching Viewing as.
-  - Sales gets its own route with an allowlist of fields. `description` was dropped because nothing writes it.
-  - All three statuses are shown, and search runs on the server.
-  - Rows don't open.
-  - The full rehearsal moved to the PM's own task.
+**2026-11-19, issue 11: voting** (merged to `main`).
+- **Grilling:** Q1 to Q12, recorded as D-156 to D-165. Votes are for an org (by search) or a person (by exact email). They fold into people and orgs as distinct counts, and they follow merges and moves that empty a suggestion. Sales sees only org labels. Undo lives in the toast. The seed has 4 votes.
 - **Built:**
-  - `GET /api/sales/suggestions` (`?sort`, `?q`, plus the roadmap in the PM's order).
-  - `/sales`, with On the roadmap and All requests (search, Sort by), polling live.
-  - Demo step 6, with the later steps renumbered. The playbook was republished.
-  - A Sales/support view section in the PRD.
-- **Tests:** 330 pass (15 new). Each new test that passed on its first run was checked against a deliberately broken query to prove it can fail.
-- **Dogfood:** 10 of 10 pass on `pnpm seed dogfood` data. The GIF is `issue-10-sales-support-view.gif`. One `next dev` reload loop showed up on the first start and didn't come back after a restart (see Gotchas).
+  - The `votes` table, and rank computed over a union of requests and votes.
+  - The vote, org search and sales voter routes.
+  - The +1 drawer, used in the sales view and on the PM detail page.
+  - `seed/votes.json`, and a +1 beat in demo step 6 (the playbook file is updated).
+- **Tests:** 369 pass (39 new).
+- **Dogfood:** 12 of 12. Two things were fixed: the Undo toast was too short (D-167), and the `next dev` reload loop came from the Turbopack root (D-168). The GIF is `issue-11-voting.gif`.
