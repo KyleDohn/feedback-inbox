@@ -6,9 +6,21 @@ Finds the product requests in customer email and feedback-form messages, groups 
 - Local embeddings find similar existing requests, and an LLM decides whether the new request joins one of those buckets or starts a new one.
 - The PM sees suggestions ranked by how many people and organizations asked, and can move, merge, rename and roadmap them.
 
-## Running it
+## Run the demo
 
-Everything runs locally with Docker Compose. Setup and commands are in [`docs/HANDOFF.md`](docs/HANDOFF.md#how-to-run).
+You need Docker and a Claude API key. Node isn't required on the host.
+
+```sh
+cp .env.example .env                    # then set ANTHROPIC_API_KEY in .env
+docker compose up --build -d            # db, migrations, web on :3000, worker
+docker compose run --rm web pnpm seed   # load the seeded demo inbox (no API calls)
+```
+
+Open [localhost:3000/pm](http://localhost:3000/pm) and follow [`docs/demo.md`](docs/demo.md).
+
+## Developing
+
+The dev loop, tests, the eval and the other databases need Node 22.12 or later and pnpm (`pnpm install`). Commands and gotchas are in [`docs/HANDOFF.md`](docs/HANDOFF.md#how-to-run).
 
 ## Docs
 

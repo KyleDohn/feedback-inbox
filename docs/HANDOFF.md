@@ -42,10 +42,10 @@ The must-haves are 01–06. If time runs short, cut voting first, then the sales
 | `pnpm test` | Vitest against `inbox_test` (global setup migrates it, and each test truncates it) |
 | `pnpm check` | Typecheck, lint and test |
 | `curl -H 'content-type: message/rfc822' --data-binary @fixtures/email/single-ask.eml localhost:3001/api/inbound/email` | Post a synthetic email to the webhook (dogfood port). The fixtures live in `fixtures/email/` |
-| `pnpm eval [--stage extract\|match\|all] [--runs N] [--extract-model M] [--match-model M] [--effort E] [--extract-effort E] [--prompt extract.v1,match.v2] [--max-cost USD] [--seed N]` | Run the eval on `inbox_eval` with real API calls (it needs the credential exported). Writes `eval/results/<ts>-<stage>.json` and prints a summary. Exits 2 if the cost ceiling stopped it |
+| `pnpm eval [--dataset main\|holdout] [--stage extract\|match\|all] [--runs N] [--extract-model M] [--match-model M] [--effort E] [--extract-effort E] [--prompt extract.v1,match.v2] [--max-cost USD] [--seed N]` | Run the eval on `inbox_eval` with real API calls (it needs the credential exported). Writes `eval/results/<ts>-<stage>.json` and prints a summary. Exits 2 if the cost ceiling stopped it |
 | `pnpm eval:compare <a.json> <b.json>` | Diff the metrics and config of two results files |
 | `pnpm snapshot:export` | Write `inbox_eval` (after a `--stage all` run) to `seed/snapshot.json` |
-| `pnpm seed` | Reset `inbox` from `seed/snapshot.json`, with dates moved to now and no API calls |
+| `pnpm seed [inbox\|dogfood]` | Reset `inbox` (the default) or `inbox_dogfood` from `seed/snapshot.json`, with dates moved to now and no API calls. Under compose: `docker compose run --rm web pnpm seed` |
 
 Environment variables (see `.env.example`):
 - `DATABASE_URL`.
@@ -54,7 +54,7 @@ Environment variables (see `.env.example`):
 - `FAULT_INJECT=<extract|embed|match>[:<error code>]` makes that stage fail. The code defaults to `model_unavailable`, a bad value stops the worker at startup, and you clear it by restarting the worker without it.
 - `EMBED_REAL=1` runs the real-model embedder test.
 
-Next.js reads `.env`, but `pnpm worker`, `pnpm dogfood` and the `db:*` scripts don't yet (issue 09). Export the variables, or run `set -a && . ./.env && set +a` before `pnpm dogfood`.
+Next.js and every `tsx` script (`worker`, `dogfood`, `db:*`, `seed`, `eval`, `snapshot:export`) read `.env`. A variable already set in the shell wins over the file.
 
 ## Gotchas
 
@@ -82,7 +82,6 @@ Next.js reads `.env`, but `pnpm worker`, `pnpm dogfood` and the `db:*` scripts d
 - The eval's `--stage match` writes gold requests (`model_id = 'gold'`) into `inbox_eval`, and `snapshot:export` refuses them. Run `--stage all` again before exporting a new seed.
 - Eval results files contain model output. That's allowed only because the eval data is synthetic (D-094). Never point `pnpm eval` at real messages.
 - `match.v2` was tuned on the eval set, so treat its F1 of 1.0 as optimistic until a holdout set exists (issue 09).
-- `pnpm eval` and `pnpm seed` don't read `.env`. Run `set -a && . ./.env && set +a` first.
 - `next build` and `next dev` rewrite `tsconfig.json` (formatting and type include paths). That's expected, so commit it.
 - **Styling.** Use the components in `src/ui/components` and the token utilities from `src/app/globals.css` (`bg-surface`, `text-muted`, `border-rule`, `text-attention` and the rest). Tailwind's default palette and type scale are switched off, so `text-gray-500` doesn't exist and the text sizes are `xs`, `sm`, `md`, `base`, `quote`, `lg` and `xl` only. Lint rejects `style={...}` and arbitrary hex or px class values (D-105). For a dynamic size, use an SVG attribute, as the people bar does.
 - Set customer-written text (quotes, previews, bodies) with `CustomerWords`, so it renders in the serif (D-103).
@@ -94,7 +93,7 @@ Next.js reads `.env`, but `pnpm worker`, `pnpm dogfood` and the `db:*` scripts d
 - **Curation locking.** Curation actions in `src/curation/curation.ts` take the roadmap advisory lock first, then suggestion rows `FOR UPDATE` in id order (`lockSuggestions`). Keep that order in any new action, or two actions can deadlock (D-128).
 - The matcher writes a request only after locking its chosen suggestion `FOR SHARE`. If a PM action deleted it, the matcher asks the model once more. Don't drop that check, or a merge racing a match fails the message with a foreign-key error.
 - Suggestions are created only by moving requests into them (`POST /api/suggestions` with a client UUID). Don't add a way to create an empty one, since emptied suggestions are deleted (D-121).
-- To dogfood curation with realistic data, `inbox_dogfood` needs the seed loaded, and `pnpm seed` only targets `inbox` until issue 09. A one-off script calling `loadSnapshot(createDb(databaseUrlFor("inbox_dogfood")).db, snapshot)` works.
+- To dogfood curation with realistic data, run `pnpm seed dogfood` (it resets `inbox_dogfood`).
 - Killing the worker that `pnpm dogfood` started stops web too. For a no-worker test, use `pnpm dogfood --no-worker`.
 
 ## Last session
