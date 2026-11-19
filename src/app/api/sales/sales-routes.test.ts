@@ -133,6 +133,24 @@ describe("GET /api/sales/suggestions search", () => {
   });
 });
 
+describe("GET /api/sales/suggestions roadmap", () => {
+  it("lists only roadmap items, in the PM's order, and follows a status change on the next read", async () => {
+    const ids: Record<string, string> = {};
+    for (const [email, text] of [["ada@acme.test", "Webhooks"], ["bo@globex.test", "SSO"], ["cy@initech.test", "Dark mode"]]) {
+      const m = await processed(email, text);
+      ids[text] = (await getDb().select().from(requests).where(eq(requests.messageId, m)))[0].suggestionId!;
+    }
+    await getDb().update(suggestions).set({ status: "roadmap", roadmapPosition: 2 }).where(eq(suggestions.id, ids.Webhooks));
+    await getDb().update(suggestions).set({ status: "roadmap", roadmapPosition: 1 }).where(eq(suggestions.id, ids.SSO));
+    const roadmap = async () =>
+      (await (await getSales(req("/api/sales/suggestions", sales))).json()).roadmap.map((s: { title: string }) => s.title);
+
+    expect(await roadmap()).toEqual(["SSO", "Webhooks"]);
+    await getDb().update(suggestions).set({ status: "passed", roadmapPosition: null }).where(eq(suggestions.id, ids.SSO));
+    expect(await roadmap()).toEqual(["Webhooks"]);
+  });
+});
+
 describe("GET /api/sales/suggestions shape", () => {
   const ALLOWED = ["id", "mentions", "orgs", "people", "roadmapPosition", "status", "title"];
 

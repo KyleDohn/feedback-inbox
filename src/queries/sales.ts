@@ -20,8 +20,11 @@ function pick(row: SalesSuggestion): SalesSuggestion {
   return { id, title, status, roadmapPosition, people, orgs, mentions };
 }
 
-/** Every suggestion, sorted by `sort` (default people), and the roadmap in the PM's order. */
-export async function listSalesSuggestions(db: Executor, opts: { sort?: SuggestionSort } = {}) {
-  const [all, roadmap] = await Promise.all([listSuggestions(db, opts.sort), listRoadmap(db)]);
+/**
+ * Suggestions sorted by `sort` (default people), filtered to titles containing `q` when given,
+ * and the whole roadmap in the PM's order, which `q` doesn't filter.
+ */
+export async function listSalesSuggestions(db: Executor, opts: { sort?: SuggestionSort; q?: string } = {}) {
+  const [all, roadmap] = await Promise.all([listSuggestions(db, opts.sort, { titleContains: opts.q }), listRoadmap(db)]);
   return { suggestions: all.map(pick), roadmap: roadmap.map(pick) };
 }

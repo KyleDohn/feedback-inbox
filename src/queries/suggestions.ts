@@ -1,4 +1,4 @@
-import { asc, desc, eq, sql, type SQL } from "drizzle-orm";
+import { asc, desc, eq, ilike, sql, type SQL } from "drizzle-orm";
 import type { Executor } from "@/db/client";
 import { messages, people, requests, suggestions } from "@/db/schema";
 
@@ -41,9 +41,17 @@ function rankedSuggestions(db: Executor) {
     .$dynamic();
 }
 
-/** Suggestions with their rank counts, sorted by `sort` (default people). */
-export async function listSuggestions(db: Executor, sort: SuggestionSort = "people") {
-  return rankedSuggestions(db).orderBy(...ORDER[sort], desc(suggestions.id));
+/** `%` and `_` (and the escape itself) taken literally in an ILIKE pattern. */
+const likeLiteral = (text: string) => text.replace(/[\\%_]/g, (c) => `\\${c}`);
+
+/**
+ * Suggestions with their rank counts, sorted by `sort` (default people). `titleContains` keeps
+ * only titles containing that text, ignoring case.
+ */
+export async function listSuggestions(db: Executor, sort: SuggestionSort = "people", opts: { titleContains?: string } = {}) {
+  const query = rankedSuggestions(db);
+  if (opts.titleContains) query.where(ilike(suggestions.title, `%${likeLiteral(opts.titleContains)}%`));
+  return query.orderBy(...ORDER[sort], desc(suggestions.id));
 }
 
 /** One suggestion with its rank counts, or undefined. */
