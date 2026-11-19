@@ -16,7 +16,7 @@ docker compose up --build -d            # db, migrations, web on :3000, worker
 docker compose run --rm web pnpm seed   # load the seeded demo inbox (no API calls)
 ```
 
-Open [localhost:3000/pm](http://localhost:3000/pm) and follow [`docs/demo.md`](docs/demo.md), or the [demo playbook](https://claude.ai/artifact/Hfi4v2FTAFtayAKbadMZo9), which is the same script as a page with a step-by-step live mode.
+Open [localhost:3000/pm](http://localhost:3000/pm) and follow [`docs/demo.md`](docs/demo.md), or the [demo playbook](docs/demo-playbook.html), which is the same script as a page with a step-by-step live mode. Open it in a browser from your clone (`open docs/demo-playbook.html` on macOS).
 
 ## Developing
 

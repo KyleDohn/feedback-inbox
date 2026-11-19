@@ -43,6 +43,11 @@ export function classifyError(err: unknown): Classified {
     if (err.status === 401 || err.status === 403) return { code: "auth", retryable: false };
     return { code: "bad_request", retryable: false };
   }
+  // With no credential at all, the SDK throws a plain Error before any request, so only its
+  // message identifies it (SDK 1.10.0). Retrying can't help until a key is set (D-170).
+  if (err instanceof Error && err.message.startsWith("Could not resolve authentication method")) {
+    return { code: "auth", retryable: false };
+  }
   return { code: "internal", retryable: true };
 }
 

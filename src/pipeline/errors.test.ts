@@ -15,6 +15,12 @@ describe("classifyError", () => {
     ["timeout", new APIConnectionTimeoutError(), "timeout", true],
     ["401", status(401), "auth", false],
     ["403", status(403), "auth", false],
+    [
+      "no credential at all (SDK 1.10.0 message)",
+      new Error('Could not resolve authentication method. Expected one of apiKey, authToken, credentials, config, or profile to be set. Or for the "Authorization" header to be explicitly omitted'),
+      "auth",
+      false,
+    ],
     ["400", status(400), "bad_request", false],
     ["413", status(413), "bad_request", false],
     ["refusal", new ModelAnswerError("model_refusal"), "model_refusal", false],

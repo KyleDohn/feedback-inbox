@@ -5,7 +5,7 @@ Read this first every session, and update it at the end. `/finish-issue` does th
 ## Next up
 
 **Issue 11 is merged, so every planned issue is done.** Next:
-- **The PM rehearses the demo** on :3000 from a fresh seed (`docker compose run --rm web pnpm seed`), steps 5 to 8 at least (D-154). Follow `docs/demo.md` or the [demo playbook](https://claude.ai/artifact/Hfi4v2FTAFtayAKbadMZo9). Step 6 now includes a sales +1 (D-163).
+- **The PM rehearses the demo** on :3000 from a fresh seed (`docker compose run --rm web pnpm seed`), steps 5 to 8 at least (D-154). Follow `docs/demo.md` or the [demo playbook](demo-playbook.html). Step 6 now includes a sales +1 (D-163).
 - **Rebuild the image first.** The compose image has to be rebuilt (`docker compose up --build -d`) so it picks up the `votes` migration and `seed/votes.json`.
 
 ## Issue status
@@ -62,7 +62,7 @@ Next.js and every `tsx` script (`worker`, `dogfood`, `db:*`, `seed`, `eval`, `sn
 
 - `inbox` holds the seeded demo data. Tests use `inbox_test`, dogfooding uses `inbox_dogfood`, and the eval uses `inbox_eval`.
 - The first embedding call downloads the `bge-small` model (about 130 MB) into `MODEL_CACHE_DIR` (a docker volume in compose, `.cache/models` locally, which is gitignored).
-- `pnpm worker` makes real Haiku calls for both extraction and matching (`match.v2`, D-099). There are no pass-through stages any more (D-040, D-088). Without a credential, messages fail on the first attempt as `auth` and show in Needs attention.
+- `pnpm worker` makes real Haiku calls for both extraction and matching (`match.v2`, D-099). There are no pass-through stages any more (D-040, D-088). Without a credential, messages fail on the first attempt as `auth` and show in Needs attention. The no-credential case is matched on the SDK's error message, so check it after an SDK bump (D-170).
 - The first message into an empty inbox never calls the matcher (D-074), so `FAULT_INJECT=match` only takes effect once a suggestion exists.
 - An `ANTHROPIC_AUTH_TOKEN` is short-lived and isn't refreshed. For long runs, use an API key or an `ant auth login` profile.
 - Don't use a Claude subscription token (`claude setup-token`) for the app (D-046).
@@ -108,7 +108,7 @@ Next.js and every `tsx` script (`worker`, `dogfood`, `db:*`, `seed`, `eval`, `sn
   - Every write path that deletes a suggestion must move its votes first (`moveVotes` in `src/curation/curation.ts`). The FKs restrict deletes, so a missed path fails with a foreign-key error rather than losing votes (D-159).
   - Sales sees votes only through `listSalesVoters` and the `votes` count (D-161). Never send it a vote's note, name or email.
   - `seed/votes.json` is keyed by suggestion title. If a new snapshot renames a suggestion, `pnpm seed` throws, so update the file (D-162). Keep the seeded votes away from the counts `docs/demo.md` quotes. `src/seed/votes.test.ts` checks this.
-- The demo playbook (https://claude.ai/artifact/Hfi4v2FTAFtayAKbadMZo9) duplicates `docs/demo.md`. When the script changes, update `docs/demo-playbook.html` and republish it to the same URL (the Artifact tool's `url`).
+- The demo playbook, `docs/demo-playbook.html`, duplicates `docs/demo.md`. When the script changes, update both. The docs link to the file, not to a claude.ai artifact, because an artifact is private to its owner (D-169).
 
 ## Last session
 

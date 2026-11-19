@@ -624,3 +624,9 @@ Why: in dogfood, the first Undo click landed after the 5-second toast had alread
 
 **D-168 `next.config.ts` pins `turbopack.root` to the repo (found in dogfood).**
 Why: `next dev` reloaded in an endless loop, every time it started. The same code run from a folder outside the home directory didn't, and pinning the root stopped it. It also cleared Next's warning about the stray `~/pnpm-lock.yaml`. This is probably the "once" loop from issue 10's dogfood too.
+
+**D-169 The README and docs link to `docs/demo-playbook.html`, not the claude.ai artifact (PM request before the review).** This replaces D-147's link.
+Why: the artifact is private to the PM's account, so nobody else could open the link. The file opens in any browser from a clone. The PM may keep the artifact as a personal copy, but the file is the source.
+
+**D-170 A missing Claude credential fails as `auth`, not retryable `internal` (found in a fresh-clone test).**
+Why: with no key, token or profile, the SDK throws a plain `Error` before sending anything, so `classifyError` called it `internal` and retried it three times before Needs attention said "Something went wrong in the pipeline". Only the error's message identifies it, so `classifyError` matches that message as SDK 1.10.0 words it. If an SDK bump rewords it, a missing key goes back to `internal`, and the test row in `errors.test.ts` shows the expected wording.
