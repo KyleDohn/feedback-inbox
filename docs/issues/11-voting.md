@@ -77,7 +77,32 @@ Run on `pnpm seed dogfood` data on :3001, with SSO set to Roadmap. The GIF is `i
 - [x] 12. With the worker stopped, +1 still works, because voting doesn't use the pipeline. **pass** (all of this dogfood ran with `--no-worker`)
 
 ## Outcome
-_Filled in by /finish-issue._
+
+**Shipped (D-156 to D-168):**
+- **Data:** a `votes` table (migration `0001_votes`).
+- **Rank:** a vote adds the customer to people and orgs with a distinct count, and each suggestion gains a `votes` count.
+- **Curation:** votes follow merges and moves that empty a suggestion.
+- **Routes:** cast and remove, org search, and an allowlisted voter list for sales.
+- **UI:**
+  - A shared "+1 for a customer" drawer, with Undo in the toast.
+  - +1s columns in the sales and PM lists.
+  - A +1s section with remove on the PM detail page.
+- **Seed:** 4 votes in `seed/votes.json`.
+- **Demo:** step 6 gains a +1 beat. The PRD, `docs/demo.md` and the playbook are updated.
+
+**Acceptance criteria:**
+- **Counts once:** the repeat tests in `src/votes/votes.test.ts`, the 200-on-repeat route test, and dogfood item 7.
+- **Both views, and rank:** the rank tests in `votes.test.ts`, the sales shape tests, the PM detail route test, and dogfood items 1, 2, 4 and 5.
+
+**Deviations:**
+- Seeded votes were added (Q7). The first proposal had none.
+- Two fixes came out of dogfood:
+  - An Undo toast stays 10s (D-167).
+  - `turbopack.root` is pinned, which fixes the `next dev` reload loop (D-168).
+
+**Follow-ups:**
+- **Naming a known person:** a known person keeps their stored name when a vote gives a new one (D-166). If sales often knows better names than an email's local part, consider letting a vote fill in a name that was only the local part.
+- **The Undo toast after a ×:** if the PM removes a vote with × while that vote's "added" toast is still showing, the toast's Undo still offers to remove it again. That's harmless (204, no-op), but it's stale.
 
 ## From issue 10
 - The sales API copies an explicit allowlist of fields (`src/queries/sales.ts`, D-148). Votes have to be added to it on purpose, and the shape test in `src/app/api/sales/sales-routes.test.ts` updated.
