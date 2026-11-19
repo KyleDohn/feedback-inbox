@@ -19,7 +19,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 | 05 | Matching and ranking | done | `issue/05-matching` |
 | 06 | Eval harness and seed data | done | `issue/06-eval-and-seed` |
 | 07 | Design system and theme | done | `issue/07-design-system` |
-| 08 | PM curation | in-review | `issue/08-pm-curation` |
+| 08 | PM curation | done | `issue/08-pm-curation` |
 | 09 | Demo readiness | todo | |
 | 10 | *Stretch:* Sales/support view | todo | |
 | 11 | *Stretch:* Voting | todo | |
@@ -99,7 +99,7 @@ Next.js reads `.env`, but `pnpm worker`, `pnpm dogfood` and the `db:*` scripts d
 
 ## Last session
 
-**2026-11-18, issue 08: PM curation** (in review on `issue/08-pm-curation`).
+**2026-11-18, issue 08: PM curation** (merged to `main`).
 - **Grilling:** Q1–Q14, recorded as D-119 to D-131 (D-132 to D-135 came from the PM's dogfood). The move picker shows the nearest suggestions by embedding with no scores (the PM's call), creating happens only through a move, there's no undo, and the roadmap is reordered with up/down.
 - **Built:**
   - `src/curation/` with move, create, merge, rename/status, review and roadmap order, each one transaction under one lock order.
