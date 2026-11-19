@@ -69,18 +69,28 @@ Product requests reach the company scattered across customer email and a feedbac
 - `messages(id, source: email|form, external_id, person_id, subject, raw_body, clean_body, status, no_request_reason, error_code, attempts, received_at, updated_at)`
 - `requests(id, message_id, title, summary, quote, embedding vector(384), suggestion_id, assigned_by: model|pm, match_reason, model_id, created_at)`
 - `suggestions(id, title, description, status: open|roadmap|passed, roadmap_position, created_by: model|pm, reviewed_at, created_at)`
-- Stretch: `votes(id, suggestion_id, person_id, org_id, cast_by_role, note, created_at)`
+- `votes(id, suggestion_id, person_id?, org_id?, cast_by_role: pm|sales, note?, created_at)`, from issue 11.
+  - **Who a vote is for:** a person vote also stores that person's org (null for free-mail). An org vote has no person.
+  - **Uniqueness:** one vote per person per suggestion, and one org vote per org per suggestion.
+  - **Deletion:** the FKs restrict deletes, so curation moves votes before it deletes a suggestion.
 
-Rank is computed by query, never stored. For each suggestion it counts **people** (distinct senders), **orgs** (distinct organizations, where a free-mail sender counts as their own) and **mentions** (distinct messages, so two requests from one message in a bucket count once). The default sort is people. Several people at one org each count, but one person repeating themselves counts once in the people number.
+Rank is computed by query, never stored. For each suggestion it counts:
+- **people:** distinct senders, plus person voters.
+- **orgs:** distinct organizations among senders and voters, where a free-mail customer counts as their own.
+- **mentions:** distinct messages, so two requests from one message in a bucket count once. Votes never add to mentions.
+- **votes:** shown alongside the other counts, so the PM can see where the demand came from.
+
+A customer who both emailed and was voted for counts once. The default sort is people. Several people at one org each count, but one person repeating themselves counts once in the people number.
 
 ## PM view
 
-- Suggestion list: title, people, orgs, mentions, status and a "New" badge (model-created and not yet reviewed). Sortable by each count and by newest. The PM can change a status straight from the list (D-133).
+- Suggestion list: title, people, orgs, mentions, +1s, status and a "New" badge (model-created and not yet reviewed). Sortable by each count and by newest. The PM can change a status straight from the list (D-133).
 - Suggestion detail: its requests, each with the quote, sender, org, channel, date and the model's match reason. Sortable.
+- Suggestion detail also lists its **+1s** ("+1 · Acme (via sales)", with the note), each removable, and a **+1 for a customer** button.
 - Actions: **move** one or more requests to another suggestion or into a new one, **merge** A into B, **rename**, set status **open / roadmap / passed**, and **reorder** the roadmap.
   - **Creating:** a suggestion is created only by moving requests into it, so empty suggestions never exist (D-121).
   - **Move picker:** lists the nearest suggestions by embedding first, without scores, then a title search over all of them (D-119).
-  - **Emptied suggestions:** when an action empties a suggestion, it's deleted automatically.
+  - **Emptied suggestions:** when an action empties a suggestion, it's deleted automatically. Its votes move to that action's target, as they do in a merge. If the same customer voted on both, the two votes collapse into one.
   - **PM placements stick:** a request the PM has placed (`assigned_by = pm`) is never reassigned by the model.
   - **Review:** opening a suggestion marks it reviewed, which clears its "New" badge.
 - **Roadmap** page (`/pm/roadmap`): roadmap suggestions in order, with up/down to reorder them.
@@ -90,9 +100,14 @@ Rank is computed by query, never stored. For each suggestion it counts **people*
 
 ## Sales/support view
 
-- `/sales`, read-only. **On the roadmap** lists the roadmap in the PM's order. **All requests** is every suggestion with its people, orgs, mentions and status, with a title search and a sort (people, orgs, mentions, newest). It polls like the PM list.
+- `/sales`. **On the roadmap** lists the roadmap in the PM's order. **All requests** is every suggestion with its people, orgs, mentions, +1s and status, with a title search and a sort (people, orgs, mentions, newest). It polls like the PM list.
 - Rows don't open: a suggestion's detail is customers' words and contacts.
-- `GET /api/sales/suggestions` returns an allowlist of fields only (D-148, D-149).
+- **+1 for a customer** (issue 11), for a customer who asked on a call or in a meeting. It's a button on each row, and the PM has the same one on the detail page.
+  - **The drawer:** pick an organization from a search, or enter one person's exact email (with an optional name), plus an optional note. It lists who has already voted, as org name or "A customer".
+  - **No contact list:** nobody else's contacts are ever listed.
+  - **Undo:** the success toast offers Undo.
+  - **Repeats:** a repeat for the same customer changes nothing.
+- `GET /api/sales/suggestions` and `GET /api/sales/suggestions/:id/votes` return allowlists of fields only (D-148, D-149). The vote list is `{id, label, castByRole}`. Notes, names and emails are PM-only.
 
 ## Customer view (demo)
 
@@ -147,7 +162,7 @@ Next.js (App Router) for UI and API, styled with Tailwind v4 design tokens (D-10
 3. An email with two asks plus a signature and quoted thread, which splits into two requests.
 4. A thank-you that doesn't appear anywhere and only moves the count.
 5. PM fixes: merge, move, roadmap.
-6. The sales/support view: the roadmap the PM just set, with no quotes or contacts (issue 10).
+6. The sales/support view: the roadmap the PM just set, with no quotes or contacts (issue 10), and a +1 for a customer that the PM then sees (issue 11).
 7. Fault injection, then Needs attention, then Retry.
 8. The eval summary.
 
