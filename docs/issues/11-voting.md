@@ -61,7 +61,7 @@ Run on `pnpm seed dogfood` data on :3001, with SSO set to Roadmap. The GIF is `i
 **Happy path**
 - [x] 1. The seeded +1s show in the PM list's and the sales view's +1s columns. The currencies suggestion's detail shows "+1 · Quillmart (via PM)" with its note. **pass**
 - [x] 2. Sales gives a roadmap item a +1 for an org. The toast offers Undo, Orgs goes up by one and +1s by one, without a reload. **pass**
-- [x] 3. Undo in that toast removes the +1, and the counts go back. **fixed** (in `fix: an Undo toast stays 10s` (the first Undo click landed after the 5s toast had gone)
+- [x] 3. Undo in that toast removes the +1, and the counts go back. **fixed** in `fix: an Undo toast stays 10s`. The first Undo click landed after the 5s toast had gone.
 - [x] 4. Sales gives a +1 for a new free-mail person by email. People and Orgs each go up by one, and the drawer then lists them as "A customer". **pass**
 - [x] 5. The PM gives a +1 from the detail page with a note. The +1s section shows it (via PM), and × removes it. **pass**
 - [x] 6. Merging a suggestion that has a +1 brings the +1 to the target. **pass**
