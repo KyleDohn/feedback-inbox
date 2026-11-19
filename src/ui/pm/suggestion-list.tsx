@@ -11,12 +11,13 @@ import { jsonOrThrow, usePoll } from "@/ui/hooks/use-poll";
 import { apiFetch, useRole } from "@/ui/identity/identity";
 import { NeedsAttention } from "./needs-attention";
 import { peopleBarWidth } from "./people-bar";
+import { StatusPicker, type Status } from "./status-picker";
 import { SuggestionStatus } from "./suggestion-status";
 
 type Suggestion = {
   id: string;
   title: string;
-  status: string;
+  status: Status;
   createdBy: "model" | "pm";
   reviewedAt: string | null;
   people: number;
@@ -54,7 +55,7 @@ function PeopleBar({ people, max }: { people: number; max: number }) {
 export function SuggestionList() {
   const [role] = useRole();
   const [sort, setSort] = useState<Sort>("people");
-  const { data, error } = usePoll(
+  const { data, error, refresh } = usePoll(
     `suggestions:${sort}:${role}`,
     () => apiFetch(`/api/suggestions?sort=${sort}`).then((r) => jsonOrThrow<{ suggestions: Suggestion[] }>(r)),
   );
@@ -62,6 +63,7 @@ export function SuggestionList() {
   const rows = data?.suggestions ?? [];
   const maxPeople = Math.max(0, ...rows.map((s) => s.people));
   const requests = rows.reduce((n, s) => n + s.mentions, 0);
+  const onRoadmap = rows.filter((s) => s.status === "roadmap").length;
 
   return (
     <>
@@ -69,7 +71,16 @@ export function SuggestionList() {
       <section aria-labelledby="suggestions" className="flex flex-col gap-3">
         <PageHeader
           title={<span id="suggestions">Suggestions</span>}
-          aside={rows.length > 0 ? `${plural(rows.length, "suggestion", "suggestions")} from ${plural(requests, "request", "requests")}` : undefined}
+          aside={
+            data && (
+              <span className="flex flex-wrap items-baseline gap-x-4">
+                {rows.length > 0 && <span>{`${plural(rows.length, "suggestion", "suggestions")} from ${plural(requests, "request", "requests")}`}</span>}
+                <Link href="/pm/roadmap" className="font-semibold text-accent">
+                  Roadmap ({onRoadmap})
+                </Link>
+              </span>
+            )
+          }
         />
         {error && <ErrorState>{error}</ErrorState>}
         {!data && !error && <Loading label="Loading suggestions" />}
@@ -108,7 +119,11 @@ export function SuggestionList() {
                     </span>
                   </Td>
                   <Td>
-                    <SuggestionStatus status={s.status} />
+                    {role === "pm" ? (
+                      <StatusPicker compact id={s.id} title={s.title} status={s.status} onChanged={refresh} />
+                    ) : (
+                      <SuggestionStatus status={s.status} />
+                    )}
                   </Td>
                   <Td className="whitespace-nowrap text-md text-muted">{formatDate(s.createdAt)}</Td>
                 </tr>

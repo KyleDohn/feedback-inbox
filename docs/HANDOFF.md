@@ -4,7 +4,7 @@ Read this first every session, and update it at the end. `/finish-issue` does th
 
 ## Next up
 
-**Issue 08: PM curation** (`docs/issues/08-pm-curation.md`). Start it with `/next-issue`.
+**Issue 08 is in review** and waits for the PM's signoff. After it merges, **issue 09: demo readiness** (`docs/issues/09-demo-readiness.md`) is next. Start it with `/next-issue`.
 
 ## Issue status
 
@@ -19,7 +19,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 | 05 | Matching and ranking | done | `issue/05-matching` |
 | 06 | Eval harness and seed data | done | `issue/06-eval-and-seed` |
 | 07 | Design system and theme | done | `issue/07-design-system` |
-| 08 | PM curation | todo | |
+| 08 | PM curation | done | `issue/08-pm-curation` |
 | 09 | Demo readiness | todo | |
 | 10 | *Stretch:* Sales/support view | todo | |
 | 11 | *Stretch:* Voting | todo | |
@@ -90,11 +90,23 @@ Next.js reads `.env`, but `pnpm worker`, `pnpm dogfood` and the `db:*` scripts d
 - Use `Listbox` for any dropdown (`inline` sizes it to its content, `icon` makes an icon-only menu). There's no native `Select` component any more (D-115).
 - The customer page's sample customers are hard-coded in `src/ui/customer/personas.ts` from `seed/snapshot.json`. If the seed's people change, update that list (D-117).
 - `usePoll(key, load)` caches by `key`, so the key must name everything the request depends on (endpoint, role, sort, id, email). Two widgets on the same endpoint share one key (D-118).
-- `usePoll` returns `forbidden` on a 403 and rewords network failures. Show `error` with `ErrorState` and keep the stale `data` on screen (D-114).
+- `usePoll` returns `forbidden` on a 403 and rewords network failures. Show `error` with `ErrorState` and keep the stale `data` on screen (D-114). Call its `refresh()` after an action so counts update at once (D-130).
+- **Curation locking.** Curation actions in `src/curation/curation.ts` take the roadmap advisory lock first, then suggestion rows `FOR UPDATE` in id order (`lockSuggestions`). Keep that order in any new action, or two actions can deadlock (D-128).
+- The matcher writes a request only after locking its chosen suggestion `FOR SHARE`. If a PM action deleted it, the matcher asks the model once more. Don't drop that check, or a merge racing a match fails the message with a foreign-key error.
+- Suggestions are created only by moving requests into them (`POST /api/suggestions` with a client UUID). Don't add a way to create an empty one, since emptied suggestions are deleted (D-121).
+- To dogfood curation with realistic data, `inbox_dogfood` needs the seed loaded, and `pnpm seed` only targets `inbox` until issue 09. A one-off script calling `loadSnapshot(createDb(databaseUrlFor("inbox_dogfood")).db, snapshot)` works.
+- Killing the worker that `pnpm dogfood` started stops web too. For a no-worker test, use `pnpm dogfood --no-worker`.
 
 ## Last session
 
-**2026-11-18, issue 07: design system and theme** (merged to `main`).
-- Grilled Q1–Q11, recorded as D-103 to D-114. After the PM clicked through, I added a custom dropdown, an icon theme menu, sample customers and cached polling so pages don't flash (D-115 to D-118). The PM signed off a six-board mockup canvas of the "sorting office" look, with sans for the system's words and serif for a customer's.
-- Built Tailwind v4 tokens, light and dark with a no-flash toggle, base components (toast, drawer, states and more), the `src/ui` restructure, customer status labels, and lint against one-off styles. 255 tests pass.
-- Dogfood: 15 of 15 in light and dark, with 6 fixes. The recording is `issue-07-design-system.gif`. Follow-ups: the drawer's first user and sender/org/channel on the detail rows are in issue 08.
+**2026-11-18, issue 08: PM curation** (merged to `main`).
+- **Grilling:** Q1–Q14, recorded as D-119 to D-131 (D-132 to D-135 came from the PM's dogfood). The move picker shows the nearest suggestions by embedding with no scores (the PM's call), creating happens only through a move, there's no undo, and the roadmap is reordered with up/down.
+- **Built:**
+  - `src/curation/` with move, create, merge, rename/status, review and roadmap order, each one transaction under one lock order.
+  - Thin PM-only routes, plus `GET /api/suggestions/nearest` and `/api/roadmap`.
+  - A matcher retry when the PM deletes its chosen suggestion mid-match.
+  - The detail page's actions, the move and merge drawers, and `/pm/roadmap`.
+- **Tests:** 309 pass.
+- **Dogfood:** 19 of 19, with 4 UI fixes (duplicate drawer keys, rename inside the heading, picker search grouping, selection-bar layout shift). The recording is `issue-08-pm-curation.gif`.
+- **PM's own dogfood:** all 12 steps work. Four UX changes followed (D-132 to D-135): button press feedback, a status dropdown on the list and detail page, a labelled sender line, and the merge confirm as a dialog. The base components gained `ConfirmDialog`, and `Listbox` gained `compact` and `tone`.
+- **Follow-ups filed in 09:** `pnpm seed dogfood`, and the narrow seed titles for demo step 5.

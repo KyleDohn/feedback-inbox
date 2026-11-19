@@ -1,4 +1,4 @@
-import { desc, eq, sql, type SQL } from "drizzle-orm";
+import { asc, desc, eq, sql, type SQL } from "drizzle-orm";
 import type { Executor } from "@/db/client";
 import { messages, people, requests, suggestions } from "@/db/schema";
 
@@ -25,6 +25,7 @@ function rankedSuggestions(db: Executor) {
       id: suggestions.id,
       title: suggestions.title,
       status: suggestions.status,
+      roadmapPosition: suggestions.roadmapPosition,
       createdBy: suggestions.createdBy,
       reviewedAt: suggestions.reviewedAt,
       createdAt: suggestions.createdAt,
@@ -49,4 +50,34 @@ export async function listSuggestions(db: Executor, sort: SuggestionSort = "peop
 export async function getSuggestion(db: Executor, id: string) {
   const [row] = await rankedSuggestions(db).where(eq(suggestions.id, id));
   return row;
+}
+
+/** Roadmap suggestions in `roadmap_position` order, with their rank counts. */
+export async function listRoadmap(db: Executor) {
+  return rankedSuggestions(db).where(eq(suggestions.status, "roadmap")).orderBy(asc(suggestions.roadmapPosition));
+}
+
+/**
+ * Up to 5 suggestions nearest the average embedding of `requestIds`, by each suggestion's nearest
+ * member, leaving out the suggestions those requests are in. Empty when none has an embedding.
+ */
+export async function nearestSuggestions(db: Executor, requestIds: string[]) {
+  const ids = sql.join(requestIds.map((id) => sql`${id}::uuid`), sql`, `);
+  const result = await db.execute<{ id: string; title: string }>(sql`
+    WITH selection AS (
+      SELECT avg(embedding) AS centre FROM requests WHERE id IN (${ids}) AND embedding IS NOT NULL
+    ),
+    own AS (
+      SELECT DISTINCT suggestion_id FROM requests WHERE id IN (${ids}) AND suggestion_id IS NOT NULL
+    )
+    SELECT s.id, s.title
+    FROM suggestions s
+    JOIN requests r ON r.suggestion_id = s.id AND r.embedding IS NOT NULL
+    CROSS JOIN selection
+    WHERE selection.centre IS NOT NULL AND s.id NOT IN (SELECT suggestion_id FROM own)
+    GROUP BY s.id, s.title
+    ORDER BY min(r.embedding <=> selection.centre), s.id
+    LIMIT 5
+  `);
+  return result.rows.map((r) => ({ id: r.id, title: r.title }));
 }

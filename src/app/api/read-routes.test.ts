@@ -10,10 +10,11 @@ import { fakeEmbedder, fakeMatcher, wholeBodyExtractor } from "../../../test/fak
 import { runExtract, runMatch } from "@/pipeline/stages";
 import { GET as getSuggestions } from "./suggestions/route";
 import { GET as getSuggestion } from "./suggestions/[id]/route";
+import { GET as getNearest } from "./suggestions/nearest/route";
 import { GET as getMyMessages } from "./my/messages/route";
 import { GET as getNoRequests } from "./no-requests/route";
 import { eq } from "drizzle-orm";
-import { messages } from "@/db/schema";
+import { messages, requests, suggestions } from "@/db/schema";
 import type { Extractor } from "@/pipeline/types";
 
 function req(path: string, headers: Record<string, string> = {}): Request {
@@ -103,6 +104,86 @@ describe("GET /api/suggestions/:id", () => {
         { title: "Dark mode, please.", quote: "Dark mode, please.", matchReason: expect.any(String), assignedBy: "model" },
       ],
     });
+  });
+
+  it("adds each request's sender, org (none for free-mail), channel and the message's received date", async () => {
+    const work = await processed("ada@acme.test", "Dark mode, please.");
+    const personal = await processed("bo@gmail.com", "Also dark mode.");
+    const receivedAt = new Date("2026-11-01T09:00:00Z");
+    await getDb().update(messages).set({ receivedAt }).where(eq(messages.id, work));
+    const [placed] = await getDb().select().from(requests).where(eq(requests.messageId, work));
+    await getDb().update(requests).set({ suggestionId: placed.suggestionId }).where(eq(requests.messageId, personal));
+
+    const body = await (await get(placed.suggestionId!)).json();
+
+    expect(body.requests).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ senderName: "Someone", org: "acme.test", channel: "form", receivedAt: receivedAt.toISOString() }),
+        expect.objectContaining({ senderName: "Someone", org: null, channel: "form" }),
+      ]),
+    );
+  });
+});
+
+/** A unit vector along the given axes, so tests control nearness exactly. */
+function axes(...dims: number[]): number[] {
+  const v = Array.from({ length: 384 }, (_, i) => (dims.includes(i) ? 1 : 0));
+  const norm = Math.hypot(...v);
+  return v.map((x) => x / norm);
+}
+
+/** A suggestion holding one request per embedding. Returns the suggestion id and its request ids. */
+async function bucketWith(title: string, ...embeddings: number[][]) {
+  const [s] = await getDb().insert(suggestions).values({ title, createdBy: "model" }).returning({ id: suggestions.id });
+  const { messageId } = await submit("ada@acme.test", title);
+  const ids: string[] = [];
+  for (const embedding of embeddings) {
+    const [r] = await getDb()
+      .insert(requests)
+      .values({ messageId, suggestionId: s.id, title, summary: title, quote: title, embedding, assignedBy: "model" })
+      .returning({ id: requests.id });
+    ids.push(r.id);
+  }
+  return { id: s.id, requestIds: ids };
+}
+
+describe("GET /api/suggestions/nearest", () => {
+  const nearest = (ids: string[], headers: Record<string, string> = { "x-role": "pm" }) =>
+    getNearest(req(`/api/suggestions/nearest?${ids.map((id) => `request_ids=${id}`).join("&")}`, headers));
+
+  it.each([[{}], [{ "x-role": "sales" }], [{ "x-role": "customer", "x-person-email": "ada@acme.test" }]])(
+    "refuses anyone but the PM (%o)",
+    async (headers) => {
+      expect((await nearest([randomUUID()], headers)).status).toBe(403);
+    },
+  );
+
+  it("refuses a missing or malformed request id", async () => {
+    expect((await nearest([])).status).toBe(400);
+    expect((await nearest(["nope"])).status).toBe(400);
+  });
+
+  it("ranks suggestions by nearness to the selection's average, leaving out the ones it's already in", async () => {
+    const own = await bucketWith("own", axes(0), axes(1));
+    const far = await bucketWith("far", axes(5));
+    const half = await bucketWith("half", axes(0));
+    const both = await bucketWith("both", axes(0, 1));
+
+    const res = await nearest(own.requestIds);
+
+    expect(res.status).toBe(200);
+    expect((await res.json()).suggestions).toEqual([
+      { id: both.id, title: "both" },
+      { id: half.id, title: "half" },
+      { id: far.id, title: "far" },
+    ]);
+  });
+
+  it("returns at most 5", async () => {
+    const own = await bucketWith("own", axes(0));
+    for (let i = 1; i <= 7; i++) await bucketWith(`s${i}`, axes(i));
+
+    expect((await (await nearest(own.requestIds)).json()).suggestions).toHaveLength(5);
   });
 });
 

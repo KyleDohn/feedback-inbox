@@ -15,7 +15,8 @@ import { EMBEDDING_DIMS, fakeClaude, fakeEmbedder, fakeMatcher, wholeBodyExtract
 import { runExtract, runMatch, type StageDeps } from "./stages";
 import { createHaikuExtractor } from "./haiku-extractor";
 import { ModelAnswerError } from "./errors";
-import type { Embedder, Extractor } from "./types";
+import type { Embedder, Extractor, Matcher } from "./types";
+import { mergeSuggestion, moveRequests } from "@/curation/curation";
 
 async function deps(overrides: Partial<StageDeps> = {}): Promise<StageDeps> {
   return {
@@ -383,5 +384,62 @@ describe("runMatch", () => {
     await runMatch(await deps(), messageId);
 
     expect((await getMessageWithSender(getDb(), messageId))?.attempts).toBe(2);
+  });
+});
+
+describe("runMatch with PM curation", () => {
+  const isNew = fakeMatcher((request) => ({ decision: "new", newTitle: request.title, reason: "different ask" })).matcher;
+
+  it("never reassigns a request the PM moved, when the matcher later runs on new messages", async () => {
+    const csv = await processed("Please add CSV export to the reports page.");
+    const dark = await received("A dark theme would be nice.");
+    await runExtract(await deps(), dark);
+    await runMatch(await deps({ matcher: isNew }), dark);
+    const [darkRequest] = await listRequestsForMessage(getDb(), dark);
+    const [csvRequest] = await listRequestsForMessage(getDb(), csv);
+    await moveRequests(getDb(), [darkRequest.id], csvRequest.suggestionId!);
+
+    const later = await received("Could reports be downloadable as CSV?");
+    await runExtract(await deps(), later);
+    await runMatch(await deps(), later);
+    await runMatch(await deps({ matcher: isNew }), dark);
+
+    expect(await listRequestsForMessage(getDb(), dark)).toMatchObject([
+      { suggestionId: csvRequest.suggestionId, assignedBy: "pm" },
+    ]);
+    expect(await listSuggestions(getDb())).toMatchObject([{ id: csvRequest.suggestionId, mentions: 3 }]);
+  });
+
+  it("asks again with fresh candidates when the PM merges away the chosen suggestion mid-match", async () => {
+    const csv = await processed("Please add CSV export to the reports page.");
+    const spreadsheet = await received("Export reports to a spreadsheet.");
+    await runExtract(await deps(), spreadsheet);
+    await runMatch(await deps({ matcher: isNew }), spreadsheet);
+    const [csvRequest] = await listRequestsForMessage(getDb(), csv);
+    const [sheetRequest] = await listRequestsForMessage(getDb(), spreadsheet);
+    const doomed = csvRequest.suggestionId!;
+    const survivor = sheetRequest.suggestionId!;
+
+    const seen: string[][] = [];
+    const matcher: Matcher = {
+      modelId: "test/racing-matcher",
+      async match(_request, candidates) {
+        seen.push(candidates.map((c) => c.suggestionId));
+        // The first answer picks `doomed`, which the PM merges away before the answer is written.
+        if (seen.length === 1) await mergeSuggestion(getDb(), doomed, survivor);
+        const suggestionId = seen.length === 1 ? doomed : candidates[0].suggestionId;
+        return { decision: "existing", suggestionId, reason: "same ask", usage: { inputTokens: 1, outputTokens: 1 } };
+      },
+    };
+    const later = await received("Could reports be downloadable as CSV?");
+    await runExtract(await deps(), later);
+
+    const outcome = await runMatch(await deps({ matcher }), later);
+
+    expect(seen).toHaveLength(2);
+    expect(seen[1]).toEqual([survivor]);
+    expect(outcome).toMatchObject({ joined: 1, usage: { inputTokens: 2 } });
+    expect((await getMessageWithSender(getDb(), later))?.status).toBe("done");
+    expect(await listRequestsForMessage(getDb(), later)).toMatchObject([{ suggestionId: survivor, assignedBy: "model" }]);
   });
 });

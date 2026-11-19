@@ -16,7 +16,9 @@ export function Button({ variant = "secondary", className, type = "button", ...r
     <button
       type={type}
       className={cx(
-        "inline-flex min-h-9 items-center justify-center gap-2 rounded-sm border px-3.5 py-1.5 text-md font-semibold",
+        "inline-flex min-h-9 cursor-pointer items-center justify-center gap-2 rounded-sm border px-3.5 py-1.5 text-md font-semibold",
+        // A pressed button sinks a little, so a click visibly lands.
+        "transition-transform active:translate-y-px disabled:active:translate-y-0",
         "disabled:cursor-not-allowed disabled:border-rule disabled:bg-transparent disabled:text-muted disabled:opacity-100",
         VARIANTS[variant],
         className,
