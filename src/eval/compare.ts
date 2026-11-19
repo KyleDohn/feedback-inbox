@@ -26,7 +26,7 @@ export function compareResults(a: Comparable, b: Comparable) {
   metrics.push(row("costUsd", a.costUsd, b.costUsd));
 
   // Results from before `--dataset` existed were all main-set runs.
-  const config = (r: Comparable) => ({ ...r.config, dataset: r.config.dataset ?? "main" });
+  const config = (r: Comparable): Record<string, unknown> => ({ ...r.config, dataset: r.config.dataset ?? "main" });
   const [ca, cb] = [config(a), config(b)];
   const keys = [...new Set([...Object.keys(ca), ...Object.keys(cb)])];
   const configChanges = keys
