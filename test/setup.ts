@@ -4,7 +4,7 @@ import { getDb } from "@/db/client";
 
 beforeEach(async () => {
   await getDb().execute(
-    sql`TRUNCATE requests, suggestions, messages, people, organizations, pgboss.job RESTART IDENTITY CASCADE`,
+    sql`TRUNCATE votes, requests, suggestions, messages, people, organizations, pgboss.job RESTART IDENTITY CASCADE`,
   );
 });
 

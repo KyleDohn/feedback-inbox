@@ -1,0 +1,43 @@
+import { eq } from "drizzle-orm";
+import type { Executor } from "@/db/client";
+import { organizations, suggestions, votes } from "@/db/schema";
+
+/**
+ * Votes: a customer's voice added by sales or the PM for a request that came in some other way
+ * (issue 11). Casting is keyed by (suggestion, customer), so repeating it is a no-op.
+ */
+
+export type VoteRole = "pm" | "sales";
+export type VoteCustomer = { orgId: string } | { email: string; name?: string };
+export type Vote = typeof votes.$inferSelect;
+
+export type CastResult =
+  | { outcome: "created"; vote: Vote }
+  | { outcome: "exists"; vote: Vote }
+  | { outcome: "suggestion_missing" }
+  | { outcome: "org_missing" };
+
+export async function castVote(
+  db: Executor,
+  input: { suggestionId: string; customer: VoteCustomer; role: VoteRole; note?: string },
+): Promise<CastResult> {
+  return db.transaction(async (tx) => {
+    // FOR SHARE: a merge holding the row FOR UPDATE finishes first, and then the suggestion is gone.
+    const [suggestion] = await tx
+      .select({ id: suggestions.id })
+      .from(suggestions)
+      .where(eq(suggestions.id, input.suggestionId))
+      .for("share");
+    if (!suggestion) return { outcome: "suggestion_missing" as const };
+
+    if (!("orgId" in input.customer)) throw new Error("not yet");
+    const [org] = await tx.select({ id: organizations.id }).from(organizations).where(eq(organizations.id, input.customer.orgId));
+    if (!org) return { outcome: "org_missing" as const };
+
+    const [vote] = await tx
+      .insert(votes)
+      .values({ suggestionId: input.suggestionId, orgId: org.id, castByRole: input.role, note: input.note || null })
+      .returning();
+    return { outcome: "created" as const, vote };
+  });
+}

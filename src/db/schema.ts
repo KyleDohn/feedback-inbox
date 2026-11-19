@@ -1,4 +1,5 @@
 import {
+  check,
   integer,
   pgEnum,
   pgTable,
@@ -8,6 +9,7 @@ import {
   uuid,
   vector,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 export const messageSource = pgEnum("message_source", ["email", "form"]);
 export const messageStatus = pgEnum("message_status", [
@@ -21,6 +23,7 @@ export const messageStatus = pgEnum("message_status", [
 export const assignedBy = pgEnum("assigned_by", ["model", "pm"]);
 export const suggestionStatus = pgEnum("suggestion_status", ["open", "roadmap", "passed"]);
 export const createdBy = pgEnum("created_by", ["model", "pm"]);
+export const voteRole = pgEnum("vote_role", ["pm", "sales"]);
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 
@@ -86,5 +89,30 @@ export const requests = pgTable("requests", {
   modelId: text("model_id"),
   createdAt: createdAt(),
 });
+
+/**
+ * A customer's voice added by sales or the PM (issue 11). A person vote also stores the person's org
+ * (null for free-mail). An org vote has no person. One vote per person, and one org vote per org,
+ * per suggestion. FKs restrict, so curation must move votes before deleting a suggestion.
+ */
+export const votes = pgTable(
+  "votes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    suggestionId: uuid("suggestion_id")
+      .notNull()
+      .references(() => suggestions.id, { onDelete: "restrict" }),
+    personId: uuid("person_id").references(() => people.id, { onDelete: "restrict" }),
+    orgId: uuid("org_id").references(() => organizations.id, { onDelete: "restrict" }),
+    castByRole: voteRole("cast_by_role").notNull(),
+    note: text("note"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("votes_suggestion_person").on(t.suggestionId, t.personId).where(sql`${t.personId} is not null`),
+    uniqueIndex("votes_suggestion_org").on(t.suggestionId, t.orgId).where(sql`${t.personId} is null`),
+    check("votes_has_customer", sql`${t.personId} is not null or ${t.orgId} is not null`),
+  ],
+);
 
 export type MessageStatus = (typeof messageStatus.enumValues)[number];
