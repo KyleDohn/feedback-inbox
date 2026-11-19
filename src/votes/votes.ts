@@ -1,7 +1,8 @@
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, ilike, isNull, or } from "drizzle-orm";
 import type { Executor } from "@/db/client";
 import { organizations, people, suggestions, votes } from "@/db/schema";
 import { upsertOrg, upsertPerson } from "@/ingest/upsert";
+import { likeLiteral } from "@/queries/suggestions";
 
 /**
  * Votes: a customer's voice added by sales or the PM for a request that came in some other way
@@ -109,4 +110,15 @@ export type SalesVoter = { id: string; label: string; castByRole: VoteRole };
 export async function listSalesVoters(db: Executor, suggestionId: string): Promise<SalesVoter[]> {
   const rows = await votesOn(db, suggestionId);
   return rows.map((v) => ({ id: v.id, label: v.orgName ?? "A customer", castByRole: v.castByRole }));
+}
+
+/** Up to 10 orgs whose name or domain contains `q`, ignoring case, by name. */
+export async function searchOrgs(db: Executor, q: string) {
+  const pattern = `%${likeLiteral(q)}%`;
+  return db
+    .select({ id: organizations.id, name: organizations.name, domain: organizations.domain })
+    .from(organizations)
+    .where(or(ilike(organizations.name, pattern), ilike(organizations.domain, pattern)))
+    .orderBy(asc(organizations.name), asc(organizations.id))
+    .limit(10);
 }

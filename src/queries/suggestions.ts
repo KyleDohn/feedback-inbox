@@ -70,7 +70,7 @@ function rankedSuggestions(db: Executor) {
 }
 
 /** `%` and `_` (and the escape itself) taken literally in an ILIKE pattern. */
-const likeLiteral = (text: string) => text.replace(/[\\%_]/g, (c) => `\\${c}`);
+export const likeLiteral = (text: string) => text.replace(/[\\%_]/g, (c) => `\\${c}`);
 
 /**
  * Suggestions with their rank counts, sorted by `sort` (default people). `titleContains` keeps

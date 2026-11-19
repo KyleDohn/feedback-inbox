@@ -5,11 +5,12 @@ import { cleanTitle } from "@/curation/title";
 import { getDb } from "@/db/client";
 import { listRequestsForSuggestion } from "@/queries/requests";
 import { getSuggestion } from "@/queries/suggestions";
+import { listVotes } from "@/votes/votes";
 
 export const dynamic = "force-dynamic";
 
 
-/** PM only: one suggestion with its rank counts and its requests, each with the model's match reason. */
+/** PM only: one suggestion with its rank counts, its requests (each with the model's match reason) and its votes. */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }): Promise<Response> {
   if (!requireRole(req, ["pm"])) return forbidden();
   const { id } = await params;
@@ -18,7 +19,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const db = getDb();
   const suggestion = await getSuggestion(db, id);
   if (!suggestion) return notFound();
-  return Response.json({ suggestion, requests: await listRequestsForSuggestion(db, id) });
+  const [requests, votes] = await Promise.all([listRequestsForSuggestion(db, id), listVotes(db, id)]);
+  return Response.json({ suggestion, requests, votes });
 }
 
 /**
