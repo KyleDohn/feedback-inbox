@@ -62,7 +62,7 @@ Next.js and every `tsx` script (`worker`, `dogfood`, `db:*`, `seed`, `eval`, `sn
 
 - `inbox` holds the seeded demo data. Tests use `inbox_test`, dogfooding uses `inbox_dogfood`, and the eval uses `inbox_eval`.
 - The first embedding call downloads the `bge-small` model (about 130 MB) into `MODEL_CACHE_DIR` (a docker volume in compose, `.cache/models` locally, which is gitignored).
-- `pnpm worker` makes real Haiku calls for both extraction and matching (`match.v2`, D-099). There are no pass-through stages any more (D-040, D-088). Without a credential, messages fail on the first attempt as `auth` and show in Needs attention. The no-credential case is matched on the SDK's error message, so check it after an SDK bump (D-170).
+- `pnpm worker` makes real Haiku calls for both extraction and matching (`match.v2`, D-099). There are no pass-through stages any more (D-040, D-088). Without a credential, messages fail on the first attempt as `auth` and show in Needs attention. The no-credential case is matched on the SDK's error message, so check it after an SDK bump (D-170). The worker also checks at startup: with no key, token or profile, its log says `claudeCredential: 'none'` and `[worker] no Claude credential`, and it keeps running (D-172).
 - The first message into an empty inbox never calls the matcher (D-074), so `FAULT_INJECT=match` only takes effect once a suggestion exists.
 - An `ANTHROPIC_AUTH_TOKEN` is short-lived and isn't refreshed. For long runs, use an API key or an `ant auth login` profile.
 - Don't use a Claude subscription token (`claude setup-token`) for the app (D-046).

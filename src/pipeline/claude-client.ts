@@ -1,4 +1,5 @@
 import Anthropic, { type ClientOptions } from "@anthropic-ai/sdk";
+import { defaultCredentials } from "@anthropic-ai/sdk/lib/credentials/credential-chain";
 
 export type CredentialSource = "api_key" | "auth_token" | "profile";
 
@@ -29,4 +30,28 @@ export function claudeClientOptions(env: Env): { source: CredentialSource; optio
 export function createClaudeClient(env: Env = process.env): { client: Anthropic; source: CredentialSource } {
   const { source, options } = claudeClientOptions(env);
   return { client: new Anthropic(options), source };
+}
+
+/**
+ * Which credential the worker really has, for its startup log. `profile` from
+ * `claudeClientOptions` only means "let the SDK look", so this asks the SDK's own lookup and
+ * reports `none` when it finds nothing. Then every message would fail as `auth` (D-172).
+ */
+export async function resolveCredentialSource(
+  env: Env = process.env,
+  findProfile: () => Promise<boolean> = sdkFindsProfile,
+): Promise<CredentialSource | "none"> {
+  const { source } = claudeClientOptions(env);
+  if (source !== "profile") return source;
+  return (await findProfile()) ? "profile" : "none";
+}
+
+// Resolves without sending a request: building a profile's token provider is lazy.
+async function sdkFindsProfile(): Promise<boolean> {
+  try {
+    return (await defaultCredentials({ baseURL: "https://api.anthropic.com", fetch: globalThis.fetch })) != null;
+  } catch {
+    // A named profile that can't be loaded is no usable credential either, so the warning shows.
+    return false;
+  }
 }

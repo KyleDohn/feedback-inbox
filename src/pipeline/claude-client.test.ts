@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { claudeClientOptions } from "./claude-client";
+import { claudeClientOptions, resolveCredentialSource } from "./claude-client";
 
 // pg-boss owns retries, so one attempt is one model call, and a hung call times out (issue 03).
 const RETRY = { maxRetries: 0, timeout: 60_000 };
@@ -24,5 +24,23 @@ describe("claudeClientOptions", () => {
       source: "profile",
       options: { ...RETRY },
     });
+  });
+});
+
+describe("resolveCredentialSource", () => {
+  const found = async () => true;
+  const missing = async () => false;
+
+  it("reports the key or token without looking for a profile", async () => {
+    expect(await resolveCredentialSource({ ANTHROPIC_API_KEY: "sk-key" }, missing)).toBe("api_key");
+    expect(await resolveCredentialSource({ ANTHROPIC_AUTH_TOKEN: "tok" }, missing)).toBe("auth_token");
+  });
+
+  it("reports a profile only when the SDK's lookup finds one", async () => {
+    expect(await resolveCredentialSource({ ANTHROPIC_API_KEY: "", ANTHROPIC_AUTH_TOKEN: "" }, found)).toBe("profile");
+  });
+
+  it("reports none when there's no key, no token and no profile", async () => {
+    expect(await resolveCredentialSource({ ANTHROPIC_API_KEY: "", ANTHROPIC_AUTH_TOKEN: "" }, missing)).toBe("none");
   });
 });
