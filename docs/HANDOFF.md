@@ -4,7 +4,7 @@ Read this first every session, and update it at the end. `/finish-issue` does th
 
 ## Next up
 
-**Issue 09 is merged.** The must-haves and 07–09 are done. Next are the stretch issues: **10, sales/support view** (`docs/issues/10-sales-support-view.md`), then 11, voting. Start with `/next-issue`. To give the demo, follow `docs/demo.md` or the [demo playbook](https://claude.ai/artifact/Hfi4v2FTAFtayAKbadMZo9) (source: `docs/demo-playbook.html`).
+**Issue 09 is merged.** The must-haves and 07–09 are done. Next are the stretch issues: **10, sales/support view** (`docs/issues/10-sales-support-view.md`), then 11, voting. Issue 10 merges before the demo, so its scope includes updating the demo script and playbook and rehearsing again. Start with `/next-issue`. To give the demo, follow `docs/demo.md` or the [demo playbook](https://claude.ai/artifact/Hfi4v2FTAFtayAKbadMZo9) (source: `docs/demo-playbook.html`).
 
 ## Issue status
 
