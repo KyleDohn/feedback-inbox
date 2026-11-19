@@ -29,5 +29,25 @@ Sales and support can see what's been requested and its status, without access t
 - **Demo:** a new step 6, "What sales and support see", in `docs/demo.md` and `docs/demo-playbook.html`, which is republished to the same URL. The Customer tab switches to Sales / support, shows SSO above webhooks, searches "alerts" and switches back. The failure step becomes 7 and the eval step 8 (Q8).
 - **Rehearsal:** the PM rehearses on :3000 as a separate task. This issue's dogfood walks the new step on `pnpm seed dogfood` data on :3001 (Q9, Q10).
 
+## Dogfood
+
+Against `pnpm seed dogfood` data on :3001.
+
+**Happy path**
+- [ ] `/sales` shows On the roadmap (empty state at first) and All requests: 13 suggestions with people, orgs, mentions and status, ranked by people.
+- [ ] The demo step: in the PM tab, set webhooks and SSO to Roadmap and move SSO up. The Sales tab shows "1 SSO, 2 webhooks" within a few seconds, without a reload, and the PM tab stays PM.
+- [ ] Search `alerts` finds the chat-alerts suggestion, renamed in the PM tab first to "Real-time shipment alerts (chat or SMS)". The roadmap section stays as it is.
+- [ ] The sort dropdown reorders the table (orgs, mentions, newest).
+- [ ] No quotes, names or emails in the page or in the network responses, and rows aren't links.
+
+**Bad input**
+- [ ] A search with no match shows "No matches". Clearing it brings everything back. `%` and `_` don't match everything.
+- [ ] Very long search text: the box stops at 200 characters, and the API answers 400 to 201.
+- [ ] Wrong role: as Customer, `/api/sales/suggestions` answers 403. Opening `/sales` directly while Viewing as Customer shows the "can't see this page" error.
+
+**Failure**
+- [ ] Web stopped while the page is open: the error shows and the last data stays on screen, then it recovers on restart.
+- [ ] Worker stopped: the sales view doesn't depend on it and still loads.
+
 ## Outcome
 _Filled in by /finish-issue._
