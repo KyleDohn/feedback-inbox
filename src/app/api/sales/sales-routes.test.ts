@@ -140,14 +140,15 @@ describe("GET /api/sales/suggestions roadmap", () => {
       const m = await processed(email, text);
       ids[text] = (await getDb().select().from(requests).where(eq(requests.messageId, m)))[0].suggestionId!;
     }
-    await getDb().update(suggestions).set({ status: "roadmap", roadmapPosition: 2 }).where(eq(suggestions.id, ids.Webhooks));
-    await getDb().update(suggestions).set({ status: "roadmap", roadmapPosition: 1 }).where(eq(suggestions.id, ids.SSO));
+    await getDb().update(suggestions).set({ status: "roadmap", roadmapPosition: 1 }).where(eq(suggestions.id, ids.Webhooks));
+    await getDb().update(suggestions).set({ status: "roadmap", roadmapPosition: 2 }).where(eq(suggestions.id, ids.SSO));
     const roadmap = async () =>
       (await (await getSales(req("/api/sales/suggestions", sales))).json()).roadmap.map((s: { title: string }) => s.title);
 
-    expect(await roadmap()).toEqual(["SSO", "Webhooks"]);
-    await getDb().update(suggestions).set({ status: "passed", roadmapPosition: null }).where(eq(suggestions.id, ids.SSO));
-    expect(await roadmap()).toEqual(["Webhooks"]);
+    // Newest first would put SSO ahead, so this order can only come from roadmap_position.
+    expect(await roadmap()).toEqual(["Webhooks", "SSO"]);
+    await getDb().update(suggestions).set({ status: "passed", roadmapPosition: null }).where(eq(suggestions.id, ids.Webhooks));
+    expect(await roadmap()).toEqual(["SSO"]);
   });
 });
 
