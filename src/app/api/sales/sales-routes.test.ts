@@ -40,3 +40,68 @@ describe("GET /api/sales/suggestions access", () => {
     expect(await res.json()).toEqual({ suggestions: [], roadmap: [] });
   });
 });
+
+describe("GET /api/sales/suggestions counts and sort", () => {
+  it("counts people, orgs and mentions the same way as the PM list", async () => {
+    const first = await processed("ada@acme.test", "Dark mode, please.");
+    const { suggestionId } = (await getDb().select().from(requests).where(eq(requests.messageId, first)))[0];
+    for (const [email, text] of [["bo@acme.test", "Dark theme?"], ["cy@gmail.com", "Night mode"], ["cy@gmail.com", "Night mode again"]]) {
+      const id = await processed(email, text);
+      await getDb().update(requests).set({ suggestionId }).where(eq(requests.messageId, id));
+    }
+    await getDb().delete(suggestions).where(ne(suggestions.id, suggestionId!));
+
+    const { suggestions: rows } = await (await getSales(req("/api/sales/suggestions", sales))).json();
+
+    expect(rows).toMatchObject([{ title: "Dark mode, please.", people: 3, orgs: 2, mentions: 4, status: "open" }]);
+  });
+
+  it("sorts by the requested order, people by default", async () => {
+    const solo = await processed("ada@acme.test", "Dark mode, please.");
+    await processed("bo@globex.test", "Export to CSV.");
+    const extra = await processed("cy@initech.test", "CSV again");
+    const csv = (await getDb().select().from(requests).where(eq(requests.messageId, extra)))[0].suggestionId!;
+    const [dark] = await getDb().select().from(requests).where(eq(requests.messageId, solo));
+    await getDb().update(requests).set({ suggestionId: csv }).where(ne(requests.messageId, solo));
+    await getDb().delete(suggestions).where(and(ne(suggestions.id, csv), ne(suggestions.id, dark.suggestionId!)));
+    const titles = async (q: string) =>
+      (await (await getSales(req(`/api/sales/suggestions${q}`, sales))).json()).suggestions.map((s: { title: string }) => s.title);
+
+    expect(await titles("")).toEqual(["CSV again", "Dark mode, please."]);
+    expect(await titles("?sort=newest")).toEqual(["CSV again", "Dark mode, please."]);
+    await getDb().update(suggestions).set({ createdAt: new Date("2020-01-01") }).where(eq(suggestions.id, csv));
+    expect(await titles("?sort=newest")).toEqual(["Dark mode, please.", "CSV again"]);
+    expect(await titles("?sort=people")).toEqual(["CSV again", "Dark mode, please."]);
+  });
+
+  it("refuses an unknown sort", async () => {
+    const res = await getSales(req("/api/sales/suggestions?sort=votes", sales));
+
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "validation", fields: { sort: "must be one of people, orgs, mentions, newest" } });
+  });
+});
+
+describe("GET /api/sales/suggestions shape", () => {
+  const ALLOWED = ["id", "mentions", "orgs", "people", "roadmapPosition", "status", "title"];
+
+  it("gives each row only the allowed fields, and no name, email, org, quote or body anywhere", async () => {
+    const body = "Dark mode, please.\nWe read the dashboard late at night. Call me on 555-0100.";
+    await processed("grace.hopper@acme.test", body, "Grace Hopper");
+    const [s] = (await (await getSales(req("/api/sales/suggestions", { "x-role": "pm" }))).json()).suggestions;
+    await (await import("./../suggestions/[id]/route")).PATCH(
+      new Request(`http://test/api/suggestions/${s.id}`, { method: "PATCH", headers: { "x-role": "pm" }, body: JSON.stringify({ status: "roadmap" }) }),
+      { params: Promise.resolve({ id: s.id }) },
+    );
+
+    const json = await (await getSales(req("/api/sales/suggestions", sales))).json();
+
+    expect(json.suggestions).toHaveLength(1);
+    expect(json.roadmap).toHaveLength(1);
+    for (const row of [...json.suggestions, ...json.roadmap]) expect(Object.keys(row).sort()).toEqual(ALLOWED);
+    const text = JSON.stringify(json);
+    for (const secret of ["Grace", "Hopper", "grace.hopper", "acme", "late at night", "555-0100"]) {
+      expect(text).not.toContain(secret);
+    }
+  });
+});
