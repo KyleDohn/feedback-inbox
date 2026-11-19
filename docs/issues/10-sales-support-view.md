@@ -54,4 +54,20 @@ The PM's status changes, rename and reorder were made through the PM API from th
 **Seen once, not reproduced:** on the first `pnpm dogfood` start, `/pm` went into an HMR full-reload loop (about 1,600 loads, each one "[HMR] connected" then a reload). Restarting the dev server on `main` and then on this branch didn't reproduce it, so it looks like a stale dev-server state rather than this issue's code.
 
 ## Outcome
-_Filled in by /finish-issue._
+
+**Shipped**
+- `GET /api/sales/suggestions`, for sales and the PM. It returns an allowlist of fields, `?sort` and `?q`, plus the roadmap in the PM's order (D-148 to D-151).
+- `/sales`: a read-only page with On the roadmap and All requests (search, Sort by, count headers), polling live (D-152).
+- Demo step 6 in `docs/demo.md` and the playbook, which was republished. The later steps are renumbered (D-153).
+- A Sales/support view section in the PRD and step 6 in its demo flow.
+- **Tests:** 330 pass (15 new for the sales route).
+- **Dogfood:** 10 of 10 pass. The GIF is `issue-10-sales-support-view.gif`.
+
+**Deviations from the plan**
+- `description` is left out of sales rows because nothing writes it (D-149).
+- "Newest" is a dropdown option rather than a column, because `createdAt` isn't exposed (D-152).
+- The full rehearsal moved to the PM's own task (D-154).
+
+**Follow-ups**
+- The PM's rehearsal on :3000, steps 5 to 8 at least. It's in HANDOFF "Next up".
+- Voting's sales side has notes in `docs/issues/11-voting.md` ("From issue 10").

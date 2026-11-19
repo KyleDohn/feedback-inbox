@@ -538,3 +538,32 @@ Why: Ranking counts people. A customer already in the bucket adds a request with
 
 **D-147 The demo also ships as a playbook page, the [Inbox Demo Playbook](https://claude.ai/artifact/Hfi4v2FTAFtayAKbadMZo9), with its source in `docs/demo-playbook.html` and links from `docs/demo.md`, the README and HANDOFF (PM request at signoff).** It has a pre-flight checklist, Do/Say/Expect per step, copy buttons, numbers to quote, recovery and likely questions, and a step-at-a-time Live mode. Checklist ticks and the live step are remembered per browser only.
 Why: The PM wants something to study beforehand and to drive from on the day, reachable from the repo at any time.
+
+## 2026-11-19: Issue 10, sales/support view
+
+**D-148 Sales and support read suggestions from their own route, `GET /api/sales/suggestions`, backed by `listSalesSuggestions` (`src/queries/sales.ts`), which copies an explicit allowlist of fields onto each row. The route answers `sales` and `pm` and refuses everyone else. Every PM route stays PM-only.**
+Why: if sales shared `/api/suggestions` with fields stripped by role, a column added to the PM list later would leak unless someone remembered to strip it. With an allowlist, a new field has to be added on purpose. The PM sees everything anyway.
+
+**D-149 [change] A sales row is `id`, `title`, `status`, `roadmapPosition`, `people`, `orgs` and `mentions`. `description` is left out, `votes` waits for issue 11, and `createdBy` and `reviewedAt` aren't exposed.** The issue's scope line is amended to match.
+Why: nothing writes `suggestions.description`, so it's null for every suggestion. `createdBy` and `reviewedAt` drive the PM's "New" badge, which is the PM's own review workflow.
+
+**D-150 Sales sees all three statuses (open, roadmap and passed) with the PM's labels and the same `SuggestionStatus` tag.**
+Why: "Passed" lets sales tell a customer something isn't planned. Using the PM's words keeps both views consistent.
+
+**D-151 The sales route takes `?sort=people|orgs|mentions|newest` (default people, the same as the PM list) and `?q=`, a case-insensitive title search on the server. `q` is trimmed, limited to 200 characters (400 beyond that) and matched with `%` and `_` taken literally. It filters `suggestions` only. `roadmap` is always the whole roadmap in the PM's order.** `listSuggestions` gained an optional `titleContains`.
+Why: the issue asks for the API to be searchable. The roadmap section is a fixed reference that a search shouldn't empty.
+
+**D-152 `/sales` shows **On the roadmap** (in the PM's order) above **All requests** (a search box, a Sort by dropdown, and People, Orgs and Mentions sort headers). Rows aren't links. It polls with `usePoll`, keyed on sort, search and role, and keeps the last answer on screen while a new search loads. The search waits 250ms after the last keystroke.**
+- **No Newest column:** "Newest" lives in the dropdown only. Showing it as a column would need `createdAt` in the allowlist. (This one was decided mid-build.)
+- **The bar:** `PeopleBar` is now exported from `suggestion-list.tsx` and shared with the sales view.
+
+Why: a suggestion's detail is customers' words and contacts, which sales must not see. Polling lets the demo show a PM change landing in the sales tab live.
+
+**D-153 Demo step 6 is "What sales and support see".** The Customer tab switches to Sales / support, shows the roadmap order the PM just set, searches `alerts`, points out that there are no quotes, names or emails, and switches back to Customer.
+- **Renumbering:** the failure step is now 7 and the eval step 8. The demo is about 17 minutes.
+- **Playbook:** updated to match, with a new question, "What can sales and support see?", and republished to the same URL.
+
+Why: the issue merges before the demo. Using the Customer tab keeps the PM tab undisturbed, since identity is per tab (D-145).
+
+**D-154 [change] The PM rehearses the full demo on :3000 as a separate task (planned for the night after this session). It's no longer part of issue 10. This issue's dogfood walked the new step 6 on `pnpm seed dogfood` data on :3001, with step 5's PM actions made first.**
+Why: it was the PM's call. The new step's script text is checked by dogfood, and the rehearsal covers the live parts.

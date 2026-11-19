@@ -16,3 +16,8 @@ Sales, support and the PM can add a customer's voice to a suggestion ("+1 for Ac
 
 ## Outcome
 _Filled in by /finish-issue._
+
+## From issue 10
+- The sales API copies an explicit allowlist of fields (`src/queries/sales.ts`, D-148). Votes have to be added to it on purpose, and the shape test in `src/app/api/sales/sales-routes.test.ts` updated.
+- Sales rows don't open (no detail page for sales, D-152), so voting from the sales view needs an action on the row or a small dialog, never the PM detail page.
+

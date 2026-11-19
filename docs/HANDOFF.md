@@ -4,7 +4,9 @@ Read this first every session, and update it at the end. `/finish-issue` does th
 
 ## Next up
 
-**Issue 09 is merged.** The must-haves and 07–09 are done. Next are the stretch issues: **10, sales/support view** (`docs/issues/10-sales-support-view.md`), then 11, voting. Issue 10 merges before the demo, so its scope includes updating the demo script and playbook and rehearsing again. Start with `/next-issue`. To give the demo, follow `docs/demo.md` or the [demo playbook](https://claude.ai/artifact/Hfi4v2FTAFtayAKbadMZo9) (source: `docs/demo-playbook.html`).
+**Issue 10 is in review** (`issue/10-sales-support-view`), waiting for signoff to merge. After that:
+- **The PM rehearses the demo** on :3000 from a fresh seed, steps 5 to 8 at least (D-154). It's the PM's own task, not an issue. Follow `docs/demo.md` or the [demo playbook](https://claude.ai/artifact/Hfi4v2FTAFtayAKbadMZo9) (source: `docs/demo-playbook.html`). Step 6, the sales/support view, is new.
+- **Issue 11, voting** (`docs/issues/11-voting.md`). Read its "From issue 10" notes first. Start with `/next-issue`.
 
 ## Issue status
 
@@ -21,7 +23,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 | 07 | Design system and theme | done | `issue/07-design-system` |
 | 08 | PM curation | done | `issue/08-pm-curation` |
 | 09 | Demo readiness | done | `issue/09-demo-readiness` |
-| 10 | *Stretch:* Sales/support view | in-progress | `issue/10-sales-support-view` |
+| 10 | *Stretch:* Sales/support view | in-review | `issue/10-sales-support-view` |
 | 11 | *Stretch:* Voting | todo | |
 
 The must-haves are 01–06. If time runs short, cut voting first, then the sales view, then roadmap ordering.
@@ -99,21 +101,22 @@ Next.js and every `tsx` script (`worker`, `dogfood`, `db:*`, `seed`, `eval`, `sn
 - Don't run `docker compose down -v` before a demo, because it deletes the `models` volume and the first message then spends about 23s downloading the embedder. `docs/demo.md` has a warm-up step.
 - Inside containers, every `tsx` script prints ".env not found. Continuing without it." That's expected, because the image has no `.env` and compose passes the variables in.
 - Never tune prompts on `eval/holdout`. Its numbers are the ones the demo quotes.
+- **Sales scope.** Sales reads only `GET /api/sales/suggestions`, which copies an allowlist of fields (`src/queries/sales.ts`, D-148). To show sales something new, add it to that allowlist and to the shape test in `src/app/api/sales/sales-routes.test.ts`. Never open a PM route to `sales`.
+- If `next dev` puts a page into an endless full-reload loop ("[HMR] connected" then a reload, over and over) with no code change, restart the dev server. It happened once in issue 10's dogfood and didn't come back.
 - The demo playbook (https://claude.ai/artifact/Hfi4v2FTAFtayAKbadMZo9) duplicates `docs/demo.md`. When the script changes, update `docs/demo-playbook.html` and republish it to the same URL (the Artifact tool's `url`).
 
 ## Last session
 
-**2026-11-19, issue 09: demo readiness** (merged to `main`).
-- **Grilling:** Q1–Q12, recorded as D-136 to D-146.
-  - The demo runs on compose :3000, with all input through the customer page.
-  - Step 5 merges a live SMS ask rather than spreadsheet export, which would have merged CSV with PDF.
-  - The holdout set got the PM's one-time signoff, made outside the demo.
+**2026-11-19, issue 10: sales/support view** (in review on `issue/10-sales-support-view`).
+- **Grilling:** Q1–Q10, recorded as D-148 to D-154.
+  - Sales gets its own route with an allowlist of fields. `description` was dropped because nothing writes it.
+  - All three statuses are shown, and search runs on the server.
+  - Rows don't open.
+  - The full rehearsal moved to the PM's own task.
 - **Built:**
-  - `docs/demo.md` and the README's "Run the demo" section.
-  - `eval/holdout` (15 messages) and `pnpm eval --dataset`.
-  - `.env` loading for the `tsx` scripts.
-  - `pnpm seed [inbox|dogfood]`.
-  - Per-tab identity.
-- **Eval:** on the holdout set, Haiku ×3 scored F1 0.96 (0.89–1.00) with precision 1.00 and 0% missed or false requests. Sonnet ×1 scored 1.00 at about 6× the cost. Haiku stays.
-- **Rehearsal** from `down -v`: steps 1–6 as written. Two fixes came out of it: the shared-tab identity bug (D-145) and step 2's persona (D-146). The GIF is `issue-09-demo-rehearsal.gif`.
-- **Tests:** 315 pass. **Dogfood:** 6 pass, 1 deferred (storage blocked). The GIF is `issue-09-per-tab-identity.gif`.
+  - `GET /api/sales/suggestions` (`?sort`, `?q`, plus the roadmap in the PM's order).
+  - `/sales`, with On the roadmap and All requests (search, Sort by), polling live.
+  - Demo step 6, with the later steps renumbered. The playbook was republished.
+  - A Sales/support view section in the PRD.
+- **Tests:** 330 pass (15 new). Each new test that passed on its first run was checked against a deliberately broken query to prove it can fail.
+- **Dogfood:** 10 of 10 pass on `pnpm seed dogfood` data. The GIF is `issue-10-sales-support-view.gif`. One `next dev` reload loop showed up on the first start and didn't come back after a restart (see Gotchas).

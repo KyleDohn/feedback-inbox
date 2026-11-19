@@ -88,6 +88,12 @@ Rank is computed by query, never stored. For each suggestion it counts **people*
 - A quiet count of messages with no product request in the last 7 days, linking to a read-only list.
 - A role switcher at the top (PM / Sales-support / Customer).
 
+## Sales/support view
+
+- `/sales`, read-only. **On the roadmap** lists the roadmap in the PM's order. **All requests** is every suggestion with its people, orgs, mentions and status, with a title search and a sort (people, orgs, mentions, newest). It polls like the PM list.
+- Rows don't open: a suggestion's detail is customers' words and contacts.
+- `GET /api/sales/suggestions` returns an allowlist of fields only (D-148, D-149).
+
 ## Customer view (demo)
 
 - An **Acting as** picker of sample seeded customers (or any email), a feedback form, and a **Send as email** panel that posts a realistic `.eml` (D-117).
@@ -141,8 +147,9 @@ Next.js (App Router) for UI and API, styled with Tailwind v4 design tokens (D-10
 3. An email with two asks plus a signature and quoted thread, which splits into two requests.
 4. A thank-you that doesn't appear anywhere and only moves the count.
 5. PM fixes: merge, move, roadmap.
-6. Fault injection, then Needs attention, then Retry.
-7. The eval summary.
+6. The sales/support view: the roadmap the PM just set, with no quotes or contacts (issue 10).
+7. Fault injection, then Needs attention, then Retry.
+8. The eval summary.
 
 ## Delivery plan
 
