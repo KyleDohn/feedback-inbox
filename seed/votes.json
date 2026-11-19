@@ -1,0 +1,9 @@
+{
+  "about": "Hand-written votes that pnpm seed adds after seed/snapshot.json (issue 11). Keyed by suggestion title plus an org domain or a person's email, so they survive a snapshot re-export. They avoid the counts docs/demo.md quotes.",
+  "votes": [
+    { "suggestion": "Bulk edit shipment dates", "org": "cobalt-couriers.example", "role": "sales" },
+    { "suggestion": "Record an audit log of account activity", "email": "noah.brooks@outlook.com", "role": "sales" },
+    { "suggestion": "Export reports to spreadsheet format", "email": "raj.patel@oakridge.example", "role": "sales" },
+    { "suggestion": "Display costs in multiple currencies", "org": "quillmart.example", "role": "pm", "note": "Raised on the Quillmart renewal call. They bill customers in EUR and GBP." }
+  ]
+}

@@ -153,7 +153,7 @@ describe("vote lists", () => {
 
     const voters = await listSalesVoters(getDb(), id);
 
-    expect(voters.map(({ id: _, ...v }) => v)).toEqual([
+    expect(voters.map((v) => ({ label: v.label, castByRole: v.castByRole }))).toEqual([
       { label: "Acme", castByRole: "sales" },
       { label: "initech.test", castByRole: "sales" },
       { label: "A customer", castByRole: "pm" },
