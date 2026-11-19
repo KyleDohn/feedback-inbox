@@ -74,3 +74,46 @@ describe("castVote and rank", () => {
     expect(await rank(id)).toEqual({ people: 1, orgs: 1, mentions: 1, votes: 1 });
   });
 });
+
+describe("castVote repeats and missing targets", () => {
+  it("answers exists for the same person voting twice, keeps the first note, and counts once", async () => {
+    const id = await bucket();
+    const first = await castVote(getDb(), { suggestionId: id, customer: { email: "jo@initech.test" }, role: "sales", note: "on a call" });
+
+    const second = await castVote(getDb(), { suggestionId: id, customer: { email: "JO@initech.test" }, role: "pm", note: "again" });
+
+    expect(second).toMatchObject({ outcome: "exists", vote: { note: "on a call", castByRole: "sales" } });
+    expect(second.outcome === "exists" && first.outcome === "created" && second.vote.id).toBe(first.outcome === "created" && first.vote.id);
+    expect(await rank(id)).toMatchObject({ votes: 1 });
+  });
+
+  it("answers exists for the same org voting twice", async () => {
+    const id = await bucket();
+    const acme = await org("Acme", "acme.test");
+    await castVote(getDb(), { suggestionId: id, customer: { orgId: acme }, role: "sales" });
+
+    const second = await castVote(getDb(), { suggestionId: id, customer: { orgId: acme }, role: "sales" });
+
+    expect(second.outcome).toBe("exists");
+    expect(await rank(id)).toMatchObject({ orgs: 1, votes: 1 });
+  });
+
+  it("keeps an org vote and a vote for a person at that org as two votes, one org", async () => {
+    const id = await bucket();
+    const acme = await org("Acme", "acme.test");
+    await castVote(getDb(), { suggestionId: id, customer: { orgId: acme }, role: "sales" });
+
+    await castVote(getDb(), { suggestionId: id, customer: { email: "ada@acme.test" }, role: "sales" });
+
+    expect(await rank(id)).toEqual({ people: 1, orgs: 1, mentions: 0, votes: 2 });
+  });
+
+  it("answers suggestion_missing and org_missing without writing anything", async () => {
+    const id = await bucket();
+    const acme = await org("Acme", "acme.test");
+
+    expect((await castVote(getDb(), { suggestionId: randomUUID(), customer: { orgId: acme }, role: "sales" })).outcome).toBe("suggestion_missing");
+    expect((await castVote(getDb(), { suggestionId: id, customer: { orgId: randomUUID() }, role: "sales" })).outcome).toBe("org_missing");
+    expect(await rank(id)).toMatchObject({ votes: 0 });
+  });
+});

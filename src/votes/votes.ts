@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import type { Executor } from "@/db/client";
 import { organizations, people, suggestions, votes } from "@/db/schema";
 import { upsertOrg, upsertPerson } from "@/ingest/upsert";
@@ -37,8 +37,20 @@ export async function castVote(
     const [vote] = await tx
       .insert(votes)
       .values({ suggestionId: input.suggestionId, ...customer, castByRole: input.role, note: input.note || null })
+      .onConflictDoNothing()
       .returning();
-    return { outcome: "created" as const, vote };
+    if (vote) return { outcome: "created" as const, vote };
+
+    const [existing] = await tx
+      .select()
+      .from(votes)
+      .where(
+        and(
+          eq(votes.suggestionId, input.suggestionId),
+          customer.personId ? eq(votes.personId, customer.personId) : and(isNull(votes.personId), eq(votes.orgId, customer.orgId!)),
+        ),
+      );
+    return { outcome: "exists" as const, vote: existing };
   });
 }
 
