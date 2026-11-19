@@ -4,7 +4,7 @@ Read this first every session, and update it at the end. `/finish-issue` does th
 
 ## Next up
 
-**Issue 11 is in review** on `issue/11-voting`, waiting for the PM's signoff. Once it's merged, every planned issue is done. After that:
+**Issue 11 is merged, so every planned issue is done.** Next:
 - **The PM rehearses the demo** on :3000 from a fresh seed (`docker compose run --rm web pnpm seed`), steps 5 to 8 at least (D-154). Follow `docs/demo.md` or the [demo playbook](https://claude.ai/artifact/Hfi4v2FTAFtayAKbadMZo9). Step 6 now includes a sales +1 (D-163).
 - **Rebuild the image first.** The compose image has to be rebuilt (`docker compose up --build -d`) so it picks up the `votes` migration and `seed/votes.json`.
 
@@ -24,7 +24,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 | 08 | PM curation | done | `issue/08-pm-curation` |
 | 09 | Demo readiness | done | `issue/09-demo-readiness` |
 | 10 | *Stretch:* Sales/support view | done | `issue/10-sales-support-view` |
-| 11 | *Stretch:* Voting | in-review | `issue/11-voting` |
+| 11 | *Stretch:* Voting | done | `issue/11-voting` |
 
 The must-haves are 01–06. If time runs short, cut voting first, then the sales view, then roadmap ordering.
 
@@ -112,7 +112,7 @@ Next.js and every `tsx` script (`worker`, `dogfood`, `db:*`, `seed`, `eval`, `sn
 
 ## Last session
 
-**2026-11-19, issue 11: voting** (`in-review`).
+**2026-11-19, issue 11: voting** (merged to `main`).
 - **Grilling:** Q1 to Q12, recorded as D-156 to D-165. Votes are for an org (by search) or a person (by exact email). They fold into people and orgs as distinct counts, and they follow merges and moves that empty a suggestion. Sales sees only org labels. Undo lives in the toast. The seed has 4 votes.
 - **Built:**
   - The `votes` table, and rank computed over a union of requests and votes.
