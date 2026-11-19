@@ -15,6 +15,8 @@ export function useToast() {
 }
 
 const DISMISS_MS = 5000;
+// Long enough to read the message and reach the Undo.
+const ACTION_DISMISS_MS = 10_000;
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -48,7 +50,7 @@ export function ToastRegion({ toasts, onDismiss }: { toasts: Toast[]; onDismiss:
 function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number) => void }) {
   useEffect(() => {
     if (toast.tone === "error") return;
-    const timer = setTimeout(() => onDismiss(toast.id), DISMISS_MS);
+    const timer = setTimeout(() => onDismiss(toast.id), toast.action ? ACTION_DISMISS_MS : DISMISS_MS);
     return () => clearTimeout(timer);
   }, [toast, onDismiss]);
 

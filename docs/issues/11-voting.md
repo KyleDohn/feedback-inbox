@@ -52,6 +52,28 @@ Agreed in grilling on 2026-11-19 (Q1 to Q12).
 - Seed: `seed/votes.json` and `src/seed`.
 - Docs: the PRD, `docs/demo.md` and the playbook.
 
+## Dogfood
+
+Run on `pnpm seed dogfood` data on :3001.
+
+**Happy path**
+- [ ] 1. The seeded +1s show in the PM list's and the sales view's +1s columns. The currencies suggestion's detail shows "+1 · Quillmart (via PM)" with its note.
+- [ ] 2. Sales gives a roadmap item a +1 for an org. The toast offers Undo, Orgs goes up by one and +1s by one, without a reload.
+- [ ] 3. Undo in that toast removes the +1, and the counts go back.
+- [ ] 4. Sales gives a +1 for a new free-mail person by email. People and Orgs each go up by one, and the drawer then lists them as "A customer".
+- [ ] 5. The PM gives a +1 from the detail page with a note. The +1s section shows it (via PM), and × removes it.
+- [ ] 6. Merging a suggestion that has a +1 brings the +1 to the target.
+
+**Bad input**
+- [ ] 7. A repeat +1 for the same customer says it was already there, and no count changes.
+- [ ] 8. Add +1 stays disabled with no org or email picked. A malformed email shows a field error. A note over 500 characters is refused by the API.
+- [ ] 9. An org search with no match explains how to +1 someone new.
+- [ ] 10. Wrong role: a customer's POST answers 403. The sales network responses carry no names, emails or notes.
+
+**Failure**
+- [ ] 11. If the suggestion is merged away while the sales drawer is open, Add +1 shows a "no longer exists" error, and the drawer stays usable.
+- [ ] 12. With the worker stopped, +1 still works, because voting doesn't use the pipeline.
+
 ## Outcome
 _Filled in by /finish-issue._
 
