@@ -51,6 +51,8 @@ Against `pnpm seed dogfood` data on :3001.
 
 The PM's status changes, rename and reorder were made through the PM API from the PM tab (curation was dogfooded in issue 08). The leak check compared every seeded name, email, org and quote with the API responses and the rendered page. The GIF is `issue-10-sales-support-view.gif`.
 
+- [x] **fixed** (PM's dogfood) Switching Viewing as no longer flashes the orange role error on the page being left. Fixed in `fix: no role error flash when switching Viewing as` (D-155). Checked with an observer recording every alert across PM → Sales → Customer → PM → Customer → Sales → PM: none appeared. Polling resumes after a switch, and opening `/sales` directly as Customer still shows the error.
+
 **Seen once, not reproduced:** on the first `pnpm dogfood` start, `/pm` went into an HMR full-reload loop (about 1,600 loads, each one "[HMR] connected" then a reload). Restarting the dev server on `main` and then on this branch didn't reproduce it, so it looks like a stale dev-server state rather than this issue's code.
 
 ## Outcome
@@ -58,10 +60,11 @@ The PM's status changes, rename and reorder were made through the PM API from th
 **Shipped**
 - `GET /api/sales/suggestions`, for sales and the PM. It returns an allowlist of fields, `?sort` and `?q`, plus the roadmap in the PM's order (D-148 to D-151).
 - `/sales`: a read-only page with On the roadmap and All requests (search, Sort by, count headers), polling live (D-152).
+- Switching Viewing as no longer flashes a role error on the page being left (D-155, from the PM's dogfood).
 - Demo step 6 in `docs/demo.md` and the playbook, which was republished. The later steps are renumbered (D-153).
 - A Sales/support view section in the PRD and step 6 in its demo flow.
 - **Tests:** 330 pass (15 new for the sales route).
-- **Dogfood:** 10 of 10 pass. The GIF is `issue-10-sales-support-view.gif`.
+- **Dogfood:** 10 of 10 pass, plus one fix from the PM's own dogfood. The GIF is `issue-10-sales-support-view.gif`.
 
 **Deviations from the plan**
 - `description` is left out of sales rows because nothing writes it (D-149).

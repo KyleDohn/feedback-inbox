@@ -567,3 +567,7 @@ Why: the issue merges before the demo. Using the Customer tab keeps the PM tab u
 
 **D-154 [change] The PM rehearses the full demo on :3000 as a separate task (planned for the night after this session). It's no longer part of issue 10. This issue's dogfood walked the new step 6 on `pnpm seed dogfood` data on :3001, with step 5's PM actions made first.**
 Why: it was the PM's call. The new step's script text is checked by dogfood, and the rehearsal covers the live parts.
+
+**D-155 [change] While a Viewing as switch is navigating, the page being left keeps the old role. `beginRoleSwitch` records the path being left. On that path, `useRole` returns the previous role and `usePoll` skips its ticks, until the switcher sees the new pathname (`endRoleSwitch`). The switcher itself reads `useSelectedRole`, which always gives the new choice (found by the PM while dogfooding).**
+Why: the role is saved before navigation, so the old page polled as the new role and briefly showed the orange "This role can't see this page" (or "This page is for the Customer role") before the new page loaded. Holding the old role also stops the PM list swapping its status pickers for tags mid-switch.
+

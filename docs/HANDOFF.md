@@ -97,6 +97,7 @@ Next.js and every `tsx` script (`worker`, `dogfood`, `db:*`, `seed`, `eval`, `sn
 - Suggestions are created only by moving requests into them (`POST /api/suggestions` with a client UUID). Don't add a way to create an empty one, since emptied suggestions are deleted (D-121).
 - To dogfood curation with realistic data, run `pnpm seed dogfood` (it resets `inbox_dogfood`).
 - Killing the worker that `pnpm dogfood` started stops web too. For a no-worker test, use `pnpm dogfood --no-worker`.
+- In pages, read the role with `useRole`, never `useSelectedRole`. During a Viewing as switch, `useRole` keeps the old role on the page being left, so it doesn't flash a 403 error (D-155). Only the switcher uses `useSelectedRole`.
 - The simulated identity (Viewing as, Acting as) is per tab, in sessionStorage. A new tab takes the last choice made in any tab (D-145). Browser automation can open a tab with separate storage, so in dogfood, open new tabs by cmd-clicking a link.
 - Don't run `docker compose down -v` before a demo, because it deletes the `models` volume and the first message then spends about 23s downloading the embedder. `docs/demo.md` has a warm-up step.
 - Inside containers, every `tsx` script prints ".env not found. Continuing without it." That's expected, because the image has no `.env` and compose passes the variables in.
@@ -108,7 +109,7 @@ Next.js and every `tsx` script (`worker`, `dogfood`, `db:*`, `seed`, `eval`, `sn
 ## Last session
 
 **2026-11-19, issue 10: sales/support view** (in review on `issue/10-sales-support-view`).
-- **Grilling:** Q1–Q10, recorded as D-148 to D-154.
+- **Grilling:** Q1–Q10, recorded as D-148 to D-154. D-155 came from the PM's own dogfood: no role-error flash when switching Viewing as.
   - Sales gets its own route with an allowlist of fields. `description` was dropped because nothing writes it.
   - All three statuses are shown, and search runs on the server.
   - Rows don't open.
