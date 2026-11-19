@@ -1,0 +1,11 @@
+From: "Sam Ortiz" <sam.ortiz.dispatch@gmail.example>
+To: feedback@routewise.example
+Subject: CSV export cuts off
+Message-ID: <h07-gmail-csv-bug@eval.routewise.example>
+Date: Sun, 15 Nov 2026 19:30:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Please fix the CSV export on the shipments report. It stops at 1,000 rows and we have about 4,000 a month, so the file is missing most of them. It used to work.
+
+Sam

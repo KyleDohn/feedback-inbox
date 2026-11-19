@@ -1,0 +1,19 @@
+From: "Hannah Cho" <hannah.cho@coastline.example>
+To: feedback@routewise.example
+Subject: Integration and drivers
+Message-ID: <h05-coastline-pod-callback@eval.routewise.example>
+Date: Sat, 14 Nov 2026 16:55:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi,
+
+Two things from the Coastline ops team.
+
+Our billing system needs to know the moment a shipment is delivered. Could Routewise send a POST to a URL we give you whenever a delivery is confirmed?
+
+Also, a mobile app for drivers where they can snap a photo as proof of delivery would remove a lot of paperwork.
+
+Cheers,
+Hannah Cho
+Coastline Distribution

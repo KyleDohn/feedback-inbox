@@ -71,3 +71,12 @@ describe("loadDataset", () => {
     expect(ds.signedOff).not.toBeNull();
   });
 });
+
+describe("the holdout set (eval/holdout)", () => {
+  it("loads cleanly: every message has gold, every quote is in its message, every cluster exists", () => {
+    const ds = loadDataset(path.resolve("eval/holdout"));
+    expect(ds.messages).toHaveLength(15);
+    const nonRequests = ds.messages.filter((m) => m.gold.length === 0).length;
+    expect(nonRequests).toBe(6);
+  });
+});

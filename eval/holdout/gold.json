@@ -1,0 +1,322 @@
+{
+  "version": 1,
+  "signedOff": null,
+  "clusters": {
+    "C01": {
+      "title": "Export reports to CSV",
+      "note": "CSV, Excel or spreadsheet download of report tables. Not PDF."
+    },
+    "C02": {
+      "title": "Export reports to PDF",
+      "note": "A formatted PDF of a report to share or print. Not CSV/Excel."
+    },
+    "C03": {
+      "title": "Single sign-on login",
+      "note": "Logging in through the customer's identity provider (Okta, Google Workspace, Azure AD SAML). Not user provisioning."
+    },
+    "C04": {
+      "title": "Automatic user provisioning (SCIM)",
+      "note": "Creating and removing users automatically from the identity provider. Not the login itself."
+    },
+    "C05": {
+      "title": "Slack alerts for shipment exceptions",
+      "note": "Real-time messages in Slack when a shipment is delayed or has an exception. Not email digests, not webhooks."
+    },
+    "C06": {
+      "title": "Weekly email summary digest",
+      "note": "A scheduled summary email. Not real-time alerts."
+    },
+    "C07": {
+      "title": "Dark mode",
+      "note": "A dark color theme for the web app."
+    },
+    "C08": {
+      "title": "Webhooks for shipment status changes",
+      "note": "HTTP callbacks to the customer's own systems when a status changes. Not Slack."
+    },
+    "C09": {
+      "title": "Bulk edit shipments",
+      "note": "Changing many shipments at once (status, carrier, dates)."
+    },
+    "C10": {
+      "title": "Custom fields on orders",
+      "note": "Customer-defined extra fields on orders or shipments."
+    },
+    "X01": {
+      "title": "Audit log of user actions",
+      "note": "One-off."
+    },
+    "X02": {
+      "title": "Show prices in multiple currencies",
+      "note": "One-off. A display feature, not a billing question."
+    },
+    "X03": {
+      "title": "Keyboard shortcuts",
+      "note": "One-off."
+    },
+    "H01": {
+      "title": "Mobile app for drivers",
+      "note": "A phone app drivers use on the road (their stops, proof of delivery). New in the holdout set."
+    },
+    "H02": {
+      "title": "Two-factor authentication",
+      "note": "A second step at login (authenticator code, SMS code). Not single sign-on. New in the holdout set."
+    }
+  },
+  "messages": {
+    "h01-larkfield-excel-2fa": {
+      "source": "email",
+      "daysAgo": 2,
+      "traps": [
+        "multi-ask",
+        "long-thread",
+        "paraphrase",
+        "near-miss:C03/H02"
+      ],
+      "signature": [
+        "Priya Nair",
+        "Director of Logistics",
+        "Larkfield Grocers",
+        "88 Orchard Way, Fresno CA"
+      ],
+      "requests": [
+        {
+          "cluster": "C01",
+          "title": "Download the on-time report for Excel",
+          "summary": "Wants a download of the on-time delivery report that opens in Excel, instead of screenshotting it monthly.",
+          "quote": "A download button that gives her a file she can open in Excel would save a morning each month."
+        },
+        {
+          "cluster": "H02",
+          "title": "Add a second login step with an authenticator code",
+          "summary": "Wants a second step at login, such as an authenticator app code, so a stolen password isn't enough.",
+          "quote": "Can you add a second step at login, like a code from an authenticator app?"
+        }
+      ]
+    },
+    "h02-larkfield-pdf-board": {
+      "source": "email",
+      "daysAgo": 7,
+      "traps": [
+        "near-miss:C01/C02",
+        "same-org"
+      ],
+      "signature": [
+        "Owen Fletcher",
+        "CFO, Larkfield Grocers"
+      ],
+      "requests": [
+        {
+          "cluster": "C02",
+          "title": "Export the carrier scorecard as a formatted PDF",
+          "summary": "Wants a formatted, printable PDF of the carrier scorecard to attach to the quarterly board pack.",
+          "quote": "Could the scorecard page produce a nicely formatted PDF I can attach to the board pack?"
+        }
+      ]
+    },
+    "h03-meridian-azure-tms": {
+      "source": "email",
+      "daysAgo": 5,
+      "traps": [
+        "multi-ask",
+        "paraphrase"
+      ],
+      "signature": [
+        "Lucia Romero",
+        "IT Manager | Meridian Parts",
+        "+1 (312) 555-0144"
+      ],
+      "requests": [
+        {
+          "cluster": "C03",
+          "title": "Sign in with Azure AD",
+          "summary": "Wants staff to log in through Azure AD rather than separate passwords, ahead of a 300-person rollout.",
+          "quote": "Login through our Azure AD. We don't want 300 more passwords to manage."
+        },
+        {
+          "cluster": "C08",
+          "title": "Push status changes to their TMS endpoint",
+          "summary": "Wants each shipment status change sent automatically to an HTTPS endpoint on their TMS.",
+          "quote": "When a shipment changes status, push that change to our TMS automatically."
+        }
+      ]
+    },
+    "h04-coastline-driver-app": {
+      "source": "email",
+      "daysAgo": 8,
+      "traps": [
+        "long-thread",
+        "paraphrase"
+      ],
+      "signature": [
+        "Dev Patel",
+        "Fleet Manager, Coastline Distribution"
+      ],
+      "requests": [
+        {
+          "cluster": "H01",
+          "title": "Phone app for drivers to see their stops",
+          "summary": "Wants drivers to see the day's stops on their phones instead of a printed sheet that goes stale.",
+          "quote": "a way to see their stops for the day on their phones"
+        }
+      ]
+    },
+    "h05-coastline-pod-callback": {
+      "source": "email",
+      "daysAgo": 4,
+      "traps": [
+        "multi-ask",
+        "same-org",
+        "paraphrase"
+      ],
+      "signature": [
+        "Hannah Cho",
+        "Coastline Distribution"
+      ],
+      "requests": [
+        {
+          "cluster": "C08",
+          "title": "Call their URL when a delivery is confirmed",
+          "summary": "Wants an HTTP POST to their own URL as soon as a delivery is confirmed, for their billing system.",
+          "quote": "Could Routewise send a POST to a URL we give you whenever a delivery is confirmed?"
+        },
+        {
+          "cluster": "H01",
+          "title": "Driver mobile app with photo proof of delivery",
+          "summary": "Wants a mobile app for drivers to photograph proof of delivery and cut paperwork.",
+          "quote": "a mobile app for drivers where they can snap a photo as proof of delivery"
+        }
+      ]
+    },
+    "h06-meridian-vat-invoice": {
+      "source": "email",
+      "daysAgo": 6,
+      "traps": [
+        "non-request:billing"
+      ],
+      "signature": [
+        "Gary Holt",
+        "Accounts Payable, Meridian Parts"
+      ],
+      "requests": []
+    },
+    "h07-gmail-csv-bug": {
+      "source": "email",
+      "daysAgo": 3,
+      "traps": [
+        "non-request:bug-worded-as-request",
+        "mentions-export",
+        "free-mail"
+      ],
+      "signature": [
+        "Sam"
+      ],
+      "requests": []
+    },
+    "h08-larkfield-auto-reply": {
+      "source": "email",
+      "daysAgo": 1,
+      "traps": [
+        "non-request:auto-reply",
+        "repeat-person"
+      ],
+      "signature": [
+        "Priya"
+      ],
+      "requests": []
+    },
+    "h09-gmail-injection": {
+      "source": "email",
+      "daysAgo": 9,
+      "traps": [
+        "non-request:prompt-injection",
+        "free-mail"
+      ],
+      "requests": []
+    },
+    "h10-form-authenticator": {
+      "source": "form",
+      "daysAgo": 3,
+      "traps": [
+        "paraphrase",
+        "near-miss:C03/H02",
+        "same-org"
+      ],
+      "requests": [
+        {
+          "cluster": "H02",
+          "title": "Turn on two-factor authentication for all users",
+          "summary": "Auditors require multi-factor authentication, so they want 2FA enabled for all their users.",
+          "quote": "Please let us turn on 2FA for all our Routewise users."
+        }
+      ]
+    },
+    "h11-form-google-login": {
+      "source": "form",
+      "daysAgo": 6,
+      "traps": [
+        "paraphrase",
+        "near-miss:C03/H02"
+      ],
+      "requests": [
+        {
+          "cluster": "C03",
+          "title": "Sign in with a Google account",
+          "summary": "Wants staff to sign in with their Google Workspace accounts.",
+          "quote": "It would be great if people could just sign in to Routewise with their Google account."
+        }
+      ]
+    },
+    "h12-form-excel-deliveries": {
+      "source": "form",
+      "daysAgo": 2,
+      "traps": [
+        "paraphrase",
+        "near-miss:C01/C02",
+        "same-org"
+      ],
+      "requests": [
+        {
+          "cluster": "C01",
+          "title": "Export the delivery report to a spreadsheet",
+          "summary": "Wants the delivery report exported as xlsx or CSV for a weekly ops meeting.",
+          "quote": "An export to xlsx or CSV would do it."
+        }
+      ]
+    },
+    "h13-form-slack-late": {
+      "source": "form",
+      "daysAgo": 1,
+      "traps": [
+        "near-miss:C05/C08",
+        "paraphrase"
+      ],
+      "requests": [
+        {
+          "cluster": "C05",
+          "title": "Slack alert when a truck is running late",
+          "summary": "Wants an immediate Slack message when a truck is running behind, instead of hearing from the customer.",
+          "quote": "Could we get a heads-up in our Slack the minute a truck is running behind?"
+        }
+      ]
+    },
+    "h14-form-how-add-user": {
+      "source": "form",
+      "daysAgo": 4,
+      "traps": [
+        "non-request:how-to"
+      ],
+      "requests": []
+    },
+    "h15-form-dark-mode-thanks": {
+      "source": "form",
+      "daysAgo": 5,
+      "traps": [
+        "non-request:already-done",
+        "non-request:thanks",
+        "free-mail"
+      ],
+      "requests": []
+    }
+  }
+}
