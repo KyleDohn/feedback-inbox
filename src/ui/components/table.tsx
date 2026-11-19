@@ -1,10 +1,13 @@
 import type { ReactNode, TdHTMLAttributes, ThHTMLAttributes } from "react";
 import { cx } from "./cx";
 
-/** A data table on a Panel surface. Scrolls sideways inside its box on narrow screens. */
+/**
+ * A data table on a Panel surface. Scrolls sideways inside its box on narrow screens. From `md` up it
+ * doesn't clip, so a dropdown in a cell (the list's status picker) can open past the last row.
+ */
 export function Table({ children, minWidth = "md" }: { children: ReactNode; minWidth?: "md" | "lg" }) {
   return (
-    <div className="overflow-x-auto rounded-sm border border-rule bg-surface">
+    <div className="overflow-x-auto rounded-sm md:overflow-visible border border-rule bg-surface">
       <table className={cx("w-full border-collapse", minWidth === "md" ? "min-w-160" : "min-w-200")}>{children}</table>
     </div>
   );

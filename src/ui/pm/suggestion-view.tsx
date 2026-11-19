@@ -17,8 +17,9 @@ import { apiFetch, useRole } from "@/ui/identity/identity";
 import { curation } from "./curation-api";
 import { MergeDrawer, MoveDrawer, type MoveDone } from "./curation-drawers";
 import { sortRequests, type RequestSort } from "./request-sort";
+import { SenderLine } from "./sender-line";
+import { StatusPicker, type Status } from "./status-picker";
 
-type Status = "open" | "roadmap" | "passed";
 
 export type DetailRequest = {
   id: string;
@@ -43,20 +44,12 @@ async function load(id: string): Promise<Detail> {
   return jsonOrThrow<Detail>(res);
 }
 
-const STATUS_OPTIONS: { value: Status; label: string }[] = [
-  { value: "open", label: "Open" },
-  { value: "roadmap", label: "Roadmap" },
-  { value: "passed", label: "Passed" },
-];
-
 const SORT_OPTIONS: { value: RequestSort; label: string }[] = [
   { value: "newest", label: "Newest first" },
   { value: "oldest", label: "Oldest first" },
   { value: "sender", label: "By sender" },
   { value: "org", label: "By org" },
 ];
-
-const CHANNEL: Record<DetailRequest["channel"], string> = { email: "Email", form: "Form" };
 
 /** The rename form that stands in for the title while the PM edits it. */
 function RenameForm({ title, onRename, onDone }: { title: string; onRename: (t: string) => Promise<boolean>; onDone: () => void }) {
@@ -187,18 +180,8 @@ export function SuggestionView({ id }: { id: string }) {
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <Listbox
-                inline
-                label="Status"
-                value={data.suggestion.status}
-                options={STATUS_OPTIONS}
-                onChange={(status) =>
-                  void act(
-                    () => curation.update(id, { status }),
-                    status === "roadmap" ? "Added to the end of the roadmap." : `Marked ${status}.`,
-                  )
-                }
-              />
+              <span className="text-md text-muted">Status</span>
+              <StatusPicker id={id} title={data.suggestion.title} status={data.suggestion.status} onChanged={refresh} />
               <Button onClick={() => setMerging(true)} disabled={rows.length === 0}>
                 Merge into…
               </Button>
@@ -242,7 +225,7 @@ export function SuggestionView({ id }: { id: string }) {
                     aria-label={`Select "${r.title}"`}
                     checked={selected.has(r.id)}
                     onChange={() => toggle(r.id)}
-                    className="mt-1 size-4 shrink-0 accent-accent"
+                    className="mt-1 size-4 shrink-0 cursor-pointer accent-accent"
                   />
                   <div className="grid min-w-0 flex-1 gap-2">
                     <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -255,9 +238,7 @@ export function SuggestionView({ id }: { id: string }) {
                       </span>
                     </div>
                     <CustomerWords quote>{r.quote}</CustomerWords>
-                    <p className="m-0 text-md text-muted">
-                      {r.senderName} · {r.org ?? "personal email"} · {CHANNEL[r.channel]}
-                    </p>
+                    <SenderLine name={r.senderName} org={r.org} channel={r.channel} />
                     <details className="text-md text-muted">
                       <summary className="cursor-pointer text-ink">Why it&apos;s here</summary>
                       <p className="m-0 mt-1.5 max-w-prose">{r.assignedBy === "pm" ? "Placed by the PM." : r.matchReason}</p>

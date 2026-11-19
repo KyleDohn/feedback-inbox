@@ -11,12 +11,13 @@ import { jsonOrThrow, usePoll } from "@/ui/hooks/use-poll";
 import { apiFetch, useRole } from "@/ui/identity/identity";
 import { NeedsAttention } from "./needs-attention";
 import { peopleBarWidth } from "./people-bar";
+import { StatusPicker, type Status } from "./status-picker";
 import { SuggestionStatus } from "./suggestion-status";
 
 type Suggestion = {
   id: string;
   title: string;
-  status: string;
+  status: Status;
   createdBy: "model" | "pm";
   reviewedAt: string | null;
   people: number;
@@ -54,7 +55,7 @@ function PeopleBar({ people, max }: { people: number; max: number }) {
 export function SuggestionList() {
   const [role] = useRole();
   const [sort, setSort] = useState<Sort>("people");
-  const { data, error } = usePoll(
+  const { data, error, refresh } = usePoll(
     `suggestions:${sort}:${role}`,
     () => apiFetch(`/api/suggestions?sort=${sort}`).then((r) => jsonOrThrow<{ suggestions: Suggestion[] }>(r)),
   );
@@ -118,7 +119,11 @@ export function SuggestionList() {
                     </span>
                   </Td>
                   <Td>
-                    <SuggestionStatus status={s.status} />
+                    {role === "pm" ? (
+                      <StatusPicker compact id={s.id} title={s.title} status={s.status} onChanged={refresh} />
+                    ) : (
+                      <SuggestionStatus status={s.status} />
+                    )}
                   </Td>
                   <Td className="whitespace-nowrap text-md text-muted">{formatDate(s.createdAt)}</Td>
                 </tr>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/ui/components/button";
+import { ConfirmDialog } from "@/ui/components/confirm-dialog";
 import { Drawer } from "@/ui/components/drawer";
 import { plural } from "@/ui/components/format";
 import { Loading } from "@/ui/components/states";
@@ -111,7 +112,7 @@ export function MoveDrawer({
   );
 }
 
-/** Merges this suggestion into another, after a confirm step. */
+/** Merges this suggestion into another. The PM picks the target in the drawer, then confirms in a dialog. */
 export function MergeDrawer({
   open,
   source,
@@ -146,42 +147,47 @@ export function MergeDrawer({
   }
 
   return (
-    <Drawer
-      open={open}
-      onClose={onClose}
-      title={confirming ? "Confirm merge" : "Merge into another suggestion"}
-      footer={
-        confirming ? (
-          <>
-            <Button variant="ghost" onClick={() => setConfirming(false)}>
-              Back
-            </Button>
-            <Button variant="primary" disabled={busy} onClick={submit}>
-              {busy ? "Merging…" : "Merge"}
-            </Button>
-          </>
-        ) : (
+    <>
+      <Drawer
+        open={open}
+        onClose={onClose}
+        title="Merge into another suggestion"
+        footer={
           <>
             <Button variant="ghost" onClick={onClose}>
               Cancel
             </Button>
             <Button variant="primary" disabled={!target} onClick={() => setConfirming(true)}>
-              Continue
+              Merge…
             </Button>
           </>
-        )
-      }
-    >
-      {error && <p className="m-0 text-md text-danger">{error}</p>}
-      {failed && <p role="alert" className="m-0 mb-4 text-md text-danger">{failed}</p>}
-      {!lists && !error && <Loading label="Loading suggestions" />}
-      {lists && !confirming && <SuggestionPicker all={lists.all} exclude={[source.id]} value={value} onChange={setValue} />}
-      {confirming && target && (
-        <p className="m-0 text-base">
-          Move {plural(source.requestCount, "request", "requests")} into <strong>{target.title}</strong> and delete{" "}
-          <strong>{source.title}</strong>. This can&apos;t be undone.
-        </p>
-      )}
-    </Drawer>
+        }
+      >
+        {error && <p className="m-0 text-md text-danger">{error}</p>}
+        {!lists && !error && <Loading label="Loading suggestions" />}
+        {lists && <SuggestionPicker all={lists.all} exclude={[source.id]} value={value} onChange={setValue} />}
+      </Drawer>
+      {/* A sibling of the drawer, not a child, so its close event never reaches the drawer. */}
+      <ConfirmDialog
+        open={open && confirming && !!target}
+        title="Merge these suggestions?"
+        confirmLabel="Merge"
+        busyLabel="Merging…"
+        busy={busy}
+        error={failed}
+        onConfirm={submit}
+        onCancel={() => {
+          setConfirming(false);
+          setFailed(null);
+        }}
+      >
+        {target && (
+          <p className="m-0">
+            Move {plural(source.requestCount, "request", "requests")} into <strong>{target.title}</strong> and delete{" "}
+            <strong>{source.title}</strong>. This can&apos;t be undone.
+          </p>
+        )}
+      </ConfirmDialog>
+    </>
   );
 }

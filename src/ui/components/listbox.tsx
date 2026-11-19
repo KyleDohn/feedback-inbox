@@ -26,6 +26,8 @@ function Check() {
  * Home and End move, Enter or Space picks, and Escape or a click outside closes it.
  *
  * With `icon`, the trigger is an icon-only button (give it `label`) and the menu aligns to the right.
+ * `compact` makes a small trigger for a table cell, and `tone` replaces the trigger's border and text
+ * colours (the status picker colours Roadmap green).
  */
 export function Listbox<T extends string>({
   value,
@@ -34,6 +36,8 @@ export function Listbox<T extends string>({
   label,
   icon,
   inline,
+  compact,
+  tone,
   className,
 }: {
   value: T;
@@ -44,6 +48,8 @@ export function Listbox<T extends string>({
   icon?: ReactNode;
   /** Size the button to its content instead of filling the row. */
   inline?: boolean;
+  compact?: boolean;
+  tone?: string;
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -114,7 +120,7 @@ export function Listbox<T extends string>({
   }
 
   return (
-    <div ref={root} className={cx("relative", icon || inline ? "inline-block" : "block", className)}>
+    <div ref={root} className={cx("relative", icon || inline || compact ? "inline-block" : "block", className)}>
       <button
         ref={button}
         type="button"
@@ -125,8 +131,15 @@ export function Listbox<T extends string>({
         onClick={() => (open ? close() : show())}
         onKeyDown={onButtonKey}
         className={cx(
-          "cursor-pointer rounded-sm border border-rule-strong bg-surface text-ink hover:bg-neutral-soft",
-          icon ? "flex size-9 items-center justify-center text-muted hover:text-ink" : cx("inline-flex min-h-9 items-center justify-between gap-2 px-2.5 py-1.5 text-left", !inline && "w-full"),
+          "cursor-pointer rounded-sm border bg-surface hover:bg-neutral-soft active:translate-y-px",
+          tone ?? "border-rule-strong text-ink",
+          icon
+            ? "flex size-9 items-center justify-center text-muted hover:text-ink"
+            : cx(
+                "inline-flex items-center justify-between text-left",
+                compact ? "min-h-7 gap-1.5 px-2 py-0.5 text-sm" : "min-h-9 gap-2 px-2.5 py-1.5",
+                !inline && !compact && "w-full",
+              ),
         )}
       >
         {icon ?? (

@@ -13,7 +13,7 @@ function Option({ name, checked, onSelect, children }: { name: string; checked: 
         checked ? "border-accent bg-accent-soft" : "border-rule hover:bg-neutral-soft",
       )}
     >
-      <input type="radio" name={name} checked={checked} onChange={onSelect} className="accent-accent" />
+      <input type="radio" name={name} checked={checked} onChange={onSelect} className="cursor-pointer accent-accent" />
       <span className="min-w-0 flex-1">{children}</span>
     </label>
   );
