@@ -488,3 +488,15 @@ Why: "Rank counts update immediately" is an acceptance criterion.
 
 **D-131 The detail page always shows a selection bar above the requests. With nothing ticked it reads "Tick requests to move several at once" (found in dogfood).** Rename sits in the header rather than inside the `<h1>`, and while editing, a form replaces the heading.
 Why: The bar appearing on the first tick pushed the list down under the cursor, and the button inside the heading made screen readers read "…deliveryRename".
+
+**D-132 Every button shows a pointer and sinks a pixel when pressed. This is set in `Button` and the `Listbox` trigger, and checkboxes and radios get a pointer too (PM dogfood).**
+Why: The PM found most buttons gave no hover or press feedback, which made the app feel unfinished.
+
+**D-133 [change: PRD] Status is a `StatusPicker` dropdown (border and chevron, Roadmap in green) on both the detail page and each list row. On the detail page it has a visible "Status" label (PM dogfood).** Sales and Customer still see the plain tag on the list. From `md` up, `Table` no longer clips its overflow, so a dropdown in the last row isn't cut off.
+Why: The PM couldn't tell that "Open" was clickable, and wanted to triage without opening each suggestion. It reuses `PATCH /api/suggestions/:id`, so the API is unchanged.
+
+**D-134 Each detail row's sender line has three parts, each with an icon and a screen-reader label: the sender's name in bold, the org (or "No org (personal email address)"), and "Sent by email" or "Sent through the web form" (PM dogfood).** This replaces D-126's "sender · org · channel" text.
+Why: The PM couldn't tell the name, the org and the email channel apart. "Personal email" and the "Email" channel read as the same thing.
+
+**D-135 The merge confirm is a centred `ConfirmDialog` over the drawer, not a second step inside it (PM dogfood).** The drawer picks the target, then "Merge…" opens the dialog. Cancel or Escape closes only the dialog. The dialog is a sibling of the drawer, so its close event never reaches the drawer.
+Why: The PM expects a destructive, can't-undo action to ask in a dialog.

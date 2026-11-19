@@ -100,7 +100,7 @@ Next.js reads `.env`, but `pnpm worker`, `pnpm dogfood` and the `db:*` scripts d
 ## Last session
 
 **2026-11-18, issue 08: PM curation** (in review on `issue/08-pm-curation`).
-- **Grilling:** Q1–Q14, recorded as D-119 to D-131. The move picker shows the nearest suggestions by embedding with no scores (the PM's call), creating happens only through a move, there's no undo, and the roadmap is reordered with up/down.
+- **Grilling:** Q1–Q14, recorded as D-119 to D-131 (D-132 to D-135 came from the PM's dogfood). The move picker shows the nearest suggestions by embedding with no scores (the PM's call), creating happens only through a move, there's no undo, and the roadmap is reordered with up/down.
 - **Built:**
   - `src/curation/` with move, create, merge, rename/status, review and roadmap order, each one transaction under one lock order.
   - Thin PM-only routes, plus `GET /api/suggestions/nearest` and `/api/roadmap`.
@@ -108,4 +108,5 @@ Next.js reads `.env`, but `pnpm worker`, `pnpm dogfood` and the `db:*` scripts d
   - The detail page's actions, the move and merge drawers, and `/pm/roadmap`.
 - **Tests:** 309 pass.
 - **Dogfood:** 19 of 19, with 4 UI fixes (duplicate drawer keys, rename inside the heading, picker search grouping, selection-bar layout shift). The recording is `issue-08-pm-curation.gif`.
+- **PM's own dogfood:** all 12 steps work. Four UX changes followed (D-132 to D-135): button press feedback, a status dropdown on the list and detail page, a labelled sender line, and the merge confirm as a dialog. The base components gained `ConfirmDialog`, and `Listbox` gained `compact` and `tone`.
 - **Follow-ups filed in 09:** `pnpm seed dogfood`, and the narrow seed titles for demo step 5.

@@ -110,6 +110,16 @@ Run against `inbox_dogfood` loaded from `seed/snapshot.json`. The recording is `
 - [x] F1. Web server stopped mid-action: the drawer shows "Can't reach the server, so nothing was changed", and the drawer stays open. **pass**. A network failure on move showed "Can't reach the server, so nothing was changed", and the drawer kept its choice. Simulated in the tab, since `pnpm dogfood` stops web and worker together.
 - [x] F2. Worker stopped: curation still works, since it doesn't depend on the worker. **pass**. A rename with the worker stopped (`--no-worker`) answered 200.
 
+**PM's own dogfood (2026-11-18)**
+
+The PM ran the 12-step checklist themselves. All 12 work, and their feedback led to four changes:
+- [x] P1. Buttons had no pointer or press feedback. **fixed** (D-132)
+- [x] P2. Status didn't look clickable, and the PM wanted to change it from the list. **fixed** (D-133). Checked in the app: the last row's picker opens past the table, and setting Roadmap updated "Roadmap (N)" with a toast.
+- [x] P3. The sender's name, org and channel were hard to tell apart. **fixed** (D-134)
+- [x] P4. The merge confirm should be a dialog. **fixed** (D-135). Escape closes only the dialog, and the drawer stays open.
+
+The PM agreed with the four UX questions: Suggested without scores, the always-shown selection bar, Rename's place and where merge lands.
+
 ## Outcome
 
 **Shipped**
@@ -136,6 +146,7 @@ Run against `inbox_dogfood` loaded from `seed/snapshot.json`. The recording is `
 - **Matcher race:** the plan said to catch the foreign-key violation. Instead the matcher locks its target `FOR SHARE` and retries when the row is gone, which waits for the PM's transaction rather than failing (D-128).
 - **Picker while searching:** it shows one merged list instead of Suggested plus All (dogfood, D-119).
 - **Detail layout:** the selection bar is always shown, and Rename moved out of the heading (dogfood, D-131).
+- **From the PM's dogfood:** status can be changed from the list too, the sender line is labelled with icons, the merge confirm is a dialog, and buttons give press feedback (D-132 to D-135).
 
 **Follow-ups**
 - **Filed in 09:** a `pnpm seed dogfood` target, and using the seed's narrow titles in demo step 5.

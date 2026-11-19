@@ -75,7 +75,7 @@ Rank is computed by query, never stored. For each suggestion it counts **people*
 
 ## PM view
 
-- Suggestion list: title, people, orgs, mentions, status and a "New" badge (model-created and not yet reviewed). Sortable by each count and by newest.
+- Suggestion list: title, people, orgs, mentions, status and a "New" badge (model-created and not yet reviewed). Sortable by each count and by newest. The PM can change a status straight from the list (D-133).
 - Suggestion detail: its requests, each with the quote, sender, org, channel, date and the model's match reason. Sortable.
 - Actions: **move** one or more requests to another suggestion or into a new one, **merge** A into B, **rename**, set status **open / roadmap / passed**, and **reorder** the roadmap.
   - **Creating:** a suggestion is created only by moving requests into it, so empty suggestions never exist (D-121).
