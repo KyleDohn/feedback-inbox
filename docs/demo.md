@@ -28,7 +28,7 @@ Do this at least 10 minutes before you start.
 
 **Point out:**
 - Suggestions are ranked by how many people and organisations asked. The bar before each count is people.
-- "Export reports to spreadsheet format" and "Post real-time alerts to chat channels" lead with 5 requests each.
+- "Export reports to spreadsheet format" leads with 5 people. "Post real-time alerts to chat channels" has more requests (5) but fewer people (4), so it ranks lower. Ranking counts people, not repeat asks.
 - The quiet line under the list counts messages with no product request. They're counted, never triaged.
 - Open "Export reports to spreadsheet format". Each request leads with the customer's own words. "Why it's here" holds the model's reason, and the sender line gives person, org and channel.
 
@@ -36,13 +36,15 @@ Do this at least 10 minutes before you start.
 
 ## 2. A paraphrased duplicate joins its bucket
 
-**In the Customer tab:** pick **Elena Rossi (Harbor & Pine Co.)** under Acting as, then send this in the form:
+**In the Customer tab:** pick **Priya Natarajan (Bluepeak Retail)** under Acting as, then send this in the form:
 
 > Could your system call a URL on our side whenever a delivery is completed? We want our ERP to update itself.
 
 **Point out:** the message never says "webhook" or "shipment".
 
-**In the PM tab:** within about 10 seconds, "Send webhooks on shipment delivery" goes from 4 requests to 5. Open it to show the new request on top, and open "Why it's here" to read the model's reason.
+**In the PM tab:** within about 10 seconds, "Send webhooks on shipment delivery" goes from 4 people at 3 orgs to 5 people at 4 orgs, and climbs the list. Open it to show the new request on top, and open "Why it's here" to read the model's reason.
+
+Use Priya because she isn't in that bucket yet. A customer who already is (Elena, for example) adds a request but doesn't move the people count, so the rank doesn't change.
 
 **Expect:** the suggestion count stays at 13 and requests go up to 42.
 
@@ -56,8 +58,8 @@ Do this at least 10 minutes before you start.
 - a quoted reply from the account team
 
 **In the PM tab:**
-- "Add dark mode theme to dashboard" goes from 4 to 5.
-- "Add single sign-on login via identity provider" goes from 4 to 5.
+- "Add dark mode theme to dashboard" goes from 4 people to 5 and moves to the top. Priya, from step 2, was already in it, so Marcus is its fifth.
+- "Add single sign-on login via identity provider" goes from 4 people to 5.
 - On either detail page, the quote is just the ask. No signature, address, phone number or quoted text appears.
 
 **Expect:** 13 suggestions from 44 requests.
@@ -97,14 +99,14 @@ FAULT_INJECT=extract docker compose up -d worker
 
 > Could the delivery report show the driver's name next to each stop?
 
-**In the PM tab:** within about 40 seconds, after its automatic retries, the message lands in **Needs attention** with the error `model_unavailable`. Point out that a failed message is never lost, and that the strip shows when, why and how many attempts.
+**In the PM tab:** after about 30 seconds and 3 attempts, the message lands in **Needs attention** with the reason "The AI service was down or overloaded" and the code `model_unavailable`. Fill the wait by explaining the retries. Point out that a failed message is never lost, and that the strip shows who sent it, when, how many attempts it took and why it failed.
 
 **In the terminal:** clear the fault.
 ```sh
 docker compose up -d worker
 ```
 
-**In the PM tab:** click **Retry**. The message leaves Needs attention and its request appears, either as a new suggestion or joining one.
+**In the PM tab:** click **Retry**. Within about 10 seconds the strip clears and the request appears. In rehearsal it became a new suggestion, "Show driver name on report stops".
 
 ## 7. How good is it?
 
