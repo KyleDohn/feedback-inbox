@@ -4,7 +4,7 @@ Read this first every session, and update it at the end. `/finish-issue` does th
 
 ## Next up
 
-**Issue 09: demo readiness** (`docs/issues/09-demo-readiness.md`) is next. Start it with `/next-issue`.
+**Issue 09 is in review** and waits for the PM's signoff. After it merges, the must-haves and 07–09 are done. Next are the stretch issues: **10, sales/support view** (`docs/issues/10-sales-support-view.md`), then 11, voting. Start with `/next-issue`. To give the demo, follow `docs/demo.md`.
 
 ## Issue status
 
@@ -20,7 +20,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 | 06 | Eval harness and seed data | done | `issue/06-eval-and-seed` |
 | 07 | Design system and theme | done | `issue/07-design-system` |
 | 08 | PM curation | done | `issue/08-pm-curation` |
-| 09 | Demo readiness | in-progress | `issue/09-demo-readiness` |
+| 09 | Demo readiness | in-review | `issue/09-demo-readiness` |
 | 10 | *Stretch:* Sales/support view | todo | |
 | 11 | *Stretch:* Voting | todo | |
 
@@ -95,17 +95,24 @@ Next.js and every `tsx` script (`worker`, `dogfood`, `db:*`, `seed`, `eval`, `sn
 - Suggestions are created only by moving requests into them (`POST /api/suggestions` with a client UUID). Don't add a way to create an empty one, since emptied suggestions are deleted (D-121).
 - To dogfood curation with realistic data, run `pnpm seed dogfood` (it resets `inbox_dogfood`).
 - Killing the worker that `pnpm dogfood` started stops web too. For a no-worker test, use `pnpm dogfood --no-worker`.
+- The simulated identity (Viewing as, Acting as) is per tab, in sessionStorage. A new tab takes the last choice made in any tab (D-145). Browser automation can open a tab with separate storage, so in dogfood, open new tabs by cmd-clicking a link.
+- Don't run `docker compose down -v` before a demo, because it deletes the `models` volume and the first message then spends about 23s downloading the embedder. `docs/demo.md` has a warm-up step.
+- Inside containers, every `tsx` script prints ".env not found. Continuing without it." That's expected, because the image has no `.env` and compose passes the variables in.
+- Never tune prompts on `eval/holdout`. Its numbers are the ones the demo quotes.
 
 ## Last session
 
-**2026-11-18, issue 08: PM curation** (merged to `main`).
-- **Grilling:** Q1–Q14, recorded as D-119 to D-131 (D-132 to D-135 came from the PM's dogfood). The move picker shows the nearest suggestions by embedding with no scores (the PM's call), creating happens only through a move, there's no undo, and the roadmap is reordered with up/down.
+**2026-11-19, issue 09: demo readiness** (in review).
+- **Grilling:** Q1–Q12, recorded as D-136 to D-146.
+  - The demo runs on compose :3000, with all input through the customer page.
+  - Step 5 merges a live SMS ask rather than spreadsheet export, which would have merged CSV with PDF.
+  - The holdout set got the PM's one-time signoff, made outside the demo.
 - **Built:**
-  - `src/curation/` with move, create, merge, rename/status, review and roadmap order, each one transaction under one lock order.
-  - Thin PM-only routes, plus `GET /api/suggestions/nearest` and `/api/roadmap`.
-  - A matcher retry when the PM deletes its chosen suggestion mid-match.
-  - The detail page's actions, the move and merge drawers, and `/pm/roadmap`.
-- **Tests:** 309 pass.
-- **Dogfood:** 19 of 19, with 4 UI fixes (duplicate drawer keys, rename inside the heading, picker search grouping, selection-bar layout shift). The recording is `issue-08-pm-curation.gif`.
-- **PM's own dogfood:** all 12 steps work. Four UX changes followed (D-132 to D-135): button press feedback, a status dropdown on the list and detail page, a labelled sender line, and the merge confirm as a dialog. The base components gained `ConfirmDialog`, and `Listbox` gained `compact` and `tone`.
-- **Follow-ups filed in 09:** `pnpm seed dogfood`, and the narrow seed titles for demo step 5.
+  - `docs/demo.md` and the README's "Run the demo" section.
+  - `eval/holdout` (15 messages) and `pnpm eval --dataset`.
+  - `.env` loading for the `tsx` scripts.
+  - `pnpm seed [inbox|dogfood]`.
+  - Per-tab identity.
+- **Eval:** on the holdout set, Haiku ×3 scored F1 0.96 (0.89–1.00) with precision 1.00 and 0% missed or false requests. Sonnet ×1 scored 1.00 at about 6× the cost. Haiku stays.
+- **Rehearsal** from `down -v`: steps 1–6 as written. Two fixes came out of it: the shared-tab identity bug (D-145) and step 2's persona (D-146). The GIF is `issue-09-demo-rehearsal.gif`.
+- **Tests:** 315 pass. **Dogfood:** 6 pass, 1 deferred (storage blocked). The GIF is `issue-09-per-tab-identity.gif`.

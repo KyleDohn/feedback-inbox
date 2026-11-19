@@ -123,10 +123,11 @@ The role switcher sends an `x-role` header, and the Customer role also sends `x-
 - **What can be tuned:** the run takes options for model, effort and prompt version, and prompts are versioned files.
 - **Outputs:** each run writes `eval/results/<timestamp>.json` with its config, prompt hashes, metrics, tokens, cost and latency. `pnpm eval:compare a b` diffs two runs.
 - **Targets:** these are starting points, revised once real numbers exist.
+- **Holdout set:** `eval/holdout` holds 15 more PM-signed-off messages that the prompts were never tuned on (`pnpm eval --dataset holdout`). Quality numbers quoted outside the team come from it, never from the main set (D-141, D-142).
 
 ## Seed data
 
-`pnpm snapshot:export` dumps the `inbox_eval` database after a real eval run, embeddings included, to `seed/snapshot.json`. `pnpm seed` resets `inbox` from it with no API calls, so live demo messages match against real seeded buckets.
+`pnpm snapshot:export` dumps the `inbox_eval` database after a real eval run, embeddings included, to `seed/snapshot.json`. `pnpm seed` resets `inbox` (or `inbox_dogfood` with `pnpm seed dogfood`) from it with no API calls, so live demo messages match against real seeded buckets.
 
 ## Stack
 

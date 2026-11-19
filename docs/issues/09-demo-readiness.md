@@ -71,4 +71,22 @@ The UI change in this issue is that the simulated identity (Viewing as and Actin
 The recording is `issue-09-per-tab-identity.gif`.
 
 ## Outcome
-_Filled in by /finish-issue._
+
+**Shipped**
+- **`docs/demo.md`:** the 7-step script, with exact messages, personas and expected counts, a pre-demo setup, the fault-injection commands and a recovery table. Rehearsed from `docker compose down -v`, then up, then seed: steps 1–6 were observed as written, and step 7 ran on the holdout results.
+- **Holdout set:** `eval/holdout` (15 messages, signed off by the PM with no edits) and `pnpm eval --dataset holdout`. Haiku ×3 scored F1 0.96 (0.89–1.00) with precision 1.00 and perfect extraction. Sonnet ×1 scored 1.00 at about 6× the cost, so Haiku stays (D-142).
+- **Scripts:** the `tsx` scripts read `.env`, `pnpm seed [inbox|dogfood]` added a dogfood target, and seeding works inside compose (`docker compose run --rm web pnpm seed`).
+- **README:** a "Run the demo" section that needs only Docker and an API key.
+- **Fix from the rehearsal:** the simulated identity is kept per tab, so the PM and Customer tabs can sit side by side (D-145).
+- **Tests:** 315 pass. New: the holdout load check, the results `dataset`, `eval:compare` reading old files as main, and `seedTarget`.
+
+**Deviations from the plan**
+- Step 5 merges a live SMS ask rather than the issue's spreadsheet-export merge, which would have merged CSV with PDF (D-137).
+- Step 2 is sent as Priya rather than Elena, so the people count and rank move (D-146).
+- Pre-demo setup warms the embedding model with a throwaway message. The worker still loads it lazily (D-140).
+- The rehearsal GIF is kept outside the repo (Downloads), like the dogfood recordings.
+
+**Follow-ups**
+- Check the identity fallback with site storage blocked (private mode). Chrome automation can't do it (dogfood item 6).
+- In the containers, Node prints ".env not found. Continuing without it." on every `tsx` script. It's harmless. Silence it if it bothers anyone during a demo.
+- The "Feedback Inbox" home link always goes to `/pm`, whatever the role. This was seen in dogfood, predates this issue and was left alone.
