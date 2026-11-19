@@ -20,6 +20,7 @@ A rehearsed, reliable live demo.
 - From 06: the Sonnet-vs-Haiku comparison is saturated (both scored 1.0, D-099). The holdout set is also where the two can be told apart.
 
 - **From 08:** `pnpm seed` can only load into `inbox`. Dogfooding curation needs realistic buckets, so issue 08 loaded `seed/snapshot.json` into `inbox_dogfood` with a throwaway script. Add a target (`pnpm seed dogfood`) so `pnpm db:reset dogfood && pnpm seed dogfood` sets up a curation dogfood.
+- **From 09 (dogfood):** check the identity fallback with site storage blocked (private mode, or cookies blocked for localhost). It can't be automated in Chrome.
 - **From 08:** demo step 5 (PM fixes) can use the seed's narrow titles. For example, rename "Send webhooks on shipment delivery", and merge "Export reports to spreadsheet format" with its near neighbours.
 
 ## Plan
@@ -54,6 +55,20 @@ Agreed in grilling on 2026-11-18.
 4. Open `:3000/pm` and follow `docs/demo.md`.
 
 **Rehearsal.** Claude runs the full script in Chrome from `docker compose down -v`, wiping the model volume too so the first-download delay shows up. Claude fixes what breaks, records the GIF and re-seeds `inbox`. The PM then does their own run-through at signoff.
+
+## Dogfood
+
+The UI change in this issue is that the simulated identity (Viewing as and Acting as) is now kept per tab. The full demo rehearsal (steps 1–7) ran separately against `inbox` on :3000.
+
+- [x] **Pass.** Happy: a PM tab and a Customer tab side by side. Switching the second tab to Customer leaves the first polling as PM. Its API calls all return 200. Before the fix, the rehearsal hit this as a bug (commit "fix: keep the simulated identity per tab").
+- [x] **Pass.** Happy: a new tab starts with the role chosen most recently in any tab. Checked with a tab opened by cmd-click. A tab created by the automation tool used separate site storage, so it wasn't a valid test.
+- [x] **Pass.** Happy: reloading a tab keeps that tab's own role, even after another tab changed role.
+- [x] **Pass.** Happy: two Customer tabs acting as different customers each send as their own customer and list their own submissions. The database shows the right sender.
+- [x] **Pass.** Bad input: a Customer tab opening `/pm` shows the role message and no data.
+- [x] **Deferred.** Bad input: storage unavailable (private mode). The identity falls back to memory for the page. Chrome automation can't block site storage. The new sessionStorage calls sit inside the same try/catch and in-memory fallback as before. Added to the follow-ups.
+- [x] **Pass.** Failure: with the worker stopped, a customer's message stays Received in their tab while the PM tab keeps working. After a restart it finishes in about 9s.
+
+The recording is `issue-09-per-tab-identity.gif`.
 
 ## Outcome
 _Filled in by /finish-issue._
