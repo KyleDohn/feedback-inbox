@@ -21,7 +21,7 @@ The status table lives only here. Values are `todo`, `in-progress`, `in-review` 
 | 07 | Design system and theme | done | `issue/07-design-system` |
 | 08 | PM curation | done | `issue/08-pm-curation` |
 | 09 | Demo readiness | done | `issue/09-demo-readiness` |
-| 10 | *Stretch:* Sales/support view | todo | |
+| 10 | *Stretch:* Sales/support view | in-progress | `issue/10-sales-support-view` |
 | 11 | *Stretch:* Voting | todo | |
 
 The must-haves are 01–06. If time runs short, cut voting first, then the sales view, then roadmap ordering.
