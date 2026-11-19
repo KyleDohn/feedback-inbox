@@ -1,7 +1,7 @@
-// pnpm eval [--stage extract|match|all] [--runs N] [--extract-model M] [--match-model M]
+// pnpm eval [--dataset main|holdout] [--stage extract|match|all] [--runs N] [--extract-model M] [--match-model M]
 //           [--effort E] [--extract-effort E] [--prompt extract.v1,match.v1] [--max-cost USD]
 //           [--seed N] [--threshold X]
-// Runs the pipeline over eval/dataset against inbox_eval with real API calls, and writes
+// Runs the pipeline over eval/dataset (main) or eval/holdout against inbox_eval with real API calls, and writes
 // eval/results/<timestamp>.json.
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -15,7 +15,7 @@ import { createBgeEmbedder } from "../src/pipeline/embedder";
 import { createHaikuExtractor, EXTRACT_MODEL, type Effort } from "../src/pipeline/haiku-extractor";
 import { DEFAULT_PROMPT, getPrompt } from "../src/pipeline/prompts";
 import { loadDataset } from "../src/eval/dataset";
-import { runEval, type EvalStage } from "../src/eval/run";
+import { runEval, type EvalDatasetName, type EvalStage } from "../src/eval/run";
 import { formatSummary } from "../src/eval/summary";
 import { migrateDatabase } from "./migrate";
 
@@ -24,6 +24,7 @@ const EFFORTS = ["low", "medium", "high", "xhigh", "max"];
 
 const { values: args } = parseArgs({
   options: {
+    dataset: { type: "string", default: "main" },
     stage: { type: "string", default: "all" },
     runs: { type: "string", default: "1" },
     "extract-model": { type: "string", default: EXTRACT_MODEL },
@@ -54,7 +55,10 @@ const extractPrompt = getPrompt("extract", prompts.extract ?? DEFAULT_PROMPT.ext
 const matchPrompt = getPrompt("match", prompts.match ?? DEFAULT_PROMPT.match);
 const seed = args.seed ? Number(args.seed) : Math.floor(Math.random() * 1_000_000);
 
-const dataset = loadDataset(path.resolve("eval/dataset"));
+const DATASET_DIRS: Record<EvalDatasetName, string> = { main: "eval/dataset", holdout: "eval/holdout" };
+const datasetName = args.dataset as EvalDatasetName;
+if (!(datasetName in DATASET_DIRS)) fail("--dataset must be main or holdout");
+const dataset = loadDataset(path.resolve(DATASET_DIRS[datasetName]));
 if (!dataset.signedOff) fail("The gold labels aren't signed off (gold.json signedOff is null). No scoring before sign-off.");
 
 // The eval only ever writes to its own database: create it if needed, then migrate it.
@@ -79,11 +83,11 @@ const matcher = createClaudeMatcher(claude.client, {
   prompt: matchPrompt.version,
 });
 
-console.log(`[eval] stage ${stage}, ${runs} run(s), seed ${seed}, ceiling $${maxCostUsd}, credential ${claude.source}`);
+console.log(`[eval] ${datasetName} set, stage ${stage}, ${runs} run(s), seed ${seed}, ceiling $${maxCostUsd}, credential ${claude.source}`);
 const result = await runEval(
   { db, extractor, embedder: createBgeEmbedder(), matcher },
   dataset,
-  { stage, runs, maxCostUsd, seed, threshold: args.threshold ? Number(args.threshold) : undefined },
+  { stage, dataset: datasetName, runs, maxCostUsd, seed, threshold: args.threshold ? Number(args.threshold) : undefined },
 );
 await pool.end();
 
@@ -101,7 +105,7 @@ const output = {
   },
 };
 fs.mkdirSync("eval/results", { recursive: true });
-const file = path.join("eval/results", `${result.startedAt.replace(/[:.]/g, "-")}-${stage}.json`);
+const file = path.join("eval/results", `${result.startedAt.replace(/[:.]/g, "-")}${datasetName === "holdout" ? "-holdout" : ""}-${stage}.json`);
 fs.writeFileSync(file, JSON.stringify(output, null, 2) + "\n");
 console.log(formatSummary(output, file));
 process.exit(result.aborted ? 2 : 0);

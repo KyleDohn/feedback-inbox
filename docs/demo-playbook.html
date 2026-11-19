@@ -1,0 +1,419 @@
+<title>Inbox Demo Playbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@1,400&display=swap">
+<style>
+/* Layout: a run sheet. Study view = left rail of steps + long-form cards; Live view = one step at a time, big type, arrow keys. Palette and type borrowed from the Feedback Inbox app itself. */
+:root {
+  --paper: #f4f6f7; --surface: #ffffff; --ink: #1c2833; --muted: #56636e; --rule: #e1e6e9; --rule-strong: #c3ccd2;
+  --accent: #2a55c4; --accent-soft: #e8eefb;
+  --attention: #8a560a; --attention-soft: #fbf4e6; --attention-rule: #ebd7b0;
+  --success: #24684a; --success-soft: #e6f2ec; --success-rule: #b5d6c5;
+  --danger: #b3261e;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --serif: "IBM Plex Serif", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #11181f; --surface: #18212a; --ink: #e3e8eb; --muted: #9aa7b1; --rule: #26313b; --rule-strong: #3a4753;
+  --accent: #8aacff; --accent-soft: #1f2c4a;
+  --attention: #e8b25a; --attention-soft: #231d12; --attention-rule: #4a3a1c;
+  --success: #72c79e; --success-soft: #16291f; --success-rule: #2e5a45; --danger: #ff9a8f; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #11181f; --surface: #18212a; --ink: #e3e8eb; --muted: #9aa7b1; --rule: #26313b; --rule-strong: #3a4753;
+  --accent: #8aacff; --accent-soft: #1f2c4a;
+  --attention: #e8b25a; --attention-soft: #231d12; --attention-rule: #4a3a1c;
+  --success: #72c79e; --success-soft: #16291f; --success-rule: #2e5a45; --danger: #ff9a8f; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font: 15px/1.55 var(--sans); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1120px; margin: 0 auto; }
+
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--rule); }
+header.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding-block: 12px; }
+.brand { display: grid; gap: 1px; min-width: 0; }
+.brand b { font-size: 17px; font-weight: 600; letter-spacing: .01em; }
+.brand span { font-size: 13px; color: var(--muted); }
+.modes { display: flex; gap: 4px; margin-left: auto; }
+.modes a { font: 500 13px var(--sans); color: var(--ink); text-decoration: none; border: 1px solid var(--rule-strong); padding: 6px 12px; border-radius: 6px; }
+.modes a[aria-current="page"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- study view ---------- */
+.study { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; padding-block: 24px 80px; }
+@media (max-width: 860px) { .study { grid-template-columns: 1fr; } .rail { position: static !important; } }
+.rail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 76px); align-self: start; display: grid; gap: 2px; font-size: 14px; }
+.rail a { color: var(--muted); text-decoration: none; padding: 5px 10px; border-radius: 6px; display: flex; gap: 8px; align-items: baseline; }
+.rail a:hover { background: var(--accent-soft); color: var(--ink); }
+.rail .n { font: 500 12px var(--mono); color: var(--accent); min-width: 1.4em; }
+.rail .t { font: 12px var(--mono); margin-left: auto; color: var(--muted); }
+.rail hr { border: 0; border-top: 1px solid var(--rule); margin: 8px 0; width: 100%; }
+.main { display: grid; gap: 28px; min-width: 0; }
+
+h1 { font-size: 26px; line-height: 1.25; margin: 0; text-wrap: balance; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); max-width: 68ch; }
+
+.glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.glance div { background: var(--surface); padding: 12px 14px; display: grid; gap: 2px; }
+.glance b { font: 600 20px var(--sans); font-variant-numeric: tabular-nums; }
+.glance span { font-size: 12.5px; color: var(--muted); }
+
+section.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 20px 22px; display: grid; gap: 14px; scroll-margin-top: 84px; min-width: 0; }
+.step-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.step-no { font: 500 13px var(--mono); color: var(--accent); }
+.dur { font: 12px var(--mono); color: var(--muted); border: 1px solid var(--rule); border-radius: 999px; padding: 1px 8px; margin-left: auto; }
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 980px) { .cols { grid-template-columns: 1fr; } }
+.col { display: grid; gap: 8px; align-content: start; min-width: 0; }
+ul.list, ol.list { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.expect li::marker { color: var(--success); }
+.say li::marker { color: var(--accent); }
+.where { font: 500 11.5px var(--sans); text-transform: uppercase; letter-spacing: .06em; padding: 1px 7px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); margin-right: 4px; white-space: nowrap; }
+.where.term { background: var(--attention-soft); color: var(--attention); }
+.ui { font-weight: 600; }
+.q { font-family: var(--serif); font-style: italic; }
+
+.copy { display: flex; gap: 8px; align-items: stretch; border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--paper); min-width: 0; }
+.copy code, .copy .words { flex: 1; min-width: 0; padding: 9px 12px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+.copy code { font: 13px/1.5 var(--mono); }
+.copy .words { font: italic 15px/1.5 var(--serif); }
+.copy button { font: 500 12.5px var(--sans); border: 0; border-left: 1px solid var(--rule-strong); background: transparent; color: var(--accent); padding: 0 14px; cursor: pointer; border-radius: 0 8px 8px 0; }
+.copy button:hover { background: var(--accent-soft); }
+.copy-label { font-size: 12.5px; color: var(--muted); }
+
+.fallback { border: 1px solid var(--attention-rule); background: var(--attention-soft); border-radius: 8px; padding: 10px 14px; display: grid; gap: 4px; }
+.fallback b { color: var(--attention); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+
+.check { display: grid; gap: 4px; }
+.check label { display: flex; gap: 10px; align-items: flex-start; padding: 8px 4px; border-bottom: 1px solid var(--rule); cursor: pointer; }
+.check label:last-child { border-bottom: 0; }
+.check input { margin-top: 4px; width: 16px; height: 16px; accent-color: var(--success); flex: none; cursor: pointer; }
+.check input:checked + span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--rule-strong); }
+.check-actions { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); }
+.btn { font: 500 13px var(--sans); border: 1px solid var(--rule-strong); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+td.num { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.ok { color: var(--success); }
+
+details.qa { border-bottom: 1px solid var(--rule); padding: 10px 0; }
+details.qa:last-child { border-bottom: 0; }
+details.qa summary { cursor: pointer; font-weight: 600; }
+details.qa p { margin-top: 6px; color: var(--ink); }
+
+/* ---------- live view ---------- */
+.live { padding-block: 20px 40px; display: grid; gap: 16px; }
+.live-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.dots { display: flex; gap: 6px; flex-wrap: wrap; }
+.dots button { font: 500 13px var(--mono); width: 34px; height: 30px; border-radius: 6px; border: 1px solid var(--rule-strong); background: var(--surface); color: var(--muted); cursor: pointer; }
+.dots button[aria-current="step"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.dots button.done { color: var(--success); border-color: var(--success-rule); }
+.clock { font: 500 15px var(--mono); font-variant-numeric: tabular-nums; margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.live-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 24px 26px; display: grid; gap: 18px; }
+.live-card h2 { font-size: 28px; }
+.live-card .cols { font-size: 17px; gap: 26px; }
+.live-card .copy .words { font-size: 18px; }
+.live-card .copy code { font-size: 15px; }
+.live-nav { display: flex; justify-content: space-between; gap: 10px; }
+.kbd { font: 12px var(--mono); border: 1px solid var(--rule-strong); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; color: var(--muted); }
+.hint { font-size: 13px; color: var(--muted); }
+
+@media (prefers-reduced-motion: no-preference) { section.card, .live-card { transition: border-color .15s; } }
+</style>
+
+<header class="top gutter"><div class="wrap">
+  <div class="brand"><b>Inbox Demo Playbook</b><span>Feedback Inbox · 7 steps · about 15 minutes · localhost:3000</span></div>
+  <nav class="modes" aria-label="View">
+    <a href="#study" id="m-study">Study</a>
+    <a href="#live" id="m-live">Live</a>
+  </nav>
+</div></header>
+
+<div class="gutter"><div class="wrap">
+  <div id="view-study" class="study">
+    <nav class="rail" id="rail" aria-label="Sections"></nav>
+    <div class="main" id="main"></div>
+  </div>
+  <div id="view-live" class="live" hidden></div>
+</div></div>
+
+<script>
+const SETUP = [
+  ["env", "<span class='ui'>.env</span> has <code>ANTHROPIC_API_KEY</code>. Compose reads it from there."],
+  ["up", "Start the stack: <code>docker compose up --build -d</code>"],
+  ["seed", "Load the seed: <code>docker compose run --rm web pnpm seed</code>. This also clears any rehearsal leftovers."],
+  ["warm", "On a fresh <code>models</code> volume, warm the embedder: send one throwaway form message, wait until it's done, then run the seed again. <b>Never</b> run <code>docker compose down -v</code> before the demo."],
+  ["pm", "<span class='where'>PM tab</span> <code>localhost:3000/pm</code> with Viewing as set to <span class='ui'>PM</span>."],
+  ["cust", "<span class='where'>Customer tab</span> <code>localhost:3000/customer</code> with Viewing as set to <span class='ui'>Customer</span>. Each tab keeps its own role."],
+  ["term", "<span class='where term'>Terminal</span> open in the repo, for steps 6 and 7."],
+  ["gif", "Rehearsal recording <code>issue-09-demo-rehearsal.gif</code> open in a spare tab, as the backup."],
+  ["base", "PM tab reads <b>13 suggestions from 41 requests</b>, and Needs attention is empty. If not, seed again."],
+];
+
+const STEPS = [
+  { id: "step-1", title: "The seeded dashboard", dur: "2 min",
+    do: [["pm", "Show the list. Then open <span class='ui'>Export reports to spreadsheet format</span>."]],
+    say: [
+      "Suggestions are ranked by how many <b>people</b> asked. The bar before each count is people.",
+      "Spreadsheet export leads with 5 people. Chat alerts has 5 requests but only 4 people, so it ranks lower. Repeat asks don't inflate the rank.",
+      "The quiet line under the list counts messages with no product request. They're counted, never triaged.",
+      "On the detail page each request leads with the customer's own words. <span class='ui'>Why it's here</span> holds the model's reason, and the sender line gives person, org and channel.",
+    ],
+    expect: ["13 suggestions from 41 requests.", "The no-request line reads 13.", "Needs attention is empty."],
+  },
+  { id: "step-2", title: "A paraphrased duplicate joins its bucket", dur: "2 min",
+    do: [["cust", "Acting as <span class='ui'>Priya Natarajan (Bluepeak Retail)</span>. Paste into the form and <span class='ui'>Send feedback</span>."], ["pm", "Watch the webhooks row, then open it and expand <span class='ui'>Why it's here</span>."]],
+    copy: { label: "Form message", words: "Could your system call a URL on our side whenever a delivery is completed? We want our ERP to update itself." },
+    say: ["The message never says \"webhook\" or \"shipment\".", "Local embeddings narrow the candidates, then the model decides it's the same ask."],
+    expect: ["Within ~10s, <span class='ui'>Send webhooks on shipment delivery</span> goes from 4 people · 3 orgs to <b>5 people · 4 orgs</b> and climbs the list.", "13 suggestions from 42 requests."],
+    fallback: "Use Priya, because she isn't in that bucket yet. A customer who already is (Elena, for one) adds a request but the rank doesn't move.",
+  },
+  { id: "step-3", title: "One email, two asks, signature and quoted thread", dur: "2 min",
+    do: [["cust", "Acting as <span class='ui'>Marcus Lee (Northwind Freight)</span>. <span class='ui'>Send as email instead</span>, template <span class='ui'>Several asks, signature and quoted thread</span>."], ["cust", "Before sending, point at the raw .eml. Then <span class='ui'>Send email</span>."], ["pm", "Open dark mode or SSO and show the quote."]],
+    say: ["The raw email has two numbered asks (dark mode, and SSO with Okta), a signature with title, address and phone, and a quoted reply from the account team.", "It splits into two requests, and neither carries the signature or the quoted text."],
+    expect: ["<span class='ui'>Add dark mode theme to dashboard</span> goes 4 → <b>5 people</b> and moves to the top.", "<span class='ui'>Add single sign-on login via identity provider</span> goes 4 → <b>5 people</b>.", "13 suggestions from 44 requests. The quotes are just the asks."],
+  },
+  { id: "step-4", title: "A thank-you appears nowhere", dur: "1 min",
+    do: [["cust", "Still Marcus, still in email mode. Template <span class='ui'>Thank-you (no request)</span>, then <span class='ui'>Send email</span>."], ["pm", "Click the no-request line under the list."]],
+    say: ["Thank-yous, invoices and support chatter aren't product requests. They only move a count.", "The customer sees \"Read by the team\" either way."],
+    expect: ["No suggestion changes.", "The no-request line goes 13 → <b>14</b>, and the read-only list shows the thank-you."],
+  },
+  { id: "step-5", title: "The PM fixes things: merge, rename, roadmap", dur: "3 min",
+    do: [
+      ["cust", "Acting as <span class='ui'>Luis Fernandez (Cobalt Couriers)</span>. Send the message below."],
+      ["pm", "Open the new SMS suggestion → <span class='ui'>Merge into…</span> → <span class='ui'>Post real-time alerts to chat channels</span> → <span class='ui'>Merge…</span> → confirm."],
+      ["pm", "<span class='ui'>Rename</span> the target to <span class='ui'>Real-time shipment alerts (chat or SMS)</span>."],
+      ["pm", "On the list, set webhooks and SSO to <span class='ui'>Roadmap</span>. Open <span class='ui'>Roadmap (2)</span> and move SSO up."],
+    ],
+    copy: { label: "Form message", words: "Text me when a shipment is running late." },
+    copy2: { label: "New title", words: "Real-time shipment alerts (chat or SMS)" },
+    say: ["The model kept SMS apart from chat, which is a fair call. The PM decides customers want real-time alerts in general.", "The model only places new requests. Merges are always the PM's call."],
+    expect: ["A new suggestion, <span class='ui'>Send SMS text alerts for shipment events</span>.", "After the merge the target has <b>6 requests</b> from 4 people.", "The roadmap reads 1 SSO, 2 webhooks."],
+    fallback: "If the model puts SMS into the chat bucket instead: open it, show the new request's <b>Why it's here</b>, then <b>Move</b> it to <b>New suggestion…</b> named \"SMS alerts for late shipments\". That shows the PM overriding the model. Then rename and roadmap as above.",
+  },
+  { id: "step-6", title: "A failure, Needs attention, and Retry", dur: "3 min",
+    do: [["term", "Turn on the fault (first command below)."], ["cust", "Acting as <span class='ui'>Olivia Grant</span>. Send the message below."], ["term", "Once it's in Needs attention, clear the fault (second command)."], ["pm", "Click <span class='ui'>Retry</span>."]],
+    cmd: "FAULT_INJECT=extract docker compose up -d worker",
+    copy: { label: "Form message", words: "Could the delivery report show the driver's name next to each stop?" },
+    cmd2: "docker compose up -d worker",
+    say: ["Fill the ~30s wait: the worker retries with backoff (5–10s, then 10–20s), 3 attempts in all.", "A failed message is never lost. The strip shows who sent it, when, how many attempts and why."],
+    expect: ["After about 30s: <span class='ui'>1 message needs attention</span>, \"The AI service was down or overloaded\", <code>model_unavailable</code>.", "Retry clears it within ~10s. In rehearsal it became <span class='ui'>Show driver name on report stops</span>."],
+  },
+  { id: "step-7", title: "How good is it?", dur: "2 min",
+    do: [["term", "Run the compare. Column a is the main set, column b the holdout. Nothing runs live."]],
+    cmd: "pnpm -s eval:compare eval/results/2026-11-18T08-36-04-436Z-all.json eval/results/2026-11-19T03-31-38-748Z-holdout-all.json",
+    say: ["The main set (50 messages) is what the prompts were tuned on, so its scores are optimistic.", "The holdout set is 15 messages the prompts never saw, with labels reviewed by the PM. Those are the numbers to quote.", "It never wrongly merged: precision held at 1.00 in every run."],
+    expect: ["Quote the holdout column, using the table in <a href='#numbers'>Numbers to quote</a>."],
+  },
+];
+
+const NUMBERS = [
+  ["Missed requests", "0%", "≤ 5%"],
+  ["False requests (non-requests that produced one)", "0%", "≤ 10%"],
+  ["Right number of requests per message", "100%", "≥ 90%"],
+  ["Grouping precision", "1.00", ""],
+  ["Grouping recall", "0.93 (0.80–1.00)", ""],
+  ["Grouping F1", "0.96 (0.89–1.00)", "≥ 0.85"],
+  ["Cost for all 15 messages", "≈ $0.005 per run", ""],
+];
+
+const RECOVERY = [
+  ["The API is slow (a message stays Processing > 20s)", "Keep talking. Open a seeded suggestion and walk through its quotes and Why it's here while the page polls. It finishes on its own."],
+  ["The API is down or the key is wrong", "Messages fail into Needs attention (model_unavailable or auth). Jump to step 6 and explain the real failure. Steps 1, 5 (on seeded suggestions) and 7 need no API."],
+  ["You need steps 2–4 without the API", "Play issue-09-demo-rehearsal.gif from the spare tab."],
+  ["A step's result doesn't match", "Explain the model's call with Why it's here. The PM can always fix placement with Move."],
+  ["The dashboard is wrong before you start", "docker compose run --rm web pnpm seed. It resets inbox in a few seconds."],
+  ["The PM tab says the role can't see the page", "That tab is set to the wrong role. Switch Viewing as back to PM in that tab only."],
+  ["The worker seems stuck after step 6", "docker compose up -d worker restarts it without the fault. A job that was mid-flight retries about 20s later."],
+];
+
+const QA = [
+  ["What customer data goes to the model?", "Only the cleaned, masked message body. Names, emails and companies stay in our database. Logs carry IDs, statuses, timings and token counts, never message text or model output."],
+  ["Could a customer steer it with a crafted message?", "Message text goes to the model as delimited data, and the output is schema-constrained, so a message can't create or rename buckets. Both eval sets include a prompt-injection message, and it's scored as a non-request."],
+  ["Does the model ever merge or re-cluster buckets?", "No. It only places each new request, into an existing bucket or a new one. Merges, moves and renames are the PM's call."],
+  ["How does it find the right bucket?", "Local embeddings (bge-small, running on our machine) pick the nearest existing suggestions. Then the model decides whether the request joins one of them or starts a new one, and writes the reason you see in Why it's here."],
+  ["Why Haiku and not a bigger model?", "On the holdout set, Haiku's extraction was perfect and its grouping F1 was 0.96. Sonnet scored 1.00 in one run but costs about 6× as much and is slower. One run doesn't separate them, so Haiku stays."],
+  ["What does it cost?", "About half a cent for the 15 holdout messages end to end, so roughly $0.0003 per message."],
+  ["What happens to bug reports?", "They count as non-requests. A bug worded as a request (\"please fix the export\") is in the eval as a trap."],
+  ["What isn't built?", "Real auth/SSO (a role switcher simulates it, and the API enforces it), a real mailbox (an .eml webhook stands in), production-grade redaction beyond email and phone, the retention job, real-time push, and analytics over time."],
+];
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const WHERE = { pm: ["where", "PM"], cust: ["where", "Customer"], term: ["where term", "Terminal"] };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("playbook." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("playbook." + k, JSON.stringify(v)); } catch {} },
+};
+
+function copyBlock(id, text, kind, label) {
+  const inner = kind === "cmd" ? `<code id="${id}">${esc(text)}</code>` : `<div class="words" id="${id}">${esc(text)}</div>`;
+  return `${label ? `<div class="copy-label">${esc(label)}</div>` : ""}<div class="copy">${inner}<button type="button" data-copy="${id}">Copy</button></div>`;
+}
+function doList(step) {
+  return `<ol class="list">${step.do.map(([w, t]) => `<li><span class="${WHERE[w][0]}">${WHERE[w][1]}</span> ${t}</li>`).join("")}</ol>`;
+}
+function stepBlocks(step, pre) {
+  const blocks = [];
+  if (step.cmd) blocks.push(copyBlock(pre + "-cmd", step.cmd, "cmd", "Command"));
+  if (step.copy) blocks.push(copyBlock(pre + "-c1", step.copy.words, "words", step.copy.label));
+  if (step.cmd2) blocks.push(copyBlock(pre + "-cmd2", step.cmd2, "cmd", "Then, to clear the fault"));
+  if (step.copy2) blocks.push(copyBlock(pre + "-c2", step.copy2.words, "words", step.copy2.label));
+  return blocks.join("");
+}
+function stepBody(step, pre) {
+  return `
+    <div class="cols">
+      <div class="col"><h3>Do</h3>${doList(step)}</div>
+      <div class="col"><h3>Say</h3><ul class="list say">${step.say.map((s) => `<li>${s}</li>`).join("")}</ul></div>
+      <div class="col"><h3>Expect</h3><ul class="list expect">${step.expect.map((s) => `<li>${s}</li>`).join("")}</ul></div>
+    </div>
+    ${stepBlocks(step, pre)}
+    ${step.fallback ? `<div class="fallback"><b>If it goes the other way</b><p>${step.fallback}</p></div>` : ""}`;
+}
+
+function renderStudy() {
+  const rail = [`<a href="#setup"><span class="n">✓</span>Before you start</a>`]
+    .concat(STEPS.map((s, i) => `<a href="#${s.id}"><span class="n">${i + 1}</span>${esc(s.title.split(":")[0])}<span class="t">${s.dur.replace(" min", "m")}</span></a>`))
+    .concat([`<hr>`, `<a href="#numbers"><span class="n">#</span>Numbers to quote</a>`, `<a href="#recovery"><span class="n">!</span>If something goes wrong</a>`, `<a href="#questions"><span class="n">?</span>Likely questions</a>`]);
+  document.getElementById("rail").innerHTML = rail.join("");
+
+  const checked = store.get("setup", {});
+  const main = [];
+  main.push(`<div style="display:grid;gap:10px">
+    <h1>Feedback Inbox demo</h1>
+    <p class="lede">Customer emails and form messages come in. The model pulls out each product request, groups duplicates, and the PM curates the ranked list. Every name and message here is synthetic. Use <b>Study</b> to prepare and <b>Live</b> on the day, one step at a time.</p>
+  </div>`);
+  main.push(`<div class="glance">
+    <div><b>13 / 41</b><span>suggestions / requests at the start</span></div>
+    <div><b>14 / 45</b><span>after step 5's SMS message, before the merge</span></div>
+    <div><b>~10s</b><span>for a message to land (warm model)</span></div>
+    <div><b>~30s</b><span>for the step 6 fault to reach Needs attention</span></div>
+  </div>`);
+  main.push(`<section class="card" id="setup">
+    <div class="step-head"><span class="step-no">Pre-flight</span><h2>Before you start</h2><span class="dur">10 min before</span></div>
+    <div class="check">${SETUP.map(([k, t]) => `<label><input type="checkbox" id="chk-${k}" data-k="${k}"${checked[k] ? " checked" : ""}><span>${t}</span></label>`).join("")}</div>
+    <div class="check-actions"><span id="chk-count"></span><button class="btn" type="button" id="chk-reset">Clear ticks</button></div>
+  </section>`);
+  STEPS.forEach((s, i) => {
+    main.push(`<section class="card" id="${s.id}">
+      <div class="step-head"><span class="step-no">Step ${i + 1}</span><h2>${esc(s.title)}</h2><span class="dur">${s.dur}</span></div>
+      ${stepBody(s, "s" + i)}
+    </section>`);
+  });
+  main.push(`<section class="card" id="numbers">
+    <div class="step-head"><span class="step-no">Step 7</span><h2>Numbers to quote</h2></div>
+    <p class="lede">Holdout set: 15 messages (6 non-requests, 12 requests), labels signed off by the PM. Haiku for extraction and matching (<code>extract.v1</code>, <code>match.v2</code>), mean of 3 shuffled runs.</p>
+    <div class="table-wrap"><table><thead><tr><th>Metric</th><th>Holdout</th><th>Target</th></tr></thead>
+    <tbody>${NUMBERS.map(([m, v, t]) => `<tr><td>${m}</td><td class="num ok">${v}</td><td class="num">${t}</td></tr>`).join("")}</tbody></table></div>
+    <ul class="list say">
+      <li>The only miss: in one shuffle order the two driver-app asks ("see my stops on my phone" and "photo proof of delivery") stayed in separate buckets. That's a defensible call, and the PM fixes it with one merge.</li>
+      <li>Don't quote the main set's F1 of 0.99. The prompts were tuned on it.</li>
+    </ul>
+  </section>`);
+  main.push(`<section class="card" id="recovery">
+    <div class="step-head"><h2>If something goes wrong</h2></div>
+    <div class="table-wrap"><table><thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+    <tbody>${RECOVERY.map(([p, d]) => `<tr><td>${esc(p)}</td><td>${esc(d)}</td></tr>`).join("")}</tbody></table></div>
+  </section>`);
+  main.push(`<section class="card" id="questions">
+    <div class="step-head"><h2>Likely questions</h2></div>
+    <div>${QA.map(([q, a], i) => `<details class="qa" id="qa-${i}"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
+  </section>`);
+  document.getElementById("main").innerHTML = main.join("");
+  updateCount();
+}
+
+function updateCount() {
+  const boxes = [...document.querySelectorAll(".check input")];
+  const n = boxes.filter((b) => b.checked).length;
+  const el = document.getElementById("chk-count");
+  if (el) el.textContent = n === boxes.length ? "All set. Good luck." : `${n} of ${boxes.length} done`;
+}
+
+let live = store.get("liveStep", 0);
+let started = null, timer = null;
+function renderLive() {
+  const s = STEPS[live];
+  const done = store.get("liveDone", []);
+  document.getElementById("view-live").innerHTML = `
+    <div class="live-bar">
+      <div class="dots" role="tablist" aria-label="Steps">${STEPS.map((x, i) => `<button type="button" data-go="${i}" ${i === live ? 'aria-current="step"' : ""} class="${done.includes(i) && i !== live ? "done" : ""}" title="${esc(x.title)}">${i + 1}</button>`).join("")}</div>
+      <div class="clock"><span id="clock">${fmt(elapsed())}</span><button class="btn" type="button" id="clock-btn">${started ? "Reset clock" : "Start clock"}</button></div>
+    </div>
+    <article class="live-card">
+      <div class="step-head"><span class="step-no">Step ${live + 1} of ${STEPS.length}</span><h2>${esc(s.title)}</h2><span class="dur">${s.dur}</span></div>
+      ${stepBody(s, "l" + live)}
+    </article>
+    <div class="live-nav">
+      <button class="btn" type="button" id="prev" ${live === 0 ? "disabled" : ""}>← Previous</button>
+      <span class="hint"><span class="kbd">←</span> <span class="kbd">→</span> to move between steps</span>
+      <button class="btn primary" type="button" id="next">${live === STEPS.length - 1 ? "Finish" : "Next step →"}</button>
+    </div>`;
+}
+function go(i) {
+  const done = new Set(store.get("liveDone", []));
+  if (i > live) done.add(live);
+  store.set("liveDone", [...done]);
+  live = Math.max(0, Math.min(STEPS.length - 1, i));
+  store.set("liveStep", live);
+  renderLive();
+}
+function elapsed() { return started ? Math.floor((Date.now() - started) / 1000) : 0; }
+function fmt(sec) { return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`; }
+function tick() { const c = document.getElementById("clock"); if (c) c.textContent = fmt(elapsed()); }
+
+function route() {
+  const isLive = location.hash === "#live";
+  document.getElementById("view-study").hidden = isLive;
+  document.getElementById("view-live").hidden = !isLive;
+  document.getElementById("m-live").setAttribute("aria-current", isLive ? "page" : "false");
+  document.getElementById("m-study").setAttribute("aria-current", isLive ? "false" : "page");
+  if (isLive) renderLive();
+}
+
+document.addEventListener("click", async (ev) => {
+  const c = ev.target.closest("[data-copy]");
+  if (c) {
+    const el = document.getElementById(c.dataset.copy);
+    const text = el.textContent;
+    try { await navigator.clipboard.writeText(text); c.textContent = "Copied"; }
+    catch { const r = document.createRange(); r.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); c.textContent = "Selected, press ⌘C"; }
+    setTimeout(() => (c.textContent = "Copy"), 1600);
+    return;
+  }
+  const g = ev.target.closest("[data-go]");
+  if (g) return go(+g.dataset.go);
+  if (ev.target.id === "next") return live === STEPS.length - 1 ? go(live) : go(live + 1);
+  if (ev.target.id === "prev") return go(live - 1);
+  if (ev.target.id === "clock-btn") {
+    if (started) { started = null; clearInterval(timer); timer = null; store.set("liveDone", []); }
+    else { started = Date.now(); timer = setInterval(tick, 1000); }
+    return renderLive();
+  }
+  if (ev.target.id === "chk-reset") { store.set("setup", {}); document.querySelectorAll(".check input").forEach((b) => (b.checked = false)); updateCount(); }
+});
+document.addEventListener("change", (ev) => {
+  const k = ev.target.dataset && ev.target.dataset.k; if (!k) return;
+  const cur = store.get("setup", {}); cur[k] = ev.target.checked; store.set("setup", cur); updateCount();
+});
+document.addEventListener("keydown", (ev) => {
+  if (location.hash !== "#live" || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  if (ev.target.matches("input, textarea")) return;
+  if (ev.key === "ArrowRight") { ev.preventDefault(); go(live + 1); }
+  if (ev.key === "ArrowLeft") { ev.preventDefault(); go(live - 1); }
+});
+window.addEventListener("hashchange", route);
+
+renderStudy();
+route();
+</script>

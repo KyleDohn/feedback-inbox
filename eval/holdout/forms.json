@@ -1,0 +1,43 @@
+[
+  {
+    "id": "h10-form-authenticator",
+    "name": "Rita Okafor",
+    "email": "rita.okafor@meridianparts.example",
+    "company": "Meridian Parts",
+    "body": "Our auditors require multi-factor authentication on every system that holds customer addresses. Please let us turn on 2FA for all our Routewise users."
+  },
+  {
+    "id": "h11-form-google-login",
+    "name": "Tomas Weber",
+    "email": "tomas.weber@brightwell.example",
+    "company": "Brightwell Foods",
+    "body": "We use Google Workspace for everything. It would be great if people could just sign in to Routewise with their Google account."
+  },
+  {
+    "id": "h12-form-excel-deliveries",
+    "name": "Mei Lin",
+    "email": "mei.lin@brightwell.example",
+    "company": "Brightwell Foods",
+    "body": "I need to get the delivery report into a spreadsheet for our weekly ops meeting. An export to xlsx or CSV would do it."
+  },
+  {
+    "id": "h13-form-slack-late",
+    "name": "Jonah Price",
+    "email": "jonah.price@coastline.example",
+    "company": "Coastline Distribution",
+    "body": "Could we get a heads-up in our Slack the minute a truck is running behind? Right now we find out when the customer calls."
+  },
+  {
+    "id": "h14-form-how-add-user",
+    "name": "Grace Kim",
+    "email": "grace.kim@brightwell.example",
+    "company": "Brightwell Foods",
+    "body": "How do I add a new dispatcher to our account? I looked under Settings but couldn't find it."
+  },
+  {
+    "id": "h15-form-dark-mode-thanks",
+    "name": "Leo Martins",
+    "email": "leo.martins.home@gmail.example",
+    "body": "Just wanted to say the new dark mode is great. Our night shift loves it. Thanks!"
+  }
+]

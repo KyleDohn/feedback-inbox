@@ -500,3 +500,41 @@ Why: The PM couldn't tell the name, the org and the email channel apart. "Person
 
 **D-135 The merge confirm is a centred `ConfirmDialog` over the drawer, not a second step inside it (PM dogfood).** The drawer picks the target, then "Merge…" opens the dialog. Cancel or Escape closes only the dialog. The dialog is a sibling of the drawer, so its close event never reaches the drawer.
 Why: The PM expects a destructive, can't-undo action to ask in a dialog.
+
+## 2026-11-19: Issue 09, demo readiness
+
+**D-136 The demo runs on the Docker Compose stack (`localhost:3000`) against the seeded `inbox`, and every live message goes in through the customer page (the form, or "Send as email instead" with its templates).** `docs/demo.md` holds the script.
+Why: It's the stack a fresh clone gets, and the audience only ever sees the app, never curl.
+
+**D-137 [change] Step 5's merge uses a live SMS ask ("Text me when a shipment is running late."). The model starts its own bucket, and the PM merges it into "Post real-time alerts to chat channels" and renames that "Real-time shipment alerts (chat or SMS)".** If the model files the ask under chat alerts instead, the script falls back to Move into a new suggestion. Issue 09's idea of merging "Export reports to spreadsheet format" with its neighbours is dropped.
+Why: The spreadsheet bucket's nearest neighbour is PDF export. Merging those would undo the CSV-vs-PDF trap the eval checks for. The seed has no true duplicate pair, since clustering scored F1 1.0.
+
+**D-138 Step 6 injects the fault with `FAULT_INJECT=extract docker compose up -d worker` and clears it with `docker compose up -d worker`, then the PM clicks Retry.** In rehearsal the message reached Needs attention after about 26s and 3 attempts.
+Why: The fault is part of the script, not an accident, and restarting the worker is the only way to change its fault setting (D-064).
+
+**D-139 Recovery plan: steps 1, 5 and 7 need no API (apart from step 5's SMS message). If the API is slow, talk through "Why it's here" on seeded buckets. If it's down, step 6 explains the real failure. The rehearsal GIF (`issue-09-demo-rehearsal.gif`, not in the repo) is the backup for steps 2–4.**
+Why: A live model call is the demo's one external dependency.
+
+**D-140 Pre-demo setup sends one throwaway message on a fresh `models` volume, then re-seeds. The worker doesn't warm the embedder at startup.**
+Why: In rehearsal the first message after `docker compose down -v` took 26s, 23s of it downloading `bge-small`. Later messages took under 10s. A setup step fixes the demo without changing worker startup.
+
+**D-141 The holdout set is 15 synthetic messages in `eval/holdout/`: 9 emails and 6 forms, 6 non-requests and 12 requests. It adds two clusters to the main set's (H01 driver mobile app, H02 two-factor authentication, which is a near-miss for SSO). The PM signed off the labels once, with no edits.** `pnpm eval --dataset main|holdout` picks the set. The results config records `dataset`, holdout files are named `…-holdout-<stage>.json`, and `eval:compare` reads files from before this as `main`.
+Why: `match.v2` was tuned on the main set (D-098), so quality numbers need data the prompts never saw. A results file has to say which set it scored.
+
+**D-142 Holdout results: with Haiku on both stages (×3 runs), missed and false requests are 0%, the count is 100% right, precision is 1.00, recall is 0.93 (0.80–1.00) and F1 is 0.96 (0.89–1.00), for about $0.005 a run. All-Sonnet (×1) scored 1.00 at about 6× the cost and 1.4× the latency. Production stays on Haiku. The demo quotes only holdout numbers.**
+Why: The one miss was a defensible granularity call (two driver-app asks kept apart in one shuffle order), and precision held at 1.00. One Sonnet run doesn't show a real difference, so D-099 stands.
+
+**D-143 The `tsx` scripts (`worker`, `dogfood`, `db:*`, `seed`, `eval`, `snapshot:export`) run with `--env-file-if-exists=.env`. A variable already set in the shell wins.** Inside containers, which have no `.env`, Node prints ".env not found. Continuing without it.", which is harmless.
+Why: It closes issue 01's follow-up. The dev loop no longer needs variables exported by hand.
+
+**D-144 `pnpm seed [inbox|dogfood]` defaults to `inbox` and refuses every other name. A fresh clone seeds with `docker compose run --rm web pnpm seed`, so the host needs no Node. The README has a "Run the demo" section.**
+Why: It closes issue 08's follow-up (`pnpm db:reset dogfood && pnpm seed dogfood`), and it keeps the test and eval databases out of reach.
+
+**D-145 [change] The simulated identity (Viewing as, Acting as) is kept per tab in sessionStorage. A tab with none takes the last choice from localStorage and pins it on first read (found in rehearsal).**
+Why: localStorage is shared by every tab. Switching the customer tab to Customer silently made the PM tab poll as Customer and get 403s, while its picker still read PM. The demo needs both tabs side by side.
+
+**D-146 Demo step 2 is sent as Priya Natarajan, who isn't in the webhooks bucket yet (found in rehearsal).**
+Why: Ranking counts people. A customer already in the bucket adds a request without moving the people count or the rank, which falls flat on stage.
+
+**D-147 The demo also ships as a playbook page, the [Inbox Demo Playbook](https://claude.ai/artifact/Hfi4v2FTAFtayAKbadMZo9), with its source in `docs/demo-playbook.html` and links from `docs/demo.md`, the README and HANDOFF (PM request at signoff).** It has a pre-flight checklist, Do/Say/Expect per step, copy buttons, numbers to quote, recovery and likely questions, and a step-at-a-time Live mode. Checklist ticks and the live step are remembered per browser only.
+Why: The PM wants something to study beforehand and to drive from on the day, reachable from the repo at any time.

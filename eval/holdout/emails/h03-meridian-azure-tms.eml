@@ -1,0 +1,19 @@
+From: "Lucia Romero" <lucia.romero@meridianparts.example>
+To: feedback@routewise.example
+Subject: A couple of requests
+Message-ID: <h03-meridian-azure-tms@eval.routewise.example>
+Date: Fri, 13 Nov 2026 10:40:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi Routewise team,
+
+We are rolling Routewise out to 300 more staff next month, so two asks:
+
+- Login through our Azure AD. We don't want 300 more passwords to manage.
+- When a shipment changes status, push that change to our TMS automatically. Our developers can give you an HTTPS endpoint to call.
+
+Best regards,
+Lucia Romero
+IT Manager | Meridian Parts
++1 (312) 555-0144

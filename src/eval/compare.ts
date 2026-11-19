@@ -25,9 +25,12 @@ export function compareResults(a: Comparable, b: Comparable) {
   }
   metrics.push(row("costUsd", a.costUsd, b.costUsd));
 
-  const keys = [...new Set([...Object.keys(a.config), ...Object.keys(b.config)])];
+  // Results from before `--dataset` existed were all main-set runs.
+  const config = (r: Comparable): Record<string, unknown> => ({ ...r.config, dataset: r.config.dataset ?? "main" });
+  const [ca, cb] = [config(a), config(b)];
+  const keys = [...new Set([...Object.keys(ca), ...Object.keys(cb)])];
   const configChanges = keys
-    .filter((k) => JSON.stringify(a.config[k]) !== JSON.stringify(b.config[k]))
-    .map((k) => ({ name: k, a: a.config[k], b: b.config[k] }));
+    .filter((k) => JSON.stringify(ca[k]) !== JSON.stringify(cb[k]))
+    .map((k) => ({ name: k, a: ca[k], b: cb[k] }));
   return { metrics, configChanges };
 }

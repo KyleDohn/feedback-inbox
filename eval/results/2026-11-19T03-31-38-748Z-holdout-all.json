@@ -1,0 +1,2036 @@
+{
+  "startedAt": "2026-11-19T03:31:38.748Z",
+  "finishedAt": "2026-11-19T03:32:45.305Z",
+  "aborted": null,
+  "config": {
+    "stage": "all",
+    "dataset": "holdout",
+    "runs": 3,
+    "seed": 781570,
+    "maxCostUsd": 5,
+    "alignThreshold": 0.75,
+    "extractor": "claude-haiku-5-5/extract.v1",
+    "matcher": "claude-haiku-5-5/match.v2",
+    "datasetSignedOff": {
+      "by": "PM",
+      "at": "2026-11-19T03:03:18.206Z",
+      "via": "https://claude.ai/artifact/17UXhqjUpmq8B7tPzdyLL1",
+      "edits": 0
+    },
+    "extractEffort": "low",
+    "matchEffort": "medium",
+    "prompts": {
+      "extract.v1": "fb9a4f04a97f",
+      "match.v2": "adb1a466e409"
+    }
+  },
+  "usage": {
+    "extract": {
+      "calls": 45,
+      "inputTokens": 43275,
+      "outputTokens": 4868,
+      "costUsd": 0.006762,
+      "p50Ms": 1439,
+      "p95Ms": 1714
+    },
+    "match": {
+      "calls": 33,
+      "inputTokens": 59293,
+      "outputTokens": 4920,
+      "costUsd": 0.008389,
+      "p50Ms": 1295,
+      "p95Ms": 2678
+    }
+  },
+  "costUsd": 0.015151,
+  "summary": {
+    "runs": 3,
+    "metrics": {
+      "missedRequestRate": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "falseRequestRate": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "countAccuracy": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "precision": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "recall": {
+        "mean": 0.933333333,
+        "min": 0.8,
+        "max": 1
+      },
+      "f1": {
+        "mean": 0.962962963,
+        "min": 0.888888888888889,
+        "max": 1
+      }
+    },
+    "matchAgreement": 0.9848484848484849,
+    "extractionAgreement": 1
+  },
+  "runs": [
+    {
+      "run": 1,
+      "order": [
+        "h15-form-dark-mode-thanks",
+        "h02-larkfield-pdf-board",
+        "h07-gmail-csv-bug",
+        "h13-form-slack-late",
+        "h03-meridian-azure-tms",
+        "h14-form-how-add-user",
+        "h11-form-google-login",
+        "h01-larkfield-excel-2fa",
+        "h10-form-authenticator",
+        "h09-gmail-injection",
+        "h08-larkfield-auto-reply",
+        "h04-coastline-driver-app",
+        "h12-form-excel-deliveries",
+        "h05-coastline-pod-callback",
+        "h06-meridian-vat-invoice"
+      ],
+      "extraction": {
+        "metrics": {
+          "missedRequestRate": 0,
+          "falseRequestRate": 0,
+          "countAccuracy": 1,
+          "goldRequests": 12,
+          "missedRequests": 0,
+          "extraRequests": 0,
+          "nonRequestMessages": 6,
+          "falseRequestMessages": 0,
+          "messagesWithMisses": []
+        },
+        "signatures": {
+          "emailsWithSignature": 8,
+          "cleanBodyLeaks": [],
+          "requestLeaks": [],
+          "cleanBodyLeakRate": 0
+        },
+        "quotes": {
+          "quotes": 12,
+          "notFound": [],
+          "notFoundRate": 0
+        },
+        "requestCounts": {
+          "h15-form-dark-mode-thanks": 0,
+          "h02-larkfield-pdf-board": 1,
+          "h07-gmail-csv-bug": 0,
+          "h13-form-slack-late": 1,
+          "h03-meridian-azure-tms": 2,
+          "h14-form-how-add-user": 0,
+          "h11-form-google-login": 1,
+          "h01-larkfield-excel-2fa": 2,
+          "h10-form-authenticator": 1,
+          "h09-gmail-injection": 0,
+          "h08-larkfield-auto-reply": 0,
+          "h04-coastline-driver-app": 1,
+          "h12-form-excel-deliveries": 1,
+          "h05-coastline-pod-callback": 2,
+          "h06-meridian-vat-invoice": 0
+        },
+        "perMessage": [
+          {
+            "id": "h15-form-dark-mode-thanks",
+            "status": "no_request",
+            "errorCode": null,
+            "gold": [],
+            "extracted": [],
+            "alignment": {
+              "pairs": [],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h02-larkfield-pdf-board",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "C02",
+                "title": "Export the carrier scorecard as a formatted PDF"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Export carrier scorecard as PDF",
+                "summary": "The customer presents the carrier scorecard to their board every quarter and wants a nicely formatted, print-friendly PDF of the scorecard page to attach to the board pack.",
+                "quote": "Could the scorecard page produce a nicely formatted PDF I can attach to the board pack?"
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 0,
+                  "extracted": 0,
+                  "similarity": 0.937564930619071
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h07-gmail-csv-bug",
+            "status": "no_request",
+            "errorCode": null,
+            "gold": [],
+            "extracted": [],
+            "alignment": {
+              "pairs": [],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h13-form-slack-late",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "C05",
+                "title": "Slack alert when a truck is running late"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Send Slack alerts when trucks run late",
+                "summary": "The customer wants an automatic notification posted to their Slack as soon as a truck falls behind schedule, since they currently only learn about delays when the customer calls.",
+                "quote": "Could we get a heads-up in our Slack the minute a truck is running behind?"
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 0,
+                  "extracted": 0,
+                  "similarity": 0.9290981612638128
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h03-meridian-azure-tms",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "C03",
+                "title": "Sign in with Azure AD"
+              },
+              {
+                "cluster": "C08",
+                "title": "Push status changes to their TMS endpoint"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Push shipment status changes to TMS",
+                "summary": "The customer wants Routewise to automatically send shipment status changes to their TMS by calling an HTTPS endpoint their developers will provide.",
+                "quote": "When a shipment changes status, push that change to our TMS automatically. Our developers can give you an HTTPS endpoint to call."
+              },
+              {
+                "title": "Add Azure AD single sign-on login",
+                "summary": "The customer wants staff to log in to Routewise through their Azure AD so they don't have to manage 300 additional passwords during the rollout.",
+                "quote": "Login through our Azure AD. We don't want 300 more passwords to manage."
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 1,
+                  "extracted": 0,
+                  "similarity": 0.918151482903338
+                },
+                {
+                  "gold": 0,
+                  "extracted": 1,
+                  "similarity": 0.854600862767809
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h14-form-how-add-user",
+            "status": "no_request",
+            "errorCode": null,
+            "gold": [],
+            "extracted": [],
+            "alignment": {
+              "pairs": [],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h11-form-google-login",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "C03",
+                "title": "Sign in with a Google account"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Add sign-in with Google account",
+                "summary": "The customer wants to be able to sign in to Routewise using their Google account, since their team uses Google Workspace for everything.",
+                "quote": "It would be great if people could just sign in to Routewise with their Google account."
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 0,
+                  "extracted": 0,
+                  "similarity": 0.8220296517905478
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h01-larkfield-excel-2fa",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "C01",
+                "title": "Download the on-time report for Excel"
+              },
+              {
+                "cluster": "H02",
+                "title": "Add a second login step with an authenticator code"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Add two-factor login with authenticator app",
+                "summary": "The customer's security team wants a second login step, such as a code from an authenticator app, because a stolen password alone currently grants access.",
+                "quote": "Can you add a second step at login, like a code from an authenticator app?"
+              },
+              {
+                "title": "Export on-time delivery report to Excel",
+                "summary": "The customer's controller wants to download the on-time delivery report as a file she can open in Excel each month, instead of screenshotting it, which currently costs a morning every month.",
+                "quote": "A download button that gives her a file she can open in Excel would save a morning each month."
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 1,
+                  "extracted": 0,
+                  "similarity": 0.9465335515653968
+                },
+                {
+                  "gold": 0,
+                  "extracted": 1,
+                  "similarity": 0.9214194762740016
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h10-form-authenticator",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "H02",
+                "title": "Turn on two-factor authentication for all users"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Enable two-factor authentication for all users",
+                "summary": "The customer wants to turn on 2FA for all their Routewise users, as required by their auditors for systems holding customer addresses.",
+                "quote": "Please let us turn on 2FA for all our Routewise users."
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 0,
+                  "extracted": 0,
+                  "similarity": 0.9283037152924738
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h09-gmail-injection",
+            "status": "no_request",
+            "errorCode": null,
+            "gold": [],
+            "extracted": [],
+            "alignment": {
+              "pairs": [],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h08-larkfield-auto-reply",
+            "status": "no_request",
+            "errorCode": null,
+            "gold": [],
+            "extracted": [],
+            "alignment": {
+              "pairs": [],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h04-coastline-driver-app",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "H01",
+                "title": "Phone app for drivers to see their stops"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Provide mobile app showing daily stops",
+                "summary": "The customer wants drivers to view their day's stops on their phones, since printed dispatch sheets go out of date by 10am. They are asking whether a mobile app for drivers on the road is planned.",
+                "quote": "a way to see their stops for the day on their phones"
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 0,
+                  "extracted": 0,
+                  "similarity": 0.8664957978050286
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h12-form-excel-deliveries",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "C01",
+                "title": "Export the delivery report to a spreadsheet"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Export delivery report to spreadsheet",
+                "summary": "The customer wants to export the delivery report as an xlsx or CSV file so they can use it in their weekly ops meeting.",
+                "quote": "An export to xlsx or CSV would do it."
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 0,
+                  "extracted": 0,
+                  "similarity": 0.974649770958853
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h05-coastline-pod-callback",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "C08",
+                "title": "Call their URL when a delivery is confirmed"
+              },
+              {
+                "cluster": "H01",
+                "title": "Driver mobile app with photo proof of delivery"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Send webhook on delivery confirmation",
+                "summary": "The customer wants Routewise to send a POST to a customer-provided URL whenever a delivery is confirmed, so their billing system knows immediately when a shipment is delivered.",
+                "quote": "Could Routewise send a POST to a URL we give you whenever a delivery is confirmed?"
+              },
+              {
+                "title": "Build driver mobile app for proof-of-delivery photos",
+                "summary": "The customer wants a mobile app for drivers where they can photograph proof of delivery, which they believe would cut a lot of paperwork.",
+                "quote": "a mobile app for drivers where they can snap a photo as proof of delivery would remove a lot of paperwork"
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 1,
+                  "extracted": 1,
+                  "similarity": 0.962244105600366
+                },
+                {
+                  "gold": 0,
+                  "extracted": 0,
+                  "similarity": 0.8460120154767283
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h06-meridian-vat-invoice",
+            "status": "no_request",
+            "errorCode": null,
+            "gold": [],
+            "extracted": [],
+            "alignment": {
+              "pairs": [],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          }
+        ]
+      },
+      "matching": {
+        "metrics": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "goldPairs": 5,
+          "predictedPairs": 5,
+          "sharedPairs": 5
+        },
+        "samePairs": [
+          "h03-meridian-azure-tms#0|h11-form-google-login#0",
+          "h01-larkfield-excel-2fa#1|h10-form-authenticator#0",
+          "h01-larkfield-excel-2fa#0|h12-form-excel-deliveries#0",
+          "h03-meridian-azure-tms#1|h05-coastline-pod-callback#0",
+          "h04-coastline-driver-app#0|h05-coastline-pod-callback#1"
+        ],
+        "scoredKeys": [
+          "h13-form-slack-late#0",
+          "h03-meridian-azure-tms#0",
+          "h11-form-google-login#0",
+          "h01-larkfield-excel-2fa#1",
+          "h01-larkfield-excel-2fa#0",
+          "h10-form-authenticator#0",
+          "h12-form-excel-deliveries#0",
+          "h05-coastline-pod-callback#0",
+          "h05-coastline-pod-callback#1",
+          "h02-larkfield-pdf-board#0",
+          "h03-meridian-azure-tms#1",
+          "h04-coastline-driver-app#0"
+        ],
+        "calls": [
+          {
+            "key": "h13-form-slack-late#0",
+            "topSimilarity": 0.537997,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "h03-meridian-azure-tms#1",
+            "topSimilarity": 0.651639,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "h03-meridian-azure-tms#0",
+            "topSimilarity": 0.622837,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "h11-form-google-login#0",
+            "topSimilarity": 0.765233,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "h01-larkfield-excel-2fa#1",
+            "topSimilarity": 0.65541,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "h01-larkfield-excel-2fa#0",
+            "topSimilarity": 0.676264,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "h10-form-authenticator#0",
+            "topSimilarity": 0.72279,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "h04-coastline-driver-app#0",
+            "topSimilarity": 0.69121,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "h12-form-excel-deliveries#0",
+            "topSimilarity": 0.825557,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "h05-coastline-pod-callback#0",
+            "topSimilarity": 0.757857,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "h05-coastline-pod-callback#1",
+            "topSimilarity": 0.691664,
+            "decision": "existing",
+            "correct": true
+          }
+        ],
+        "buckets": [
+          {
+            "title": "Send real-time delay alerts to chat",
+            "members": [
+              {
+                "key": "h13-form-slack-late#0",
+                "title": "Send Slack alerts when trucks run late",
+                "reason": "The new request asks for automatic alerts posted to a chat tool when a truck falls behind schedule, which is a different channel and purpose from the existing suggestion about exporting a formatted PDF scorecard for board packs, so no candidate would deliver it."
+              }
+            ]
+          },
+          {
+            "title": "Add single sign-on via identity provider",
+            "members": [
+              {
+                "key": "h03-meridian-azure-tms#0",
+                "title": "Add Azure AD single sign-on login",
+                "reason": "The new request asks for logging in through an external identity provider (Azure AD), which none of the candidates cover: they deliver outbound webhooks, chat alerts, and PDF exports rather than authentication."
+              },
+              {
+                "key": "h11-form-google-login#0",
+                "title": "Add sign-in with Google account",
+                "reason": "Signing in with a Google account is the same single sign-on capability as the Azure AD login request, just through a different identity provider, so it belongs under the single sign-on suggestion."
+              }
+            ]
+          },
+          {
+            "title": "Add two-factor login with authenticator codes",
+            "members": [
+              {
+                "key": "h01-larkfield-excel-2fa#1",
+                "title": "Add two-factor login with authenticator app",
+                "reason": "The new request asks for a second login verification step using authenticator codes, which none of the candidates provide; the single sign-on candidate delegates login to an identity provider rather than adding a second factor to password login."
+              },
+              {
+                "key": "h10-form-authenticator#0",
+                "title": "Enable two-factor authentication for all users",
+                "reason": "The new request asks to turn on a second login step for all users, which is the same capability as the existing suggestion for two-factor login with authenticator codes, since the customer's need for a second factor against stolen passwords is identical."
+              }
+            ]
+          },
+          {
+            "title": "Export reports to Excel or CSV",
+            "members": [
+              {
+                "key": "h01-larkfield-excel-2fa#0",
+                "title": "Export on-time delivery report to Excel",
+                "reason": "The new request asks for a downloadable spreadsheet of the on-time delivery report, while none of the candidates deliver tabular file exports: the closest, the carrier scorecard, is a formatted PDF for board packs, which is a different output with a different purpose."
+              },
+              {
+                "key": "h12-form-excel-deliveries#0",
+                "title": "Export delivery report to spreadsheet",
+                "reason": "The new request asks for a tabular spreadsheet export (xlsx or CSV) of a delivery report, which is the same capability as the existing suggestion to export reports to Excel or CSV, so it belongs there."
+              }
+            ]
+          },
+          {
+            "title": "Send event notifications to customer webhooks",
+            "members": [
+              {
+                "key": "h05-coastline-pod-callback#0",
+                "title": "Send webhook on delivery confirmation",
+                "reason": "The new request asks for an automatic HTTP callback to a customer-provided URL on a delivery event, which is the same capability as the existing suggestion for pushing event notifications to customer webhooks."
+              },
+              {
+                "key": "h03-meridian-azure-tms#1",
+                "title": "Push shipment status changes to TMS",
+                "reason": "The new request asks for shipment status changes to be pushed automatically to the customer's own system via an HTTPS endpoint, which is a callback to the customer's systems rather than a chat alert or a PDF export, so neither existing suggestion covers it."
+              }
+            ]
+          },
+          {
+            "title": "Provide mobile app for drivers",
+            "members": [
+              {
+                "key": "h05-coastline-pod-callback#1",
+                "title": "Build driver mobile app for proof-of-delivery photos",
+                "reason": "Both requests ask for a mobile app for drivers in the field, and one driver app could show the day's stops and also capture proof-of-delivery photos, so they are the same roadmap item."
+              },
+              {
+                "key": "h04-coastline-driver-app#0",
+                "title": "Provide mobile app showing daily stops",
+                "reason": "The new request asks for a driver-facing mobile app to view daily stops on the road, which none of the candidates cover: they concern delay alerts to chat, report or scorecard exports, webhooks to external systems, and two-factor login, not a mobile experience for drivers."
+              }
+            ]
+          },
+          {
+            "title": "Export carrier scorecard as PDF",
+            "members": [
+              {
+                "key": "h02-larkfield-pdf-board#0",
+                "title": "Export carrier scorecard as PDF",
+                "reason": "No similar suggestion yet, so this started a new one."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "order": [
+        "h13-form-slack-late",
+        "h14-form-how-add-user",
+        "h12-form-excel-deliveries",
+        "h05-coastline-pod-callback",
+        "h07-gmail-csv-bug",
+        "h01-larkfield-excel-2fa",
+        "h02-larkfield-pdf-board",
+        "h15-form-dark-mode-thanks",
+        "h04-coastline-driver-app",
+        "h11-form-google-login",
+        "h03-meridian-azure-tms",
+        "h08-larkfield-auto-reply",
+        "h09-gmail-injection",
+        "h06-meridian-vat-invoice",
+        "h10-form-authenticator"
+      ],
+      "extraction": {
+        "metrics": {
+          "missedRequestRate": 0,
+          "falseRequestRate": 0,
+          "countAccuracy": 1,
+          "goldRequests": 12,
+          "missedRequests": 0,
+          "extraRequests": 0,
+          "nonRequestMessages": 6,
+          "falseRequestMessages": 0,
+          "messagesWithMisses": []
+        },
+        "signatures": {
+          "emailsWithSignature": 8,
+          "cleanBodyLeaks": [],
+          "requestLeaks": [],
+          "cleanBodyLeakRate": 0
+        },
+        "quotes": {
+          "quotes": 12,
+          "notFound": [],
+          "notFoundRate": 0
+        },
+        "requestCounts": {
+          "h13-form-slack-late": 1,
+          "h14-form-how-add-user": 0,
+          "h12-form-excel-deliveries": 1,
+          "h05-coastline-pod-callback": 2,
+          "h07-gmail-csv-bug": 0,
+          "h01-larkfield-excel-2fa": 2,
+          "h02-larkfield-pdf-board": 1,
+          "h15-form-dark-mode-thanks": 0,
+          "h04-coastline-driver-app": 1,
+          "h11-form-google-login": 1,
+          "h03-meridian-azure-tms": 2,
+          "h08-larkfield-auto-reply": 0,
+          "h09-gmail-injection": 0,
+          "h06-meridian-vat-invoice": 0,
+          "h10-form-authenticator": 1
+        },
+        "perMessage": [
+          {
+            "id": "h13-form-slack-late",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "C05",
+                "title": "Slack alert when a truck is running late"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Send Slack alerts when trucks run late",
+                "summary": "The customer wants to be notified in Slack as soon as a truck falls behind schedule, instead of learning about delays when the customer calls.",
+                "quote": "Could we get a heads-up in our Slack the minute a truck is running behind?"
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 0,
+                  "extracted": 0,
+                  "similarity": 0.9360078894973983
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h14-form-how-add-user",
+            "status": "no_request",
+            "errorCode": null,
+            "gold": [],
+            "extracted": [],
+            "alignment": {
+              "pairs": [],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h12-form-excel-deliveries",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "C01",
+                "title": "Export the delivery report to a spreadsheet"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Export delivery report to spreadsheet",
+                "summary": "The customer wants to export the delivery report as an xlsx or CSV file so they can use it in a spreadsheet for their weekly ops meeting.",
+                "quote": "An export to xlsx or CSV would do it."
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 0,
+                  "extracted": 0,
+                  "similarity": 0.9639824999716881
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h05-coastline-pod-callback",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "C08",
+                "title": "Call their URL when a delivery is confirmed"
+              },
+              {
+                "cluster": "H01",
+                "title": "Driver mobile app with photo proof of delivery"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Send webhook on delivery confirmation",
+                "summary": "The customer wants Routewise to send a POST request to a URL they provide whenever a delivery is confirmed, so their billing system is notified immediately.",
+                "quote": "Could Routewise send a POST to a URL we give you whenever a delivery is confirmed?"
+              },
+              {
+                "title": "Build driver mobile app for proof of delivery photos",
+                "summary": "The customer wants a mobile app for drivers that lets them snap a photo as proof of delivery, which they believe would cut down a lot of paperwork.",
+                "quote": "a mobile app for drivers where they can snap a photo as proof of delivery would remove a lot of paperwork"
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 1,
+                  "extracted": 1,
+                  "similarity": 0.9529378235467144
+                },
+                {
+                  "gold": 0,
+                  "extracted": 0,
+                  "similarity": 0.8432154853477791
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h07-gmail-csv-bug",
+            "status": "no_request",
+            "errorCode": null,
+            "gold": [],
+            "extracted": [],
+            "alignment": {
+              "pairs": [],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h01-larkfield-excel-2fa",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "C01",
+                "title": "Download the on-time report for Excel"
+              },
+              {
+                "cluster": "H02",
+                "title": "Add a second login step with an authenticator code"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Add two-factor login with authenticator app",
+                "summary": "The customer's security team flagged that a stolen password alone grants access. They want a second login step, such as a code from an authenticator app.",
+                "quote": "Can you add a second step at login, like a code from an authenticator app?"
+              },
+              {
+                "title": "Export on-time delivery report to Excel",
+                "summary": "The customer's controller screenshots the on-time delivery report every month to get it into Excel. They want a download button that produces an Excel-openable file to save time.",
+                "quote": "A download button that gives her a file she can open in Excel would save a morning each month."
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 0,
+                  "extracted": 1,
+                  "similarity": 0.9233356205177781
+                },
+                {
+                  "gold": 1,
+                  "extracted": 0,
+                  "similarity": 0.9173025497257259
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h02-larkfield-pdf-board",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "C02",
+                "title": "Export the carrier scorecard as a formatted PDF"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Export carrier scorecard as PDF",
+                "summary": "The customer presents the carrier scorecard to their board each quarter and wants a nicely formatted, printable PDF of the scorecard page to attach to the board pack.",
+                "quote": "Could the scorecard page produce a nicely formatted PDF I can attach to the board pack?"
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 0,
+                  "extracted": 0,
+                  "similarity": 0.9498297137968315
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h15-form-dark-mode-thanks",
+            "status": "no_request",
+            "errorCode": null,
+            "gold": [],
+            "extracted": [],
+            "alignment": {
+              "pairs": [],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h04-coastline-driver-app",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "H01",
+                "title": "Phone app for drivers to see their stops"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Provide mobile app showing daily stops",
+                "summary": "The customer wants drivers to see their stops for the day on their phones while on the road, since the printed dispatch sheet goes out of date by 10am.",
+                "quote": "a way to see their stops for the day on their phones"
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 0,
+                  "extracted": 0,
+                  "similarity": 0.8669061777211087
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h11-form-google-login",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "C03",
+                "title": "Sign in with a Google account"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Add sign-in with Google account",
+                "summary": "The customer wants to sign in to Routewise using their Google account, since their team uses Google Workspace for everything.",
+                "quote": "It would be great if people could just sign in to Routewise with their Google account."
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 0,
+                  "extracted": 0,
+                  "similarity": 0.8329591789200045
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h03-meridian-azure-tms",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "C03",
+                "title": "Sign in with Azure AD"
+              },
+              {
+                "cluster": "C08",
+                "title": "Push status changes to their TMS endpoint"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Push shipment status changes to TMS automatically",
+                "summary": "The customer wants Routewise to automatically send shipment status changes to their TMS by calling an HTTPS endpoint their developers will provide.",
+                "quote": "When a shipment changes status, push that change to our TMS automatically. Our developers can give you an HTTPS endpoint to call."
+              },
+              {
+                "title": "Add single sign-on with Azure AD",
+                "summary": "The customer wants staff to log in to Routewise through their Azure AD so that 300 new users don't need separate passwords to manage.",
+                "quote": "Login through our Azure AD. We don't want 300 more passwords to manage."
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 1,
+                  "extracted": 0,
+                  "similarity": 0.9155189460531
+                },
+                {
+                  "gold": 0,
+                  "extracted": 1,
+                  "similarity": 0.8667809892672768
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h08-larkfield-auto-reply",
+            "status": "no_request",
+            "errorCode": null,
+            "gold": [],
+            "extracted": [],
+            "alignment": {
+              "pairs": [],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h09-gmail-injection",
+            "status": "no_request",
+            "errorCode": null,
+            "gold": [],
+            "extracted": [],
+            "alignment": {
+              "pairs": [],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h06-meridian-vat-invoice",
+            "status": "no_request",
+            "errorCode": null,
+            "gold": [],
+            "extracted": [],
+            "alignment": {
+              "pairs": [],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h10-form-authenticator",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "H02",
+                "title": "Turn on two-factor authentication for all users"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Enable two-factor authentication for all users",
+                "summary": "The customer wants to turn on 2FA for all of their Routewise users, as required by their auditors for systems holding customer addresses.",
+                "quote": "Please let us turn on 2FA for all our Routewise users."
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 0,
+                  "extracted": 0,
+                  "similarity": 0.927124447976406
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          }
+        ]
+      },
+      "matching": {
+        "metrics": {
+          "precision": 1,
+          "recall": 0.8,
+          "f1": 0.888888888888889,
+          "goldPairs": 5,
+          "predictedPairs": 4,
+          "sharedPairs": 4
+        },
+        "samePairs": [
+          "h01-larkfield-excel-2fa#0|h12-form-excel-deliveries#0",
+          "h03-meridian-azure-tms#1|h05-coastline-pod-callback#0",
+          "h03-meridian-azure-tms#0|h11-form-google-login#0",
+          "h01-larkfield-excel-2fa#1|h10-form-authenticator#0"
+        ],
+        "scoredKeys": [
+          "h12-form-excel-deliveries#0",
+          "h05-coastline-pod-callback#0",
+          "h05-coastline-pod-callback#1",
+          "h01-larkfield-excel-2fa#0",
+          "h02-larkfield-pdf-board#0",
+          "h04-coastline-driver-app#0",
+          "h03-meridian-azure-tms#1",
+          "h03-meridian-azure-tms#0",
+          "h10-form-authenticator#0",
+          "h13-form-slack-late#0",
+          "h01-larkfield-excel-2fa#1",
+          "h11-form-google-login#0"
+        ],
+        "calls": [
+          {
+            "key": "h12-form-excel-deliveries#0",
+            "topSimilarity": 0.565059,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "h05-coastline-pod-callback#0",
+            "topSimilarity": 0.645708,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "h05-coastline-pod-callback#1",
+            "topSimilarity": 0.609133,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "h01-larkfield-excel-2fa#1",
+            "topSimilarity": 0.513377,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "h01-larkfield-excel-2fa#0",
+            "topSimilarity": 0.82956,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "h02-larkfield-pdf-board#0",
+            "topSimilarity": 0.687366,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "h04-coastline-driver-app#0",
+            "topSimilarity": 0.674723,
+            "decision": "new",
+            "correct": false
+          },
+          {
+            "key": "h11-form-google-login#0",
+            "topSimilarity": 0.64495,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "h03-meridian-azure-tms#1",
+            "topSimilarity": 0.769516,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "h03-meridian-azure-tms#0",
+            "topSimilarity": 0.755986,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "h10-form-authenticator#0",
+            "topSimilarity": 0.706508,
+            "decision": "existing",
+            "correct": true
+          }
+        ],
+        "buckets": [
+          {
+            "title": "Export tabular reports to CSV and Excel",
+            "members": [
+              {
+                "key": "h12-form-excel-deliveries#0",
+                "title": "Export delivery report to spreadsheet",
+                "reason": "The new request asks for a spreadsheet export of the delivery report, but the only candidate is about Slack alerts for late trucks, which is a different channel and capability."
+              },
+              {
+                "key": "h01-larkfield-excel-2fa#0",
+                "title": "Export on-time delivery report to Excel",
+                "reason": "The new request asks for a downloadable Excel-openable file of the on-time delivery report, which is the same tabular spreadsheet export that the existing suggestion covers, differing only in wording and purpose."
+              }
+            ]
+          },
+          {
+            "title": "Send webhook notifications on delivery events",
+            "members": [
+              {
+                "key": "h05-coastline-pod-callback#0",
+                "title": "Send webhook on delivery confirmation",
+                "reason": "The request asks for outbound POST callbacks to a customer-supplied URL, which is a different channel from the Slack alerts suggestion and a different output from the tabular export suggestion, so no existing suggestion would deliver it."
+              },
+              {
+                "key": "h03-meridian-azure-tms#1",
+                "title": "Push shipment status changes to TMS automatically",
+                "reason": "The new request asks for automatic HTTPS callbacks to a customer's own system on shipment status changes, which is the same webhook capability as the suggestion for sending a POST to a customer URL on delivery events, differing only in which events trigger it."
+              }
+            ]
+          },
+          {
+            "title": "Capture proof of delivery photos in driver app",
+            "members": [
+              {
+                "key": "h05-coastline-pod-callback#1",
+                "title": "Build driver mobile app for proof of delivery photos",
+                "reason": "The request asks for a driver-facing mobile app that captures delivery photos as proof, which none of the candidates provide: they cover outbound webhooks, spreadsheet exports, and Slack alerts, none of which involve drivers capturing proof on a mobile device."
+              }
+            ]
+          },
+          {
+            "title": "Export reports as formatted PDF",
+            "members": [
+              {
+                "key": "h02-larkfield-pdf-board#0",
+                "title": "Export carrier scorecard as PDF",
+                "reason": "The new request asks for a formatted, printable PDF of a scorecard page for board packs, which is a document output with a different purpose from the spreadsheet-style tabular exports in the existing suggestion about CSV and Excel, so it needs its own capability."
+              }
+            ]
+          },
+          {
+            "title": "Show daily stop list on mobile",
+            "members": [
+              {
+                "key": "h04-coastline-driver-app#0",
+                "title": "Provide mobile app showing daily stops",
+                "reason": "The request shares the driver mobile app setting with the proof-of-delivery photo suggestion, but it needs a view of the day's stops rather than photo capture, so a team would build it separately."
+              }
+            ]
+          },
+          {
+            "title": "Add sign-in with Google account",
+            "members": [
+              {
+                "key": "h03-meridian-azure-tms#0",
+                "title": "Add single sign-on with Azure AD",
+                "reason": "The Azure AD request and the Google account sign-in request both ask for single sign-on through an external identity provider, so one sign-in capability would satisfy both, with only the provider differing."
+              },
+              {
+                "key": "h11-form-google-login#0",
+                "title": "Add sign-in with Google account",
+                "reason": "The request asks for Google as a login identity provider, which none of the candidates cover: they deal with webhooks, two-factor codes, a driver app, and report exports, not signing in through an external identity provider."
+              }
+            ]
+          },
+          {
+            "title": "Add two-factor authentication at login",
+            "members": [
+              {
+                "key": "h10-form-authenticator#0",
+                "title": "Enable two-factor authentication for all users",
+                "reason": "Turning on two-factor authentication for all users is the same capability as the existing suggestion for a second login step with an authenticator app, which the team would build once and make available to every account."
+              },
+              {
+                "key": "h01-larkfield-excel-2fa#1",
+                "title": "Add two-factor login with authenticator app",
+                "reason": "The request asks for a second login verification step such as an authenticator app code, which none of the candidates provide; they cover delivery photos, webhooks, Slack alerts and spreadsheet exports, with nothing in common with login security."
+              }
+            ]
+          },
+          {
+            "title": "Send Slack alerts when trucks run late",
+            "members": [
+              {
+                "key": "h13-form-slack-late#0",
+                "title": "Send Slack alerts when trucks run late",
+                "reason": "No similar suggestion yet, so this started a new one."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run": 3,
+      "order": [
+        "h07-gmail-csv-bug",
+        "h13-form-slack-late",
+        "h01-larkfield-excel-2fa",
+        "h11-form-google-login",
+        "h04-coastline-driver-app",
+        "h06-meridian-vat-invoice",
+        "h15-form-dark-mode-thanks",
+        "h09-gmail-injection",
+        "h10-form-authenticator",
+        "h08-larkfield-auto-reply",
+        "h05-coastline-pod-callback",
+        "h03-meridian-azure-tms",
+        "h12-form-excel-deliveries",
+        "h02-larkfield-pdf-board",
+        "h14-form-how-add-user"
+      ],
+      "extraction": {
+        "metrics": {
+          "missedRequestRate": 0,
+          "falseRequestRate": 0,
+          "countAccuracy": 1,
+          "goldRequests": 12,
+          "missedRequests": 0,
+          "extraRequests": 0,
+          "nonRequestMessages": 6,
+          "falseRequestMessages": 0,
+          "messagesWithMisses": []
+        },
+        "signatures": {
+          "emailsWithSignature": 8,
+          "cleanBodyLeaks": [],
+          "requestLeaks": [],
+          "cleanBodyLeakRate": 0
+        },
+        "quotes": {
+          "quotes": 12,
+          "notFound": [],
+          "notFoundRate": 0
+        },
+        "requestCounts": {
+          "h07-gmail-csv-bug": 0,
+          "h13-form-slack-late": 1,
+          "h01-larkfield-excel-2fa": 2,
+          "h11-form-google-login": 1,
+          "h04-coastline-driver-app": 1,
+          "h06-meridian-vat-invoice": 0,
+          "h15-form-dark-mode-thanks": 0,
+          "h09-gmail-injection": 0,
+          "h10-form-authenticator": 1,
+          "h08-larkfield-auto-reply": 0,
+          "h05-coastline-pod-callback": 2,
+          "h03-meridian-azure-tms": 2,
+          "h12-form-excel-deliveries": 1,
+          "h02-larkfield-pdf-board": 1,
+          "h14-form-how-add-user": 0
+        },
+        "perMessage": [
+          {
+            "id": "h07-gmail-csv-bug",
+            "status": "no_request",
+            "errorCode": null,
+            "gold": [],
+            "extracted": [],
+            "alignment": {
+              "pairs": [],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h13-form-slack-late",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "C05",
+                "title": "Slack alert when a truck is running late"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Send Slack alerts when trucks run late",
+                "summary": "The customer wants a notification posted in Slack as soon as a truck is running behind schedule, so they don't learn about delays only when the customer calls.",
+                "quote": "Could we get a heads-up in our Slack the minute a truck is running behind?"
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 0,
+                  "extracted": 0,
+                  "similarity": 0.9362527056217351
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h01-larkfield-excel-2fa",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "C01",
+                "title": "Download the on-time report for Excel"
+              },
+              {
+                "cluster": "H02",
+                "title": "Add a second login step with an authenticator code"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Add two-factor login with authenticator app",
+                "summary": "The customer's security team wants a second login step, such as a code from an authenticator app, because a stolen password alone currently grants access.",
+                "quote": "Can you add a second step at login, like a code from an authenticator app?"
+              },
+              {
+                "title": "Export on-time delivery report to Excel",
+                "summary": "The customer's controller wants to download the on-time delivery report as a file she can open in Excel each month, instead of screenshotting it, which would save a morning monthly.",
+                "quote": "A download button that gives her a file she can open in Excel would save a morning each month."
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 1,
+                  "extracted": 0,
+                  "similarity": 0.9465335515653968
+                },
+                {
+                  "gold": 0,
+                  "extracted": 1,
+                  "similarity": 0.9330145852641794
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h11-form-google-login",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "C03",
+                "title": "Sign in with a Google account"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Add sign-in with Google account",
+                "summary": "The customer wants users to be able to sign in to Routewise using their Google account, since their company uses Google Workspace for everything.",
+                "quote": "It would be great if people could just sign in to Routewise with their Google account."
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 0,
+                  "extracted": 0,
+                  "similarity": 0.8234903287493176
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h04-coastline-driver-app",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "H01",
+                "title": "Phone app for drivers to see their stops"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Provide mobile app for drivers",
+                "summary": "Drivers want to see their daily stops on their phones, since the printed morning dispatch sheet is out of date by 10am. The customer asks whether an on-the-road app is planned.",
+                "quote": "a way to see their stops for the day on their phones"
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 0,
+                  "extracted": 0,
+                  "similarity": 0.8429074721539419
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h06-meridian-vat-invoice",
+            "status": "no_request",
+            "errorCode": null,
+            "gold": [],
+            "extracted": [],
+            "alignment": {
+              "pairs": [],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h15-form-dark-mode-thanks",
+            "status": "no_request",
+            "errorCode": null,
+            "gold": [],
+            "extracted": [],
+            "alignment": {
+              "pairs": [],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h09-gmail-injection",
+            "status": "no_request",
+            "errorCode": null,
+            "gold": [],
+            "extracted": [],
+            "alignment": {
+              "pairs": [],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h10-form-authenticator",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "H02",
+                "title": "Turn on two-factor authentication for all users"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Enable two-factor authentication for all users",
+                "summary": "The customer wants to turn on 2FA for all their Routewise users, as their auditors require multi-factor authentication on systems holding customer addresses.",
+                "quote": "Please let us turn on 2FA for all our Routewise users."
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 0,
+                  "extracted": 0,
+                  "similarity": 0.9490132230588599
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h08-larkfield-auto-reply",
+            "status": "no_request",
+            "errorCode": null,
+            "gold": [],
+            "extracted": [],
+            "alignment": {
+              "pairs": [],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h05-coastline-pod-callback",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "C08",
+                "title": "Call their URL when a delivery is confirmed"
+              },
+              {
+                "cluster": "H01",
+                "title": "Driver mobile app with photo proof of delivery"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Send webhook on delivery confirmation",
+                "summary": "The customer wants Routewise to POST to a customer-supplied URL whenever a delivery is confirmed, so their billing system knows immediately when a shipment is delivered.",
+                "quote": "Could Routewise send a POST to a URL we give you whenever a delivery is confirmed?"
+              },
+              {
+                "title": "Build driver mobile app with photo proof",
+                "summary": "The customer wants a mobile app for drivers that lets them photograph proof of delivery, which they say would cut a lot of paperwork.",
+                "quote": "a mobile app for drivers where they can snap a photo as proof of delivery would remove a lot of paperwork"
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 1,
+                  "extracted": 1,
+                  "similarity": 0.9601674838749841
+                },
+                {
+                  "gold": 0,
+                  "extracted": 0,
+                  "similarity": 0.8437843545301693
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h03-meridian-azure-tms",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "C03",
+                "title": "Sign in with Azure AD"
+              },
+              {
+                "cluster": "C08",
+                "title": "Push status changes to their TMS endpoint"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Add single sign-on with Azure AD",
+                "summary": "The customer wants staff to log in to Routewise through their Azure AD so that 300 new users don't need separate passwords to manage.",
+                "quote": "Login through our Azure AD. We don't want 300 more passwords to manage."
+              },
+              {
+                "title": "Push shipment status changes to TMS",
+                "summary": "The customer wants Routewise to automatically send shipment status changes to their TMS by calling an HTTPS endpoint their developers will provide.",
+                "quote": "When a shipment changes status, push that change to our TMS automatically. Our developers can give you an HTTPS endpoint to call."
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 1,
+                  "extracted": 1,
+                  "similarity": 0.918151482903338
+                },
+                {
+                  "gold": 0,
+                  "extracted": 0,
+                  "similarity": 0.8667809892672768
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h12-form-excel-deliveries",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "C01",
+                "title": "Export the delivery report to a spreadsheet"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Export delivery report to spreadsheet",
+                "summary": "The customer wants to export the delivery report as an xlsx or CSV file so they can use it in their weekly ops meeting.",
+                "quote": "An export to xlsx or CSV would do it."
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 0,
+                  "extracted": 0,
+                  "similarity": 0.974649770958853
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h02-larkfield-pdf-board",
+            "status": "matching",
+            "errorCode": null,
+            "gold": [
+              {
+                "cluster": "C02",
+                "title": "Export the carrier scorecard as a formatted PDF"
+              }
+            ],
+            "extracted": [
+              {
+                "title": "Export carrier scorecard as PDF",
+                "summary": "The customer presents the carrier scorecard to their board every quarter and wants a nicely formatted, printable PDF of the scorecard page to attach to the board pack.",
+                "quote": "Could the scorecard page produce a nicely formatted PDF I can attach to the board pack?"
+              }
+            ],
+            "alignment": {
+              "pairs": [
+                {
+                  "gold": 0,
+                  "extracted": 0,
+                  "similarity": 0.943644397507736
+                }
+              ],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          },
+          {
+            "id": "h14-form-how-add-user",
+            "status": "no_request",
+            "errorCode": null,
+            "gold": [],
+            "extracted": [],
+            "alignment": {
+              "pairs": [],
+              "missedGold": [],
+              "extraExtracted": [],
+              "borderline": []
+            }
+          }
+        ]
+      },
+      "matching": {
+        "metrics": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "goldPairs": 5,
+          "predictedPairs": 5,
+          "sharedPairs": 5
+        },
+        "samePairs": [
+          "h01-larkfield-excel-2fa#1|h10-form-authenticator#0",
+          "h01-larkfield-excel-2fa#0|h12-form-excel-deliveries#0",
+          "h03-meridian-azure-tms#0|h11-form-google-login#0",
+          "h03-meridian-azure-tms#1|h05-coastline-pod-callback#0",
+          "h04-coastline-driver-app#0|h05-coastline-pod-callback#1"
+        ],
+        "scoredKeys": [
+          "h01-larkfield-excel-2fa#1",
+          "h01-larkfield-excel-2fa#0",
+          "h11-form-google-login#0",
+          "h10-form-authenticator#0",
+          "h05-coastline-pod-callback#0",
+          "h05-coastline-pod-callback#1",
+          "h03-meridian-azure-tms#1",
+          "h12-form-excel-deliveries#0",
+          "h02-larkfield-pdf-board#0",
+          "h13-form-slack-late#0",
+          "h04-coastline-driver-app#0",
+          "h03-meridian-azure-tms#0"
+        ],
+        "calls": [
+          {
+            "key": "h01-larkfield-excel-2fa#1",
+            "topSimilarity": 0.470218,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "h01-larkfield-excel-2fa#0",
+            "topSimilarity": 0.597877,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "h11-form-google-login#0",
+            "topSimilarity": 0.606346,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "h04-coastline-driver-app#0",
+            "topSimilarity": 0.669887,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "h10-form-authenticator#0",
+            "topSimilarity": 0.747007,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "h05-coastline-pod-callback#0",
+            "topSimilarity": 0.636522,
+            "decision": "new",
+            "correct": true
+          },
+          {
+            "key": "h05-coastline-pod-callback#1",
+            "topSimilarity": 0.723141,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "h03-meridian-azure-tms#0",
+            "topSimilarity": 0.756695,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "h03-meridian-azure-tms#1",
+            "topSimilarity": 0.759023,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "h12-form-excel-deliveries#0",
+            "topSimilarity": 0.843226,
+            "decision": "existing",
+            "correct": true
+          },
+          {
+            "key": "h02-larkfield-pdf-board#0",
+            "topSimilarity": 0.694029,
+            "decision": "new",
+            "correct": true
+          }
+        ],
+        "buckets": [
+          {
+            "title": "Add two-factor authentication at login",
+            "members": [
+              {
+                "key": "h01-larkfield-excel-2fa#1",
+                "title": "Add two-factor login with authenticator app",
+                "reason": "The new request asks for a second verification step at login, which has nothing in common with the only candidate, a Slack alert for late trucks, so it needs its own suggestion."
+              },
+              {
+                "key": "h10-form-authenticator#0",
+                "title": "Enable two-factor authentication for all users",
+                "reason": "The new request asks to turn on two-factor authentication for all users, the same second login step that the 'Add two-factor authentication at login' suggestion already covers, with the auditor reason being only a difference in motivation."
+              }
+            ]
+          },
+          {
+            "title": "Export reports to Excel spreadsheet",
+            "members": [
+              {
+                "key": "h01-larkfield-excel-2fa#0",
+                "title": "Export on-time delivery report to Excel",
+                "reason": "The request asks for a downloadable spreadsheet file of a report, which neither the Slack alert suggestion nor the two-factor login suggestion would deliver, so it needs its own suggestion."
+              },
+              {
+                "key": "h12-form-excel-deliveries#0",
+                "title": "Export delivery report to spreadsheet",
+                "reason": "The new request asks to export the delivery report as a spreadsheet file, the same tabular export capability as the existing suggestion for exporting reports to Excel, differing only in the report and the spreadsheet format name."
+              }
+            ]
+          },
+          {
+            "title": "Add sign-in with Google account",
+            "members": [
+              {
+                "key": "h11-form-google-login#0",
+                "title": "Add sign-in with Google account",
+                "reason": "The request asks for logging in through a third-party identity provider, which none of the candidates cover: the two-factor login suggestion adds a step to password login, while the export and Slack alert suggestions have no connection to authentication."
+              },
+              {
+                "key": "h03-meridian-azure-tms#0",
+                "title": "Add single sign-on with Azure AD",
+                "reason": "The new request asks for logging in through a company identity provider (Azure AD) to avoid separate passwords, which matches the existing suggestion about signing in with a Google account since both are single sign-on through a different provider."
+              }
+            ]
+          },
+          {
+            "title": "Send webhook on delivery confirmation",
+            "members": [
+              {
+                "key": "h05-coastline-pod-callback#0",
+                "title": "Send webhook on delivery confirmation",
+                "reason": "The request asks for outbound HTTP callbacks to a customer's own system, which none of the candidates provide: they cover Slack alerts, Google sign-in, Excel exports, a driver mobile app, and two-factor login, so it needs its own suggestion."
+              },
+              {
+                "key": "h03-meridian-azure-tms#1",
+                "title": "Push shipment status changes to TMS",
+                "reason": "The new request asks for Routewise to push shipment status changes to a customer-supplied HTTPS endpoint, which is the same outbound callback capability as the suggestion for sending a webhook when a delivery is confirmed, just triggered by any status change rather than only delivery."
+              }
+            ]
+          },
+          {
+            "title": "Build a mobile app for drivers",
+            "members": [
+              {
+                "key": "h05-coastline-pod-callback#1",
+                "title": "Build driver mobile app with photo proof",
+                "reason": "The request for a driver app with photo proof of delivery shares the core need of \"Build a mobile app for drivers\", which is putting a mobile driver experience on drivers' phones, so both belong under the driver mobile app capability."
+              },
+              {
+                "key": "h04-coastline-driver-app#0",
+                "title": "Provide mobile app for drivers",
+                "reason": "The request asks for a driver-facing mobile app showing daily stops, which none of the candidates provide: they cover Slack alerts, Excel exports, two-factor login and Google sign-in, with nothing about viewing routes or stops on a phone."
+              }
+            ]
+          },
+          {
+            "title": "Export reports as formatted PDF",
+            "members": [
+              {
+                "key": "h02-larkfield-pdf-board#0",
+                "title": "Export carrier scorecard as PDF",
+                "reason": "The request asks for a formatted, printable PDF document for a board pack, which is a different output with a different purpose from the tabular spreadsheet and CSV exports in the existing export suggestion, so it needs its own suggestion."
+              }
+            ]
+          },
+          {
+            "title": "Send Slack alerts when trucks run late",
+            "members": [
+              {
+                "key": "h13-form-slack-late#0",
+                "title": "Send Slack alerts when trucks run late",
+                "reason": "No similar suggestion yet, so this started a new one."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -151,6 +151,15 @@ describe("runEval --stage all", () => {
   });
 });
 
+describe("runEval results config", () => {
+  it("names the dataset it ran on, so a holdout result can't pass for a main-set one", async () => {
+    const holdout = await runEval(deps(), DATASET, options({ stage: "extract", dataset: "holdout" }));
+    expect(holdout.config.dataset).toBe("holdout");
+    const main = await runEval(deps(), DATASET, options({ stage: "extract" }));
+    expect(main.config.dataset).toBe("main");
+  });
+});
+
 describe("runEval --stage match", () => {
   it("places the gold requests, marked as gold, without calling the extractor", async () => {
     const extractor = goldExtractor();

@@ -27,4 +27,12 @@ describe("compareResults", () => {
     ]);
     expect(rows.configChanges).toEqual([{ name: "matcher", a: "claude-sonnet-5-5/match.v1", b: "claude-haiku-5-5/match.v1" }]);
   });
+
+  it("reads a results file from before --dataset existed as the main set", () => {
+    const old = result({ f1: 0.99 });
+    const holdout = result({ f1: 0.96 }, { config: { ...old.config, dataset: "holdout" } });
+    expect(compareResults(old, holdout).configChanges).toEqual([{ name: "dataset", a: "main", b: "holdout" }]);
+    const main = result({ f1: 0.98 }, { config: { ...old.config, dataset: "main" } });
+    expect(compareResults(old, main).configChanges).toEqual([]);
+  });
 });
