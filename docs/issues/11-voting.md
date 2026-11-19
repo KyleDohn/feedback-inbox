@@ -14,6 +14,44 @@ Sales, support and the PM can add a customer's voice to a suggestion ("+1 for Ac
 - The same customer voting twice on one suggestion counts once.
 - Votes appear in both the PM and sales views, and rank reflects them as decided.
 
+## Plan
+
+Agreed in grilling on 2026-11-19 (Q1 to Q12).
+
+**Decisions**
+- **Who a vote is for (Q1):** an existing org, found by searching name or domain, or one person by exact email (with an optional name). That person is created the way ingest creates people (`upsertPerson`/`upsertOrg`). Nobody else's contacts are ever listed, because sales never sees contacts. A person vote also stores the person's org.
+- **Rank (Q2):** votes fold into the distinct sets. A person vote adds to **people**, and to **orgs** as `coalesce(org, person)`. An org vote adds to **orgs** only. **Mentions** stays distinct messages. Each row also gets a `votes` count, so the PM can tell where the demand came from.
+- **Duplicates (Q3):** one vote per person per suggestion, and one org vote (with no person) per org per suggestion. A repeat answers 200 with the existing vote and leaves its note alone. A vote for a customer who already emailed is stored, and the counts dedupe it.
+- **Curation (Q4):** a merge moves votes and collapses duplicates. An action that empties a suggestion moves its votes to that action's target. A plain move leaves votes where they are. The FKs are `restrict`, so a missed case fails loudly instead of dropping votes.
+- **Who (Q5):** the PM and sales cast and remove votes. Removing a vote twice is a no-op.
+- **Sales visibility (Q6):** sales sees a `votes` count and, per suggestion, the voter labels (the org name or "A customer") with who cast them. Notes, names and emails are PM-only.
+- **Seed (Q7, Q9):** `seed/votes.json` holds 4 hand-written votes, keyed by suggestion title plus a domain or email. `pnpm seed` applies it after the snapshot, and an unresolved key throws.
+- **Demo (Q8):** step 6 gains a beat: sales casts a +1 for an org, and the PM tab shows it.
+- **Undo (Q10):** the toast after a +1 has an Undo button. The PM can also remove any vote from the detail page.
+- **API (Q11):**
+  - `POST /api/suggestions/:id/votes` takes `{orgId} | {email, name?}` and an optional `note` (≤500 characters). It answers 201 for a new vote, 200 for a repeat, 404 for a missing suggestion or org, and 400 for bad input.
+  - `DELETE /api/votes/:id` always answers 204.
+  - `GET /api/orgs?q=` returns up to 10 orgs.
+  - The PM's suggestion detail gains `votes`.
+  - `GET /api/sales/suggestions/:id/votes` returns only `{id, label, castByRole}`.
+  - Each list row gains `votes`.
+  - A vote doesn't change `reviewed_at`, and any status can be voted on.
+- **UI (Q12):**
+  - Sales: a "+1s" column and a "+1" button on each row, which opens a vote drawer.
+  - PM list: a "+1s" column.
+  - PM detail: a "+1 for a customer" button and a Votes section with ✕.
+
+**Files**
+- `src/db/schema.ts` and a migration: the `votes` table.
+- `src/votes/votes.ts`: cast, remove, and the vote lists.
+- `src/queries/suggestions.ts`: rank with voters, and the `votes` count.
+- `src/queries/sales.ts`: the allowlist gains `votes`.
+- `src/curation/curation.ts`: votes follow a merge or an emptying action.
+- Routes: `src/app/api/suggestions/[id]/votes`, `src/app/api/votes/[id]`, `src/app/api/orgs`, `src/app/api/sales/suggestions/[id]/votes`.
+- UI: `src/ui/votes/vote-drawer.tsx`, `Toast` (an action), the sales view, the PM list and the PM detail.
+- Seed: `seed/votes.json` and `src/seed`.
+- Docs: the PRD, `docs/demo.md` and the playbook.
+
 ## Outcome
 _Filled in by /finish-issue._
 
