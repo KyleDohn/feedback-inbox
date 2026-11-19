@@ -34,20 +34,24 @@ Sales and support can see what's been requested and its status, without access t
 Against `pnpm seed dogfood` data on :3001.
 
 **Happy path**
-- [ ] `/sales` shows On the roadmap (empty state at first) and All requests: 13 suggestions with people, orgs, mentions and status, ranked by people.
-- [ ] The demo step: in the PM tab, set webhooks and SSO to Roadmap and move SSO up. The Sales tab shows "1 SSO, 2 webhooks" within a few seconds, without a reload, and the PM tab stays PM.
-- [ ] Search `alerts` finds the chat-alerts suggestion, renamed in the PM tab first to "Real-time shipment alerts (chat or SMS)". The roadmap section stays as it is.
-- [ ] The sort dropdown reorders the table (orgs, mentions, newest).
-- [ ] No quotes, names or emails in the page or in the network responses, and rows aren't links.
+- [x] **pass** `/sales` shows On the roadmap (empty state at first) and All requests: 13 suggestions with people, orgs, mentions and status, ranked by people.
+- [x] **pass** The demo step: in the PM tab, set webhooks and SSO to Roadmap and move SSO up. The Sales tab shows "1 SSO, 2 webhooks" within a few seconds, without a reload, and the PM tab stays PM.
+- [x] **pass** Search `alerts` finds the chat-alerts suggestion, renamed in the PM tab first to "Real-time shipment alerts (chat or SMS)". The roadmap section stays as it is.
+- [x] **pass** The sort dropdown reorders the table (orgs, mentions, newest).
+- [x] **pass** No quotes, names or emails in the page or in the network responses, and rows aren't links.
 
 **Bad input**
-- [ ] A search with no match shows "No matches". Clearing it brings everything back. `%` and `_` don't match everything.
-- [ ] Very long search text: the box stops at 200 characters, and the API answers 400 to 201.
-- [ ] Wrong role: as Customer, `/api/sales/suggestions` answers 403. Opening `/sales` directly while Viewing as Customer shows the "can't see this page" error.
+- [x] **pass** A search with no match shows "No matches". Clearing it brings everything back. `%` and `_` don't match everything.
+- [x] **pass** Very long search text: the box stops at 200 characters, and the API answers 400 to 201.
+- [x] **pass** Wrong role: as Customer, `/api/sales/suggestions` answers 403. Opening `/sales` directly while Viewing as Customer shows the "can't see this page" error.
 
 **Failure**
-- [ ] Web stopped while the page is open: the error shows and the last data stays on screen, then it recovers on restart.
-- [ ] Worker stopped: the sales view doesn't depend on it and still loads.
+- [x] **pass** Web stopped while the page is open: the error shows and the last data stays on screen, then it recovers on restart.
+- [x] **pass** Worker stopped: the sales view doesn't depend on it and still loads.
+
+The PM's status changes, rename and reorder were made through the PM API from the PM tab (curation was dogfooded in issue 08). The leak check compared every seeded name, email, org and quote with the API responses and the rendered page. The GIF is `issue-10-sales-support-view.gif`.
+
+**Seen once, not reproduced:** on the first `pnpm dogfood` start, `/pm` went into an HMR full-reload loop (about 1,600 loads, each one "[HMR] connected" then a reload). Restarting the dev server on `main` and then on this branch didn't reproduce it, so it looks like a stale dev-server state rather than this issue's code.
 
 ## Outcome
 _Filled in by /finish-issue._
