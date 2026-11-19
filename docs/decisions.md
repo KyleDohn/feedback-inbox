@@ -535,3 +535,6 @@ Why: localStorage is shared by every tab. Switching the customer tab to Customer
 
 **D-146 Demo step 2 is sent as Priya Natarajan, who isn't in the webhooks bucket yet (found in rehearsal).**
 Why: Ranking counts people. A customer already in the bucket adds a request without moving the people count or the rank, which falls flat on stage.
+
+**D-147 The demo also ships as a playbook page, the [Inbox Demo Playbook](https://claude.ai/artifact/Hfi4v2FTAFtayAKbadMZo9), with its source in `docs/demo-playbook.html` and links from `docs/demo.md`, the README and HANDOFF (PM request at signoff).** It has a pre-flight checklist, Do/Say/Expect per step, copy buttons, numbers to quote, recovery and likely questions, and a step-at-a-time Live mode. Checklist ticks and the live step are remembered per browser only.
+Why: The PM wants something to study beforehand and to drive from on the day, reachable from the repo at any time.

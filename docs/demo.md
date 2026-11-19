@@ -4,6 +4,8 @@ A live walk-through of the inbox in about 15 minutes. It runs on the Docker Comp
 
 All names, companies and messages are synthetic.
 
+**Playbook:** the same script as a page to study and to follow on the day: [Inbox Demo Playbook](https://claude.ai/artifact/Hfi4v2FTAFtayAKbadMZo9). It has the pre-flight checklist, Do/Say/Expect for each step, copy buttons for every message and command, the numbers to quote, recovery and likely questions, plus a Live mode that shows one step at a time (arrow keys). Its source is `docs/demo-playbook.html`. To change it, edit that file and republish it to the same URL. Keep it in step with this file.
+
 ## Before the demo
 
 Do this at least 10 minutes before you start.

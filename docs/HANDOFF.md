@@ -4,7 +4,7 @@ Read this first every session, and update it at the end. `/finish-issue` does th
 
 ## Next up
 
-**Issue 09 is in review** and waits for the PM's signoff. After it merges, the must-haves and 07–09 are done. Next are the stretch issues: **10, sales/support view** (`docs/issues/10-sales-support-view.md`), then 11, voting. Start with `/next-issue`. To give the demo, follow `docs/demo.md`.
+**Issue 09 is in review** and waits for the PM's signoff. After it merges, the must-haves and 07–09 are done. Next are the stretch issues: **10, sales/support view** (`docs/issues/10-sales-support-view.md`), then 11, voting. Start with `/next-issue`. To give the demo, follow `docs/demo.md` or the [demo playbook](https://claude.ai/artifact/Hfi4v2FTAFtayAKbadMZo9) (source: `docs/demo-playbook.html`).
 
 ## Issue status
 
@@ -99,6 +99,7 @@ Next.js and every `tsx` script (`worker`, `dogfood`, `db:*`, `seed`, `eval`, `sn
 - Don't run `docker compose down -v` before a demo, because it deletes the `models` volume and the first message then spends about 23s downloading the embedder. `docs/demo.md` has a warm-up step.
 - Inside containers, every `tsx` script prints ".env not found. Continuing without it." That's expected, because the image has no `.env` and compose passes the variables in.
 - Never tune prompts on `eval/holdout`. Its numbers are the ones the demo quotes.
+- The demo playbook (https://claude.ai/artifact/Hfi4v2FTAFtayAKbadMZo9) duplicates `docs/demo.md`. When the script changes, update `docs/demo-playbook.html` and republish it to the same URL (the Artifact tool's `url`).
 
 ## Last session
 

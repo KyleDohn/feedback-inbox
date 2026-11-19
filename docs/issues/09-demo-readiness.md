@@ -77,6 +77,7 @@ The recording is `issue-09-per-tab-identity.gif`.
 - **Holdout set:** `eval/holdout` (15 messages, signed off by the PM with no edits) and `pnpm eval --dataset holdout`. Haiku ×3 scored F1 0.96 (0.89–1.00) with precision 1.00 and perfect extraction. Sonnet ×1 scored 1.00 at about 6× the cost, so Haiku stays (D-142).
 - **Scripts:** the `tsx` scripts read `.env`, `pnpm seed [inbox|dogfood]` added a dogfood target, and seeding works inside compose (`docker compose run --rm web pnpm seed`).
 - **README:** a "Run the demo" section that needs only Docker and an API key.
+- **Demo playbook** (https://claude.ai/artifact/Hfi4v2FTAFtayAKbadMZo9): the script as a study and live page, requested by the PM at signoff. Its source is `docs/demo-playbook.html` (D-147).
 - **Fix from the rehearsal:** the simulated identity is kept per tab, so the PM and Customer tabs can sit side by side (D-145).
 - **Tests:** 315 pass. New: the holdout load check, the results `dataset`, `eval:compare` reading old files as main, and `seedTarget`.
 
