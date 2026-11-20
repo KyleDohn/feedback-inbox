@@ -6,6 +6,18 @@ Finds the product requests in customer email and feedback-form messages, groups 
 - Local embeddings find similar existing requests, and an LLM decides whether the new request joins one of those buckets or starts a new one.
 - The PM sees suggestions ranked by how many people and organizations asked, and can move, merge, rename and roadmap them.
 
+![The PM view on the seeded demo inbox: 13 suggestions from 41 requests, ranked by people](docs/images/pm-view.png)
+
+## Reviewing this repo
+
+- **Write-up:** _TODO: link_
+- **Session logs:** _TODO: link_
+- **The original plan** is [`notes.md`](notes.md), with the brief in [`docs/brief.md`](docs/brief.md). Both are unchanged. Every departure from the plan is an entry marked **[change]** in [`docs/decisions.md`](docs/decisions.md), with the reason (`grep -n "\[change\]" docs/decisions.md`). Entries marked **[change: PRD]** depart from [`docs/prd.md`](docs/prd.md).
+- **Quality, on the 15-message holdout set:** 0% missed requests, 0% false requests, grouping precision 1.00 and F1 0.96 (0.89–1.00), with Haiku on both stages over 3 runs, at about $0.005 a run. The caveat: the set is small and synthetic, written for this project and labeled by its PM. The prompts were never tuned on it, but the numbers show the pipeline works, not how it would do on real customer email. Details are in [`docs/demo.md`](docs/demo.md#quality-numbers) and D-142.
+- **Rerunning the eval** needs Node 22.12+, pnpm and an exported `ANTHROPIC_API_KEY`: `pnpm install`, `docker compose up -d db`, `pnpm db:reset eval`, then `pnpm eval --dataset holdout --runs 3`. It makes real API calls and writes `eval/results/<ts>-holdout-all.json`. Compare against the committed run with `pnpm eval:compare <old> <new>`. The flags are in [`docs/HANDOFF.md`](docs/HANDOFF.md#how-to-run).
+- **[`docs/artifacts/`](docs/artifacts/README.md)** holds copies of the pages made during the build: a code walkthrough per issue, the PM's sign-off of the eval answer keys, a dogfood checklist and the design mockup.
+- **The workflow** lives in [`.claude/skills/`](.claude/skills/). Each issue in [`docs/issues/`](docs/issues/) ran [`next-issue`](.claude/skills/next-issue/SKILL.md) (branch, grill, agree tests, build test-first), then [`dogfood`](.claude/skills/dogfood/SKILL.md) (click through the change in Chrome against its own database), then [`finish-issue`](.claude/skills/finish-issue/SKILL.md) (checks, decisions log, handoff, walkthrough, merge after sign-off). [`CLAUDE.md`](CLAUDE.md) holds the rules every session followed, and [`docs/HANDOFF.md`](docs/HANDOFF.md) carries state between sessions.
+
 ## Run the demo
 
 You need Docker and a Claude API key. Node isn't required on the host.
