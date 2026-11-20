@@ -1,0 +1,191 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Issue 08 Dogfood</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Serif:ital,wght@0,400;1,400&display=swap">
+<style>
+/* Layout: one 760px column of numbered steps, like a sorting-office route sheet; summary bar on top. */
+:root {
+  --paper: #f4f6f7; --surface: #ffffff; --ink: #1c2833; --muted: #56636e;
+  --rule: #e1e6e9; --rule-strong: #c3ccd2; --accent: #2a55c4; --accent-soft: #e8eefb;
+  --ok: #24684a; --ok-soft: #e6f2ec; --warn: #8a560a; --warn-soft: #fbf4e6; --skip-soft: #edf0f2;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #11181f; --surface: #18212a; --ink: #e3e8eb; --muted: #9aa7b1;
+  --rule: #26313b; --rule-strong: #3a4753; --accent: #8aacff; --accent-soft: #1f2c4a;
+  --ok: #72c79e; --ok-soft: #16291f; --warn: #e8b25a; --warn-soft: #231d12; --skip-soft: #222c36; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #11181f; --surface: #18212a; --ink: #e3e8eb; --muted: #9aa7b1;
+  --rule: #26313b; --rule-strong: #3a4753; --accent: #8aacff; --accent-soft: #1f2c4a;
+  --ok: #72c79e; --ok-soft: #16291f; --warn: #e8b25a; --warn-soft: #231d12; --skip-soft: #222c36; color-scheme: dark }
+body { background: var(--paper); color: var(--ink); font: 15px/1.55 var(--sans); }
+.wrap { max-width: 760px; margin: 0 auto; padding-block: 32px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+h1 { margin: 0; font-size: 26px; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { margin: 0; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+p { margin: 0; }
+a { color: var(--accent); }
+code { font: 13px var(--mono); background: var(--skip-soft); padding: 1px 5px; border-radius: 3px; }
+.intro { display: grid; gap: 10px; max-width: 65ch; }
+.intro .muted { color: var(--muted); }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); padding-block: 10px; border-bottom: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-variant-numeric: tabular-nums; font-size: 14px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.track { flex: 1 1 160px; height: 6px; border-radius: 3px; background: var(--rule); overflow: hidden; display: flex; }
+.track span { display: block; height: 100%; }
+.k { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.save { margin-left: auto; color: var(--muted); font-size: 13px; }
+section { display: grid; gap: 12px; }
+.list { display: grid; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); }
+.item { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); gap: 4px 12px; padding: 16px 18px; border-top: 1px solid var(--rule); }
+.item:first-child { border-top: 0; }
+.item[data-state="works"] { box-shadow: inset 3px 0 0 var(--ok); }
+.item[data-state="issue"] { box-shadow: inset 3px 0 0 var(--warn); }
+.num { font: 600 13px var(--mono); color: var(--muted); padding-top: 2px; font-variant-numeric: tabular-nums; }
+.body { display: grid; gap: 8px; min-width: 0; }
+.title { font-weight: 600; }
+.how { color: var(--ink); }
+.expect { color: var(--muted); font-size: 14px; }
+.expect b { font-weight: 600; color: var(--ink); }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.choices button { font: 600 13px var(--sans); padding: 5px 12px; border-radius: 4px; border: 1px solid var(--rule-strong); background: var(--surface); color: var(--ink); cursor: pointer; }
+.choices button:hover { background: var(--skip-soft); }
+.choices button:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.choices button[aria-pressed="true"][data-v="works"] { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.choices button[aria-pressed="true"][data-v="issue"] { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+.choices button[aria-pressed="true"][data-v="skip"] { background: var(--skip-soft); border-color: var(--rule-strong); color: var(--muted); }
+textarea { width: 100%; box-sizing: border-box; min-height: 2.6em; resize: vertical; font: 15px/1.5 var(--sans); color: var(--ink); background: var(--paper); border: 1px solid var(--rule-strong); border-radius: 4px; padding: 7px 10px; }
+textarea::placeholder { color: var(--muted); }
+.q .ask { font-family: var(--serif); font-size: 16px; }
+.q .ctx { color: var(--muted); font-size: 14px; }
+.answer { margin: 0; white-space: pre-wrap; padding: 7px 10px; border-left: 2px solid var(--rule-strong); }
+.answer.empty { color: var(--muted); font-style: italic; }
+.choices button:disabled { cursor: default; }
+.choices button:disabled:hover { background: var(--surface); }
+.notice { padding: 12px 14px; border-radius: 4px; background: var(--warn-soft); color: var(--ink); border: 1px solid var(--rule-strong); display: grid; gap: 8px; }
+.notice button { justify-self: start; font: 600 13px var(--sans); padding: 5px 12px; border-radius: 4px; border: 1px solid var(--rule-strong); background: var(--surface); color: var(--ink); cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) { .item { transition: box-shadow .15s; } }
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <h1>Issue 08 dogfood: PM curation</h1>
+    <p>Open <a href="http://localhost:3001/pm" target="_blank" rel="noopener">localhost:3001/pm</a>, viewing as PM. The dogfood database holds a fresh copy of the seed, so you can change anything. Mark each step and add a note wherever something feels off. Your answers save as you go, and Claude reads them back when you say you're done.</p>
+    <p class="muted">About 15 minutes. The steps build on each other, so go in order.</p>
+    <p class="muted">Read-only copy with the answers as entered on 19 November 2026.</p>
+  </header>
+
+  <div class="bar" aria-live="polite">
+    <div class="track" aria-hidden="true"><span id="t-works"></span><span id="t-issue"></span><span id="t-skip"></span></div>
+    <span class="k"><span class="dot" style="background:var(--ok)"></span><span id="c-works">0</span> work</span>
+    <span class="k"><span class="dot" style="background:var(--warn)"></span><span id="c-issue">0</span> problems</span>
+    <span class="k"><span class="dot" style="background:var(--rule-strong)"></span><span id="c-left">0</span> to go</span>
+  </div>
+
+
+  <section aria-labelledby="h-steps">
+    <h2 id="h-steps">Steps</h2>
+    <div class="list" id="steps"></div>
+  </section>
+
+  <section aria-labelledby="h-qs">
+    <h2 id="h-qs">Questions for you</h2>
+    <div class="list" id="questions"></div>
+  </section>
+
+  <section aria-labelledby="h-other">
+    <h2 id="h-other">Anything else</h2>
+    <div class="list"><div class="item q" data-id="overall"><span class="num">·</span><div class="body">
+      <p class="ask">Anything else you noticed, or want changed before this merges?</p>
+      <textarea id="note-overall" data-note="overall" rows="4" placeholder="Bugs, wording, layout, ideas…"></textarea>
+    </div></div></div>
+  </section>
+</div>
+
+<script>
+const STEPS = [
+  { id: "detail", title: "Read a suggestion", how: "Open “Send webhooks on shipment delivery”.", expect: "Each request shows the quote, then <b>sender · org · Email/Form</b>, and dates that differ rather than all reading today." },
+  { id: "sort", title: "Sort the requests", how: "Try Newest first, Oldest first, By sender and By org.", expect: "The rows reorder each time. Personal-email senders come after every org." },
+  { id: "badge", title: "New badge clears", how: "Go back to the list.", expect: "That suggestion no longer has a <b>New</b> badge." },
+  { id: "rename", title: "Rename", how: "Click Rename and give it a broader title, for example “Webhooks on shipment status changes”.", expect: "The new title shows on the page and in the list. A blank title can’t be saved." },
+  { id: "move-one", title: "Move one request", how: "On “Add single sign-on login via identity provider”, click Move… on one row.", expect: "<b>Suggested</b> lists close matches first, with “Automatically provision user accounts…” near the top. No scores are shown." },
+  { id: "search", title: "Search in the drawer", how: "Type part of a title in the search box.", expect: "One list of matching suggestions. A search with no matches says so." },
+  { id: "split", title: "Split into a new suggestion", how: "Tick 2 rows, click Move selected…, choose New suggestion…, name it and create it.", expect: "The new suggestion holds both requests, and the counts on both suggestions change straight away." },
+  { id: "merge", title: "Merge", how: "Open “Export reports as formatted PDF”, click Merge into…, pick “Export reports to spreadsheet format” and read the confirm step before merging.", expect: "You land on the target with every request. The browser’s Back button shows the old page as gone." },
+  { id: "empty", title: "Empty a suggestion", how: "Move the only request out of a 1-request suggestion, such as “Display costs in multiple currencies”.", expect: "You’re sent back to the list with a toast saying it was removed." },
+  { id: "roadmap", title: "Roadmap", how: "Set 3 suggestions to Roadmap with the status dropdown, open Roadmap (3) from the list header and reorder with the arrows. Reload.", expect: "New roadmap items join the end, and the order holds after a reload." },
+  { id: "leave", title: "Leave the roadmap", how: "Set one roadmap suggestion to Passed.", expect: "It leaves the roadmap and the rest renumber 1, 2." },
+  { id: "roles", title: "Other roles", how: "Switch Viewing as to Sales and open a suggestion and the roadmap. Switch back to PM afterwards.", expect: "Both pages say this role can’t see them." },
+];
+const QUESTIONS = [
+  { id: "q-suggested", ask: "Is the Suggested list in the move drawer helpful without scores?", ctx: "It’s ordered by similarity to the selected requests, with no explanation, as you asked." },
+  { id: "q-bar", ask: "The selection bar is always visible, so the list doesn’t jump when you tick a box. Is that fine, or is it clutter?", ctx: "With nothing ticked it reads “Tick requests to move several at once”." },
+  { id: "q-rename", ask: "Is Rename easy enough to find, as a small button on the right of the title?", ctx: "" },
+  { id: "q-merge", ask: "Merge always takes you to the target suggestion. Would you rather go back to the list?", ctx: "" },
+];
+
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const state = {"detail": {"state": "works", "note": "I would like it to be more clear the distincation between an email an org and a person's name"}, "sort": {"state": "works", "note": ""}, "badge": {"state": "works", "note": ""}, "rename": {"state": "works", "note": "One thing I noticed. Most buttons dont have a pointer cursor or any feedback when pressed. doesnt look too clean"}, "move-one": {"state": "works", "note": "The move button doesnt have cursor pointer either "}, "search": {"state": "works", "note": ""}, "split": {"state": "works", "note": ""}, "merge": {"state": "works", "note": "The confirmation should be a dialog, not in the drawer"}, "empty": {"state": "works", "note": ""}, "roadmap": {"state": "works", "note": "It works but i dont like it. First of all it is not clear from the suggestion page that \"open\" is clickable and can change the status. Also it would be nice to change the status from the suggestions index page."}, "leave": {"state": "works", "note": ""}, "roles": {"state": "works", "note": ""}, "q-suggested": {"state": null, "note": "Yes I think this is fine"}, "q-bar": {"state": null, "note": "Yeah this works"}, "q-rename": {"state": null, "note": "Yes"}, "q-merge": {"state": null, "note": "No this works"}}; // as entered, read-only
+
+function renderSteps() {
+  document.getElementById("steps").innerHTML = STEPS.map((s, i) => `
+    <div class="item" data-id="${s.id}">
+      <span class="num">${String(i + 1).padStart(2, "0")}</span>
+      <div class="body">
+        <p class="title">${esc(s.title)}</p>
+        <p class="how">${esc(s.how)}</p>
+        <p class="expect">Expect: ${s.expect}</p>
+        <div class="choices" role="group" aria-label="Result for ${esc(s.title)}">
+          <button type="button" data-v="works" aria-pressed="false">Works</button>
+          <button type="button" data-v="issue" aria-pressed="false">Problem</button>
+          <button type="button" data-v="skip" aria-pressed="false">Skip</button>
+        </div>
+        <textarea id="note-${s.id}" data-note="${s.id}" rows="1" placeholder="Notes (optional)"></textarea>
+      </div>
+    </div>`).join("");
+  document.getElementById("questions").innerHTML = QUESTIONS.map((q) => `
+    <div class="item q" data-id="${q.id}">
+      <span class="num">?</span>
+      <div class="body">
+        <p class="ask">${esc(q.ask)}</p>
+        ${q.ctx ? `<p class="ctx">${esc(q.ctx)}</p>` : ""}
+        <textarea id="note-${q.id}" data-note="${q.id}" rows="2" placeholder="Your answer"></textarea>
+      </div>
+    </div>`).join("");
+}
+
+function paint() {
+  for (const s of STEPS) {
+    const el = document.querySelector(`.item[data-id="${s.id}"]`);
+    const v = state[s.id]?.state ?? "";
+    el.dataset.state = v;
+    el.querySelectorAll(".choices button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+  }
+  for (const ta of document.querySelectorAll("textarea[data-note]")) {
+    const note = state[ta.dataset.note]?.note ?? "";
+    const p = document.createElement("p");
+    p.className = note ? "answer" : "answer empty";
+    p.textContent = note || (ta.placeholder === "Notes (optional)" ? "No note" : "No answer");
+    ta.replaceWith(p);
+  }
+  document.querySelectorAll(".choices button").forEach((b) => { b.disabled = true; });
+  const n = STEPS.length;
+  const count = (v) => STEPS.filter((s) => state[s.id]?.state === v).length;
+  const w = count("works"), x = count("issue"), k = count("skip");
+  document.getElementById("c-works").textContent = w;
+  document.getElementById("c-issue").textContent = x;
+  document.getElementById("c-left").textContent = n - w - x - k;
+  const pct = (c) => `${(c / n) * 100}%`;
+  Object.assign(document.getElementById("t-works").style, { width: pct(w), background: "var(--ok)" });
+  Object.assign(document.getElementById("t-issue").style, { width: pct(x), background: "var(--warn)" });
+  Object.assign(document.getElementById("t-skip").style, { width: pct(k), background: "var(--rule-strong)" });
+}
+
+renderSteps();
+paint();
+
+</script>
+
+</body></html>

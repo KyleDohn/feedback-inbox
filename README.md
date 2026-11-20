@@ -29,3 +29,4 @@ The dev loop, tests, the eval and the other databases need Node 22.12 or later a
 - [`docs/prd.md`](docs/prd.md): what it does, how it works, how quality is measured, and what's out of scope
 - [`docs/decisions.md`](docs/decisions.md): the decisions log and the reasons behind each decision
 - [`docs/issues/`](docs/issues/): the delivery plan, one slice per issue
+- [`docs/artifacts/`](docs/artifacts/README.md): copies of the build pages: each issue's code walkthrough, the signed-off answer-key reviews, the issue 08 dogfood and the design mockup

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer view (dark)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&amp;family=IBM+Plex+Serif:ital,wght@0,400;1,400&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-underline-offset:3px}
+</style>
+</head>
+<body>
+<div style="min-height: 1100px; position: relative; background: #11181F; color: #E3E8EB; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums;">
+  <header style="border-bottom: 1px solid #26313B; background: #18212A;">
+    <div style="max-width: 960px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
+      <span style="font-weight: 600; font-size: 16px;">Feedback Inbox</span>
+      <label style="display: flex; gap: 8px; align-items: center; font-size: 14px; color: #9AA7B1;">Viewing as
+        <select style="font: inherit; color: #E3E8EB; background: #18212A; border: 1px solid #3A4753; border-radius: 4px; padding: 6px 8px; min-height: 36px;"><option>Customer</option></select>
+      </label>
+    </div>
+  </header>
+
+  <main style="max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start;">
+    <section aria-labelledby="send" style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 16px;">
+      <h1 id="send" style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em;">Send feedback</h1>
+      <label style="display: grid; gap: 4px; font-size: 14px; font-weight: 600;">Acting as
+        <input type="email" value="dana.whitfield@northwind.example" style="font: inherit; font-weight: 400; font-size: 15px; padding: 8px 10px; min-height: 40px; box-sizing: border-box; border: 1px solid #3A4753; border-radius: 4px; background: #18212A; color: #E3E8EB;">
+      </label>
+      <form style="display: grid; gap: 14px; background: #18212A; border: 1px solid #26313B; border-radius: 4px; padding: 18px;">
+        <label style="display: grid; gap: 4px; font-size: 14px; font-weight: 600;">Name
+          <input value="Dana Whitfield" style="font: inherit; font-weight: 400; font-size: 15px; padding: 8px 10px; min-height: 40px; box-sizing: border-box; border: 1px solid #3A4753; border-radius: 4px; background: #18212A; color: #E3E8EB;">
+        </label>
+        <label style="display: grid; gap: 4px; font-size: 14px; font-weight: 600;">Company <span style="font-weight: 400; color: #9AA7B1;">Optional</span>
+          <input value="Northwind Freight" style="font: inherit; font-weight: 400; font-size: 15px; padding: 8px 10px; min-height: 40px; box-sizing: border-box; border: 1px solid #3A4753; border-radius: 4px; background: #18212A; color: #E3E8EB;">
+        </label>
+        <label style="display: grid; gap: 4px; font-size: 14px; font-weight: 600;">Your feedback
+          <textarea rows="5" style="font-family: 'IBM Plex Serif', Georgia, serif; font-weight: 400; font-size: 16px; line-height: 1.55; padding: 10px; box-sizing: border-box; border: 1px solid #8AACFF; outline: 2px solid #1F2C4A; border-radius: 4px; background: #18212A; color: #E3E8EB; resize: vertical;">Could you add a CSV export on the reports page? We copy the tables into spreadsheets by hand every Monday.</textarea>
+          <span style="font-weight: 400; font-size: 13px; color: #FF9A8F;">Tell us what you’d like before sending.</span>
+        </label>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <button type="submit" style="font: inherit; font-weight: 600; min-height: 40px; padding: 8px 18px; border-radius: 4px; border: 1px solid #E3E8EB; background: #E3E8EB; color: #11181F;">Send feedback</button>
+          <button type="button" style="font: inherit; min-height: 40px; padding: 8px 14px; border-radius: 4px; border: 1px solid #3A4753; background: transparent; color: #E3E8EB;">Send as email instead</button>
+        </div>
+      </form>
+    </section>
+
+    <section aria-labelledby="mine" style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
+      <h2 id="mine" style="margin: 0; font-size: 18px; font-weight: 600;">Your submissions</h2>
+      <ul style="list-style: none; margin: 0; padding: 0; background: #18212A; border: 1px solid #26313B; border-radius: 4px;">
+        
+          <li style="padding: 14px 16px; border-top: 0; display: grid; gap: 6px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: #222C36; color: #9AA7B1;"><span style="width: 6px; height: 6px; border-radius: 3px; background: #9AA7B1;"></span>Received</span>
+              <span style="font-size: 13px; color: #9AA7B1;">Form, just now</span>
+            </div>
+            <span style="font-family: 'IBM Plex Serif', Georgia, serif; font-size: 15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">Could you add a CSV export on the reports page? We copy the tables into spreadsheets by hand every Monday.</span>
+          </li>
+        
+          <li style="padding: 14px 16px; border-top: 1px solid #26313B; display: grid; gap: 6px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: #1F2C4A; color: #8AACFF;"><span style="width: 6px; height: 6px; border-radius: 3px; background: #8AACFF;"></span>Being read</span>
+              <span style="font-size: 13px; color: #9AA7B1;">Email, 2 min ago</span>
+            </div>
+            <span style="font-family: 'IBM Plex Serif', Georgia, serif; font-size: 15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">Two things came up with the team: a dark mode for the dashboard, and single sign-on with Okta.</span>
+          </li>
+        
+          <li style="padding: 14px 16px; border-top: 1px solid #26313B; display: grid; gap: 6px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: #231D12; color: #E8B25A;"><span style="width: 6px; height: 6px; border-radius: 3px; background: #E8B25A;"></span>Taking longer than usual</span>
+              <span style="font-size: 13px; color: #9AA7B1;">Email, 1 hour ago</span>
+            </div>
+            <span style="font-family: 'IBM Plex Serif', Georgia, serif; font-size: 15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">Is there a way to bulk edit shipment dates when a carrier slips a whole week?</span>
+          </li>
+        
+          <li style="padding: 14px 16px; border-top: 1px solid #26313B; display: grid; gap: 6px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: #16291F; color: #72C79E;"><span style="width: 6px; height: 6px; border-radius: 3px; background: #72C79E;"></span>Read by the team</span>
+              <span style="font-size: 13px; color: #9AA7B1;">Form, Nov 12</span>
+            </div>
+            <span style="font-family: 'IBM Plex Serif', Georgia, serif; font-size: 15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">Thanks, that fixed it. Have a great week!</span>
+          </li>
+        
+      </ul>
+      <p style="margin: 0; font-size: 13px; color: #9AA7B1;">Updates every few seconds.</p>
+    </section>
+  </main>
+
+  <div role="status" style="position: absolute; right: 24px; bottom: 24px; display: flex; gap: 10px; align-items: center; padding: 12px 16px; border-radius: 4px; background: #E3E8EB; color: #11181F; font-size: 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.5);">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"></path></svg>
+    Feedback sent. It shows under Your submissions.
+  </div>
+</div>
+</body>
+</html>
