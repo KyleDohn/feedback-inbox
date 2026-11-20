@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inbox Architecture</title>
+<style>
+:root {
+  --paper: #f4f6f7; --surface: #ffffff; --ink: #1c2833; --muted: #56636e; --rule: #e1e6e9; --rule-strong: #c3ccd2;
+  --accent: #2a55c4; --accent-soft: #e8eefb;
+  --attention: #8a560a; --attention-soft: #fbf4e6; --attention-rule: #ebd7b0;
+  --success: #24684a; --success-soft: #e6f2ec; --success-rule: #b5d6c5;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #11181f; --surface: #18212a; --ink: #e3e8eb; --muted: #9aa7b1; --rule: #26313b; --rule-strong: #3a4753;
+  --accent: #8aacff; --accent-soft: #1f2c4a;
+  --attention: #e8b25a; --attention-soft: #231d12; --attention-rule: #4a3a1c;
+  --success: #72c79e; --success-soft: #16291f; --success-rule: #2e5a45; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #11181f; --surface: #18212a; --ink: #e3e8eb; --muted: #9aa7b1; --rule: #26313b; --rule-strong: #3a4753;
+  --accent: #8aacff; --accent-soft: #1f2c4a;
+  --attention: #e8b25a; --attention-soft: #231d12; --attention-rule: #4a3a1c;
+  --success: #72c79e; --success-soft: #16291f; --success-rule: #2e5a45; color-scheme: dark }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--sans); }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 24px 16px 64px; display: grid; gap: 22px; }
+header { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 24px; }
+h1 { font-size: 24px; margin: 0; line-height: 1.2; }
+.lede { margin: 4px 0 0; color: var(--muted); max-width: 70ch; }
+.theme { margin-left: auto; display: flex; gap: 4px; }
+.theme button { font: 500 13px var(--sans); color: var(--ink); background: var(--surface); border: 1px solid var(--rule-strong); padding: 5px 11px; border-radius: 6px; cursor: pointer; }
+.theme button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: var(--muted); align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.sw { display: inline-block; width: 26px; height: 14px; border-radius: 3px; border: 1px solid var(--rule-strong); background: var(--surface); }
+.sw.warn { background: var(--attention-soft); border-color: var(--attention-rule); }
+.sw.note { background: none; border-style: dashed; }
+.sw.ext { border: 1.5px dashed var(--accent); }
+.sw.ok { background: var(--success-soft); border-color: var(--success-rule); }
+
+section.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px 12px; display: grid; gap: 8px; min-width: 0; }
+h2 { font-size: 16px; margin: 0; display: flex; gap: 10px; align-items: baseline; }
+h2 .n { font: 600 13px var(--mono); color: var(--accent); }
+.scroll { overflow-x: auto; }
+.scroll svg { display: block; width: 100%; min-width: 960px; height: auto; }
+
+/* svg */
+svg text { font-family: var(--sans); }
+.box > rect { fill: var(--surface); stroke: var(--rule-strong); stroke-width: 1.2; }
+.box.warn > rect { stroke: var(--attention-rule); }
+.box.note > rect { fill: none; stroke-dasharray: 4 3; }
+.box.ext > rect { stroke: var(--accent); stroke-dasharray: 6 4; stroke-width: 1.5; }
+.box.ok > rect { fill: var(--success-soft); stroke: var(--success-rule); }
+.box.dead > rect { fill: var(--paper); stroke-dasharray: 4 3; }
+.box.group > rect { fill: var(--paper); stroke: var(--rule); }
+.t { font-size: 14px; font-weight: 600; fill: var(--ink); }
+.box.ok .t { fill: var(--success); }
+.box.warn .t { fill: var(--attention); }
+.tn { font-family: var(--mono); font-size: 12.5px; fill: var(--accent); font-weight: 600; }
+.l { font-size: 12.5px; fill: var(--muted); }
+.lane { fill: var(--attention-soft); stroke: var(--attention-rule); }
+.lane-t { font-size: 13px; font-weight: 600; fill: var(--attention); letter-spacing: .02em; }
+.boundary { fill: none; stroke: var(--rule-strong); stroke-dasharray: 2 4; }
+.boundary-t { font-size: 12px; fill: var(--muted); }
+.bar { fill: var(--paper); stroke: var(--rule); }
+.bar-t { font-family: var(--mono); font-size: 11.5px; fill: var(--muted); }
+.flow-l { font-size: 13px; font-weight: 600; fill: var(--ink); }
+.arr { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.arr.warn { stroke: var(--attention); }
+.arr.ext { stroke: var(--accent); stroke-dasharray: 5 4; }
+.arr.soft { stroke-dasharray: 4 3; }
+.mk { fill: var(--muted); } .mk.warn { fill: var(--attention); } .mk.ext { fill: var(--accent); }
+.al { font-size: 11.5px; fill: var(--muted); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.al.warn { fill: var(--attention); stroke: var(--attention-soft); }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Feedback Inbox architecture</h1>
+      <p class="lede">How a customer message becomes a ranked suggestion, and what the PM and sales do with it.</p>
+    </div>
+    <div class="theme" role="group" aria-label="Theme">
+      <button type="button" data-t="system">System</button>
+      <button type="button" data-t="light">Light</button>
+      <button type="button" data-t="dark">Dark</button>
+    </div>
+  </header>
+
+  <div class="legend">
+    <span><i class="sw"></i>step</span>
+    <span><i class="sw note"></i>side outcome</span>
+    <span><i class="sw warn"></i>failure path</span>
+    <span><i class="sw ext"></i>leaves the machine</span>
+    <span><i class="sw ok"></i>roadmap</span>
+  </div>
+
+  <section class="card" id="system">
+    <h2><span class="n">1</span>System</h2>
+    <div class="scroll"><svg id="d-system" viewBox="0 0 1260 190" role="img" aria-label="System diagram"></svg></div>
+  </section>
+
+  <section class="card" id="message">
+    <h2><span class="n">2</span>A message, from arrival to rank</h2>
+    <div class="scroll"><svg id="d-message" viewBox="0 0 1260 366" role="img" aria-label="Message lifecycle"></svg></div>
+  </section>
+
+  <section class="card" id="suggestion">
+    <h2><span class="n">3</span>A suggestion, from creation to +1s</h2>
+    <div class="scroll"><svg id="d-suggestion" viewBox="0 0 1260 428" role="img" aria-label="Suggestion lifecycle"></svg></div>
+  </section>
+
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (text != null) n.textContent = text;
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function box(svg, b) {
+  const g = el("g", { class: "box " + (b.cls || "") }, svg);
+  el("rect", { x: b.x, y: b.y, width: b.w, height: b.h, rx: 6 }, g);
+  const lines = b.lines || [];
+  const contentH = (b.title ? 14 : 0) + lines.length * 16.5 - (b.title ? 0 : 4);
+  let ty = b.y + (b.h - contentH) / 2 + (b.title ? 12 : -4);
+  if (b.top) ty = b.y + 22;
+  if (b.title) {
+    const t = el("text", { x: b.x + 10, y: ty, class: "t" }, g);
+    if (b.n) el("tspan", { class: "tn" }, t, b.n + "  ");
+    el("tspan", {}, t, b.title);
+  }
+  lines.forEach((l, i) => el("text", { x: b.x + 10, y: ty + 16.5 * (i + 1), class: "l" }, g, l));
+}
+function defs(svg) {
+  const d = el("defs", {}, svg);
+  for (const k of ["", "warn", "ext"]) {
+    const m = el("marker", { id: svg.id + "-m" + k, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, d);
+    el("path", { d: "M0,1 L10,5 L0,9 z", class: "mk " + k }, m);
+  }
+}
+function arrow(svg, d, opt = {}) {
+  const k = opt.cls && /warn|ext/.test(opt.cls) ? opt.cls.match(/warn|ext/)[0] : "";
+  const a = { d, class: "arr " + (opt.cls || "") };
+  if (!opt.noEnd) a["marker-end"] = `url(#${svg.id}-m${k})`;
+  if (opt.both) a["marker-start"] = `url(#${svg.id}-m${k})`;
+  el("path", a, svg);
+  if (opt.label) for (const [x, y, t, anchor] of opt.label)
+    el("text", { x, y, class: "al " + (k === "warn" ? "warn" : ""), "text-anchor": anchor || "middle" }, svg, t);
+}
+function flow(svg, items, x, y) {
+  let cx = x;
+  for (const it of items) {
+    const t = el("text", { x: cx, y: y + 13.5, class: "flow-l" }, svg, it.label);
+    cx += t.getComputedTextLength() + 26;
+  }
+  return cx - 26;
+}
+
+/* ---------- 1. System ---------- */
+(() => {
+  const s = document.getElementById("d-system"); defs(s);
+  el("rect", { x: 215, y: 6, width: 860, height: 178, rx: 10, class: "boundary" }, s);
+  el("text", { x: 645, y: 176, class: "boundary-t", "text-anchor": "middle" }, s, "runs locally under Docker Compose");
+  box(s, { x: 5, y: 20, w: 170, h: 34, cls: "note", title: "Inbound email, form" });
+  box(s, { x: 5, y: 98, w: 170, h: 34, title: "PM" });
+  box(s, { x: 5, y: 136, w: 170, h: 34, title: "Sales / support" });
+  box(s, { x: 235, y: 20, w: 220, h: 50, title: "API · ingest, role checks" });
+  box(s, { x: 235, y: 98, w: 220, h: 72, title: "UI pages", lines: ["PM, sales (+ demo customer)"] });
+  box(s, { x: 545, y: 20, w: 230, h: 104, title: "Postgres + pgvector", lines: ["message status is the truth"] });
+  box(s, { x: 855, y: 20, w: 200, h: 104, title: "Worker", lines: ["queues + local embedder"] });
+  box(s, { x: 1105, y: 20, w: 150, h: 104, cls: "ext", title: "Claude Haiku", lines: ["masked text only"] });
+  arrow(s, "M175 37 H235");
+  arrow(s, "M175 115 H235", { both: true });
+  arrow(s, "M175 153 H235", { both: true });
+  arrow(s, "M345 98 V70", { both: true });
+  arrow(s, "M455 45 H545", { both: true });
+  arrow(s, "M775 72 H855", { both: true });
+  arrow(s, "M1055 72 H1105", { cls: "ext" });
+})();
+
+/* ---------- 2. Message ---------- */
+(() => {
+  const s = document.getElementById("d-message"); defs(s);
+  const X = i => 5 + i * 182, W = 158;
+  const bars = [[0, 1, "received"], [1, 4, "extract job"], [4, 6, "match job · one at a time"], [6, 7, "done"]];
+  for (const [a, b, t] of bars) {
+    const x = X(a), w = X(b - 1) + W - x;
+    el("rect", { x, y: 16, width: w, height: 26, rx: 4, class: "bar" }, s);
+    el("text", { x: x + w / 2, y: 33, class: "bar-t", "text-anchor": "middle" }, s, t);
+  }
+  const stages = [
+    { title: "Ingest", lines: ["form or email, deduped"] },
+    { title: "Clean + mask", lines: ["strip quotes, mask PII"] },
+    { title: "Extract", lines: ["Haiku: 0..n requests"] },
+    { title: "Embed", lines: ["bge-small, local"] },
+    { title: "Candidates", lines: ["5 nearest suggestions"] },
+    { title: "Match", lines: ["Haiku: join one or new"] },
+    { title: "Rank", lines: ["people, orgs, mentions"] },
+  ];
+  stages.forEach((b, i) => {
+    box(s, { ...b, n: String(i + 1), x: X(i), y: 56, w: W, h: 80 });
+    if (i < 6) arrow(s, `M${X(i) + W} 96 H${X(i + 1)}`);
+  });
+  const notes = [
+    [2, ["none → no_request"]],
+    [4, ["none → new suggestion"]],
+  ];
+  for (const [i, lines] of notes) {
+    arrow(s, `M${X(i) + W / 2} 136 V158`, { cls: "soft" });
+    box(s, { x: X(i), y: 158, w: W, h: 50, cls: "note", lines });
+  }
+  // failure lane
+  el("path", { d: `M${X(1)} 214 V222 H${X(5) + W} V214`, class: "arr warn", fill: "none" }, s);
+  el("rect", { x: 5, y: 234, width: 1250, height: 124, rx: 8, class: "lane" }, s);
+  el("text", { x: 17, y: 256, class: "lane-t" }, s, "FAILURE AND RETRY");
+  el("text", { x: 170, y: 256, class: "al warn" }, s, "any error in either job");
+  box(s, { x: 247, y: 272, w: 190, h: 66, cls: "warn", title: "Classify", lines: ["retryable or not?"] });
+  box(s, { x: 497, y: 272, w: 190, h: 66, cls: "warn", title: "Retry the stage", lines: ["3 attempts, backoff"] });
+  box(s, { x: 747, y: 272, w: 230, h: 66, cls: "warn", title: "Needs attention", lines: ["PM sees why, clicks Retry"] });
+  box(s, { x: 1017, y: 272, w: 226, h: 66, cls: "warn", title: "Worker dies", lines: ["marked stalled, shown too"] });
+  arrow(s, "M342 222 V272", { cls: "warn" });
+  arrow(s, "M437 300 H497", { cls: "warn", label: [[467, 292, "yes"]] });
+  arrow(s, "M592 272 V222", { cls: "warn", label: [[600, 248, "next try", "start"]] });
+  arrow(s, "M687 300 H747", { cls: "warn", label: [[717, 292, "last try"]] });
+  arrow(s, "M342 338 V350 H842 V338", { cls: "warn", label: [[592, 346, "no"]] });
+  arrow(s, "M940 272 V222", { cls: "warn", label: [[948, 248, "Retry", "start"]] });
+  arrow(s, "M1017 305 H977", { cls: "warn" });
+})();
+
+/* ---------- 3. Suggestion ---------- */
+(() => {
+  const s = document.getElementById("d-suggestion"); defs(s);
+  box(s, { x: 290, y: 14, w: 440, h: 40, cls: "group", title: "PM, from any state:" });
+  const band = s.querySelector(".box.group");
+  const bandX = 290 + 10 + band.querySelector(".t").getComputedTextLength() + 20;
+  const bandEnd = flow(s, [
+    { label: "Move" },
+    { label: "Merge" },
+    { label: "Rename" },
+    { label: "Roadmap order" },
+  ], bandX, 25);
+  band.querySelector("rect").setAttribute("width", bandEnd - 290 + 14);
+
+  box(s, { x: 5, y: 120, w: 220, h: 66, title: "Model creates", lines: ["new ask, no match"] });
+  box(s, { x: 5, y: 250, w: 220, h: 66, title: "PM creates", lines: ["by moving requests"] });
+
+  box(s, { x: 290, y: 160, w: 170, h: 66, title: "Open · New", lines: ["until the PM opens it"] });
+  box(s, { x: 530, y: 160, w: 170, h: 66, title: "Open", lines: ["reviewed"] });
+  box(s, { x: 780, y: 90, w: 170, h: 66, cls: "ok", title: "Roadmap", lines: ["ordered 1..n"] });
+  box(s, { x: 780, y: 230, w: 170, h: 66, title: "Passed", lines: ["still matched"] });
+  box(s, { x: 530, y: 270, w: 170, h: 66, cls: "dead", title: "Deleted", lines: ["emptied or merged"] });
+
+  arrow(s, "M225 153 H255 V185 H290");
+  arrow(s, "M225 283 H495 V210 H530", { label: [[360, 277, "skips New"]] });
+  arrow(s, "M460 193 H530", { label: [[495, 185, "opens"]] });
+  arrow(s, "M700 180 L780 136", { both: true });
+  arrow(s, "M700 206 L780 250", { both: true });
+  arrow(s, "M865 156 V230", { both: true });
+  arrow(s, "M615 226 V270", { cls: "soft" });
+
+  el("path", { d: "M958 100 H978 V336 H958", class: "arr", fill: "none" }, s);
+  arrow(s, "M978 193 H1020");
+  box(s, { x: 1020, y: 160, w: 235, h: 66, title: "Rank", lines: ["people, orgs, mentions, +1s"] });
+  box(s, { x: 1020, y: 290, w: 235, h: 66, title: "Sales / support view", lines: ["allowlisted fields only"] });
+  arrow(s, "M1137 226 V290");
+
+  box(s, { x: 290, y: 352, w: 400, h: 66, title: "+1 for a customer", lines: ["an org or a person, counted once"] });
+  arrow(s, "M690 378 H968 V336", { label: [[830, 370, "attaches to the suggestion"]] });
+  arrow(s, "M1137 356 V400 H690", { label: [[915, 394, "+1 from sales"]] });
+})();
+
+/* ---------- theme ---------- */
+(() => {
+  const root = document.documentElement, btns = document.querySelectorAll(".theme button");
+  function apply(t) {
+    if (t === "system") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", t);
+    btns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === t)));
+    try { localStorage.setItem("arch.theme", t); } catch (e) {}
+  }
+  let saved = "system";
+  try { saved = localStorage.getItem("arch.theme") || "system"; } catch (e) {}
+  apply(saved);
+  btns.forEach(b => b.addEventListener("click", () => apply(b.dataset.t)));
+})();
+</script>
+</body>
+</html>
