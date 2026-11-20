@@ -10,8 +10,8 @@ Finds the product requests in customer email and feedback-form messages, groups 
 
 ## Reviewing this repo
 
-- **Write-up:** _TODO: link_
-- **Session logs:** _TODO: link_
+- **Write-up:** 
+- **Session logs:** [feedback-inbox-session-logs.zip](https://drive.google.com/file/d/1cUalw4s3CCPHUypyg1x8yc2rlkVHMzxm/view?usp=sharing) on Google Drive (about 27 MB). It holds the raw Claude Code transcript of every session, in order, with a `README.md` index that maps each session to its issue.
 - **[Architecture](docs/architecture.html)** is a one-page diagram to open before reading code: the system, a message's path from form or email to rank (with the failure and retry path), and a suggestion's life through PM curation, the sales view and +1s. Open it from your clone (`open docs/architecture.html` on macOS).
 - **The original plan** is [`notes.md`](notes.md), with the brief in [`docs/brief.md`](docs/brief.md). Both are unchanged. Every departure from the plan is an entry marked **[change]** in [`docs/decisions.md`](docs/decisions.md), with the reason (`grep -n "\[change\]" docs/decisions.md`). Entries marked **[change: PRD]** depart from [`docs/prd.md`](docs/prd.md).
 - **Quality, on the 15-message holdout set:** 0% missed requests, 0% false requests, grouping precision 1.00 and F1 0.96 (0.89–1.00), with Haiku on both stages over 3 runs, at about $0.005 a run. The caveat: the set is small and synthetic, written for this project and labeled by its PM. The prompts were never tuned on it, but the numbers show the pipeline works, not how it would do on real customer email. Details are in [`docs/demo.md`](docs/demo.md#quality-numbers) and D-142.
