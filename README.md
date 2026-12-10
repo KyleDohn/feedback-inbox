@@ -42,3 +42,7 @@ The dev loop, tests, the eval and the other databases need Node 22.12 or later a
 - [`docs/decisions.md`](docs/decisions.md): the decisions log and the reasons behind each decision
 - [`docs/issues/`](docs/issues/): the delivery plan, one slice per issue
 - [`docs/artifacts/`](docs/artifacts/README.md): copies of the build pages: each issue's code walkthrough, the signed-off answer-key reviews, the issue 08 dogfood and the design mockup
+
+## License
+
+Shared as a portfolio piece. No license is granted for reuse.
