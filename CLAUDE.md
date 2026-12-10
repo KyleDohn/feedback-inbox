@@ -8,7 +8,7 @@ Customer email and form messages arrive, an LLM extracts the product requests in
 - **`docs/prd.md`**: what we're building and why, including the "Not doing" list.
 - **`docs/decisions.md`**: a running log of decisions with the reason for each. Append to it, and never rewrite past entries.
 - **`docs/issues/NN-*.md`**: one thin end-to-end slice per issue.
-- `notes.md` is the original plan, and `docs/brief.md` the project brief. Both are read-only sources.
+- `notes.md` is the original plan. It is a read-only source.
 
 ## Workflow
 

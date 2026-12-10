@@ -8,12 +8,11 @@ Finds the product requests in customer email and feedback-form messages, groups 
 
 ![The PM view on the seeded demo inbox: 13 suggestions from 41 requests, ranked by people](docs/images/pm-view.png)
 
-## Reviewing this repo
+## Where to start
 
 - **Write-up:** [WRITEUP.pdf](WRITEUP.pdf), one page.
-- **Session logs:** [feedback-inbox-session-logs.zip](https://drive.google.com/file/d/1cUalw4s3CCPHUypyg1x8yc2rlkVHMzxm/view?usp=sharing) on Google Drive (about 27 MB). It holds the raw Claude Code transcript of every session, in order, with a `README.md` index that maps each session to its issue.
 - **[Architecture](docs/architecture.html)** is a one-page diagram to open before reading code: the system, a message's path from form or email to rank (with the failure and retry path), and a suggestion's life through PM curation, the sales view and +1s. Open it from your clone (`open docs/architecture.html` on macOS).
-- **The original plan** is [`notes.md`](notes.md), with the brief in [`docs/brief.md`](docs/brief.md). Both are unchanged. Every departure from the plan is an entry marked **[change]** in [`docs/decisions.md`](docs/decisions.md), with the reason (`grep -n "\[change\]" docs/decisions.md`). Entries marked **[change: PRD]** depart from [`docs/prd.md`](docs/prd.md).
+- **The original plan** is [`notes.md`](notes.md), unchanged. Every departure from the plan is an entry marked **[change]** in [`docs/decisions.md`](docs/decisions.md), with the reason (`grep -n "\[change\]" docs/decisions.md`). Entries marked **[change: PRD]** depart from [`docs/prd.md`](docs/prd.md).
 - **Quality, on the 15-message holdout set:** 0% missed requests, 0% false requests, grouping precision 1.00 and F1 0.96 (0.89–1.00), with Haiku on both stages over 3 runs, at about $0.005 a run. The caveat: the set is small and synthetic, written for this project and labeled by its PM. The prompts were never tuned on it, but the numbers show the pipeline works, not how it would do on real customer email. Details are in [`docs/demo.md`](docs/demo.md#quality-numbers) and D-142.
 - **Rerunning the eval** needs Node 22.12+, pnpm and an exported `ANTHROPIC_API_KEY`: `pnpm install`, `docker compose up -d db`, `pnpm db:reset eval`, then `pnpm eval --dataset holdout --runs 3`. It makes real API calls and writes `eval/results/<ts>-holdout-all.json`. Compare against the committed run with `pnpm eval:compare <old> <new>`. The flags are in [`docs/HANDOFF.md`](docs/HANDOFF.md#how-to-run).
 - **[`docs/artifacts/`](docs/artifacts/README.md)** holds copies of the pages made during the build: a code walkthrough per issue, the PM's sign-off of the eval answer keys, a dogfood checklist and the design mockup.
